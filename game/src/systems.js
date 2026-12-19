@@ -33,7 +33,8 @@ weather:rng.pick(WEATHER),night:rng.chance(.35),minRingPct:rng.pick([40,50,60,70
 maxDamage:rng.pick([0,10,20,30]),parFactor:r2(clamp(1.2-diff*.08,.8,1.15)),
 rewardCredits:rd(90*legs*kind[1]*diff),rewardXp:rd(45*legs*kind[1]*diff)})}
 return out},dailyPaid={};
-try{dailyPaid=P(localStorage.getItem('ap-daily'))||{}}catch(e){}
+try{var dp0=P(localStorage.getItem('ap-daily'));
+dailyPaid=dp0&&typeof dp0=='object'&&!A(dp0)?dp0:{}}catch(e){}
 var contractVerdict=(c,r)=>{var fails=[],ld=r.legsDone||0,rp=r.ringPct||0,done=ld>=c.legs,repeat=done&&!!dailyPaid[c.id];if(!done)fails.push('legs '+ld+'/'+c.legs);if(rp<c.minRingPct)fails.push('rings '+rp+'%<'+c.minRingPct+'%');if((r.damage||0)>c.maxDamage)fails.push('damage '+r.damage+'>'+c.maxDamage);if(r.parSec&&r.timeSec>r.parSec*c.parFactor)fails.push('over par');if(repeat)fails.push('daily done');if(done&&!repeat){dailyPaid[c.id]=1;try{localStorage.setItem('ap-daily',J(dailyPaid))}catch(e){}}return{passed:!fails.length,fails,repeat,payout:!done||repeat?0:fails.length?rd(c.rewardCredits*.15):c.rewardCredits}}
 var MC=[['route-postmark',288,10],['route-perfect',288,25],['weather-region',93,15],['weather-aircraft',96,15],['tilt-region',68,20],['aircraft-region',144,12],['airfield-stamps',144,8]]
 .map(c=>({id:c[0],count:c[1],pointsEach:c[2],points:c[1]*c[2]})),
@@ -105,12 +106,14 @@ for(i=0;i<8;i++){s=rng.next();out.push({pilot:names[i],route,rival:true,
 timeSec:rd((parSec||600)*(1.35-.43*s)),ringsPct:rd(55+45*s),
 score:rd(rings*(215+100*s+rng.range(-8,8)))})}return out},
 byScore=(a,b)=>b.score-a.score||a.timeSec-b.timeSec,
-submitScore=(board,e0)=>{var B=board.boards,list=B[e0.route];
+submitScore=(board,e0)=>{var B=board.boards,
+list=Object.hasOwn(B,e0.route)&&A(B[e0.route])?B[e0.route]:null;
 if(!list||list.some(e=>e.rival&&e.score>(e0.rings||6)*340))
 list=B[e0.route]=seededRivals(board,e0.route,e0.parSec,e0.rings)
 .concat((list||[]).filter(e=>!e.rival));
 var e={pilot:e0.pilot||'You',route:e0.route,rival:false,timeSec:rd(e0.timeSec||0),
 score:rd(e0.score||0),ringsPct:clamp(e0.ringsPct||0,0,100)};
+list=list.filter(x=>x.rival);B[e0.route]=list;
 list.push(e);list.sort(byScore);B[e0.route]=list=list.slice(0,50);
 var rank=list.indexOf(e);
 return{rank:rank<0?null:rank+1,of:list.length,entry:e,top:list.slice(0,10)}},
@@ -130,7 +133,8 @@ contract:['Contract: {cargo} to {region}, pays {credits}.'],
 aurora:['Aurora leaning {tilt}°, {callsign}. Match it.'],
 idle:['{callsign}, traffic: one goose.']},
 chatter=(seed,context,vars)=>{vars=vars||{};
-return subRng(seed,'chatter:'+context).pick(CHATTER[context]||CHATTER.idle)
+return subRng(seed,'chatter:'+context).pick(
+Object.hasOwn(CHATTER,context)?CHATTER[context]:CHATTER.idle)
 .replace(/\{(\w+)\}/g,(_,k)=>S(vars[k]??
 {callsign:'Post One',region:'here',wind:12,rings:0,field:'home',
 cargo:'letters',credits:500,tilt:10}[k]??k))},
@@ -164,9 +168,10 @@ UG=[['Engine','cruiseKmh',.04],['Propeller','climbMs',.06],['Fuel Tank','fuelL',
 .map((u,i)=>({id:slug(u[0]),name:u[0],stat:u[1],perTier:u[2],maxTier:5,
 costs:[0,1,2,3,4].map(t=>rd((300+i*90)*pow(1.9,t)))})),
 createWallet=start=>({credits:start||250,earned:0,spent:0,upgrades:{}}),
-earn=(w,amount)=>{amount=max(0,rd(amount));w.credits+=amount;w.earned+=amount;
+earn=(w,amount)=>{amount=isFinite(amount)?max(0,rd(amount)):0;
+w.credits+=amount;w.earned+=amount;
 return{ok:true,credits:w.credits,amount}},
-spend=(w,amount)=>{amount=max(0,rd(amount));
+spend=(w,amount)=>{amount=isFinite(amount)?max(0,rd(amount)):0;
 if(w.credits<amount)return{ok:false,reason:'need '+amount+', have '+w.credits};
 w.credits-=amount;w.spent+=amount;return{ok:true,credits:w.credits,amount}},
 flightPayout=f=>{var ringPct=f.ringsTotal?(f.ringsOpened||0)/f.ringsTotal:0,
@@ -202,7 +207,9 @@ if(O(p)!==p||p.v!==1)throw Error('bad save');
 var q=F(createProfile(p.seed,typeof p.name=='string'?p.name:0),p),u=q.wallet.upgrades,bd=q.board.boards,m=q.medals;
 K(u).forEach(k=>u[k]=min(5,floor(N(u[k],0))));
 K(bd).forEach(k=>{var a=bd[k];bd[k]=A(a)?a.filter(x=>O(x)===x).map(x=>(x.score=N(x.score,0),x.timeSec=N(x.timeSec,0),x)):void 0});
-m.count=min(MT,max(floor(m.count),K(m.earned).length));
+K(m.earned).forEach(k=>{var ok=m.earned[k]&&MC.some(c=>k.startsWith(c.id+':'));
+if(!ok)delete m.earned[k]});
+m.count=min(MT,K(m.earned).length);
 return q},
 records=()=>{var b=createBoard('aurora'),ch={},n=0;
 W.legs.forEach(l=>seededRivals(b,l.id,l.par).forEach(r=>{n++;

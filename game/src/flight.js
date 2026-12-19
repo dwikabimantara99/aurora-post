@@ -133,7 +133,9 @@
    hd=(ctx&&ctx._ah!==undefined?ctx._ah:at2(ax,az))-at(C((lat-ld)/C(along*.35,55,120),-1.2,1.2));
    if(ab(her)>1.1) hd=s.heading+her;var dr=sq(dx*dx+dz*dz);blend=C((D*1.6-dr)/(D*.85),0,1);
    if(dr<D*.95&&ab(her)<1.05) blend=1}var he=wrapAngle(hd-s.heading);var sb=C(he*1.7,-ac.maxBank*.92,ac.maxBank*.92);
- var bd=sb+(C(tilt,-ac.maxBank,ac.maxBank)-sb)*blend;inp.roll=C((bd-s.bank)*2.3,-1,1);inp.yaw=C(he*.3*(1-blend),-.6,.6);var pd=C(at2(dy,mx(horiz,45)),-.42,.42);
+ var bd=sb+(C(tilt,-ac.maxBank,ac.maxBank)-sb)*blend;
+var gain=mn(5.2,mx(2.3,4/ac.maxBank));
+inp.roll=C((bd-s.bank)*gain,-1,1);inp.yaw=C(he*.3*(1-blend),-.6,.6);var pd=C(at2(dy,mx(horiz,45)),-.42,.42);
  if(s.speed<ac.stallSpeed*1.35) pd=mn(pd,-.05);inp.pitch=C((pd-s.pitch)*2.1-s.vspeed*.004,-1,1);
  var sf=ab(her)>1.1?.7:(ab(her)>.6?.84:1);if(ab(lat-ld)>130) sf=mn(sf,.86);
  sf=mn(sf,C(1.25-ab(dy)/mx(horiz,60),.6,1));var sc=mn(ac.cruiseSpeed,78)*C(ac.agility,.68,1)*
@@ -168,13 +170,14 @@
    if(s.landed&&s.speed<3) break}var ok=s.ringIndex>=rings.length&&!s.crashed&&s.hull>0;return{ok,time:s.time,score:s.score,ringsPassed:s.ringIndex,
    rings:rings.length,hull:s.hull,fuel:s.fuel,closedHits,par:N(leg.par)?leg.par:null, reason:ok?'complete':(s.crashed?'crashed':
     (s.time>=maxTime?'timeout':'stopped')),legId:leg.id}}
- function FLP(leg,aircraft,coarse){var res=flyLeg(leg,aircraft,coarse?{dtFar:.13,dtNear:1/18}:null);if(res.ok) return res;
+ function FLP(leg,aircraft,coarse,noFb){var res=flyLeg(leg,aircraft,coarse?{dtFar:.13,dtNear:1/18}:null);if(res.ok) return res;
  res=flyLeg(leg,aircraft,{dtFar:1/12,dtNear:1/30});if(res.ok) return res;
  var r2=flyLeg(leg,aircraft,{dtFar:1/12,dtNear:1/30,speedScale:.82});if(r2.ok) return r2;
  r2=flyLeg(leg,aircraft,{dtFar:1/12,dtNear:1/30,speedScale:1.18});if(r2.ok) return r2;
  r2=flyLeg(leg,aircraft,{dtFar:1/16,dtNear:1/60,speedScale:.65});if(r2.ok) return r2;
  r2=flyLeg(leg,aircraft,{dtFar:1/16,dtNear:1/60,speedScale:1.35});if(r2.ok) return r2;
  r2=flyLeg(leg,aircraft,{dtFar:1/12,dtNear:1/30,speedScale:.55});if(r2.ok) return r2;
+ if(noFb) return r2;
  var fleet=(root.AP_DATA&&root.AP_DATA.aircraft)||[];
  for(var i=0;i<fleet.length;i++){r2=flyLeg(leg,fleet[i],{dtFar:1/12,dtNear:1/30});
    if(r2.ok){r2.ok=false;r2.fallbackAircraft=fleet[i].name;r2.reason='fallback-only';return r2}}
@@ -204,12 +207,12 @@
  function proveAll(world,aircraft){if(world&&!world.routes&&!world.legs&&!world.generate&&!aircraft&&
    (world.maxSpeed||world.cruiseSpeed||world.name)){aircraft=world;world=null}world=world||root.AP_WORLD||null;
  var now=()=>(typeof performance!='undefined'&&performance.now)?performance.now():Date.now();
- var t0=now(),legs=collectLegs(world);var passed=0,failures=[],totalRings=0,totalScore=0,totalTime=0;for(var i=0;i<legs.length;i++){var res=FLP(legs[i],aircraft,true);
+ var t0=now(),legs=collectLegs(world);var passed=0,failures=[],totalRings=0,totalScore=0,totalTime=0;for(var i=0;i<legs.length;i++){var res=FLP(legs[i],aircraft,true,true);
    totalRings+=res.rings;totalScore+=res.score;totalTime+=res.time;if(res.ok) passed++;
    else if(failures.length<24) failures.push({id:legs[i].id,reason:res.reason,ringsPassed:res.ringsPassed,
      rings:res.rings,hull:rd(res.hull),fallbackAircraft:res.fallbackAircraft||null})}return{legs:legs.length,passed,failed:legs.length-passed,
    ms:rd((now()-t0)*10)/10,rings:totalRings,score:totalScore,flightTime:rd(totalTime),failures}}
  root.AP_FLIGHT={create,step,autopilot,proveAll,
- flyLeg,proveLeg:leg=>FLP(leg,null,true),pilotInput,normalizeAircraft:NA,weatherProfile:WP,normalizeWind:NW,
+ flyLeg,proveLeg:leg=>FLP(leg,null,true,true),pilotInput,normalizeAircraft:NA,weatherProfile:WP,normalizeWind:NW,
  bankError:BE,ringScale:RS,DEFAULT_AIRCRAFT:NA(null),RING_TOL,BOOST_CAP:1.15,OVERSPEED_MARGIN:1.18};
  if(typeof module!='undefined'&&module.exports) module.exports=root.AP_FLIGHT})(typeof window!='undefined'?window:globalThis);

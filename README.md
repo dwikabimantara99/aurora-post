@@ -23,8 +23,11 @@ warm-up: gentler tilt, wider mouth, labelled WARM-UP in flight.
 - **48 airfields** (4 per region) with runway heading, elevation,
   services and hazards.
 - **12 aircraft**, from the Lumen Moth trainer to the Ringrider
-  tiltwing, each with full performance tables; map strip and
-  almanac print spec cruise/cargo from the same data.
+  tiltwing; map strip and almanac print spec cruise/cargo bars
+  from the same data the flight model reads. Each of the 12
+  regions renders in its own palette (sky, terrain, map cell),
+  rain/snow/fog/overcast are visible in flight, and the ring
+  rises or sinks on screen with its real altitude difference.
 - **1,121 medals** in 7 categories, counted as combinations that
   actually occur in the 2,880 legs (measured, not factorised):
   route postmark 288 + route perfection 288 + weather×region 93
@@ -49,8 +52,10 @@ warm-up: gentler tilt, wider mouth, labelled WARM-UP in flight.
   pace ghost. Results rank you on a **rival score board, by
   score** (+YOU; the ghost race itself is still won on time).
 - **Campaign passport** — 72 missions in 12 chapters (one per
-  region, 6 missions each, stamps on the world map); finishing a
-  leg stamps its mission and awards a route medal.
+  region, 6 missions each, stamps on the world map); finishing
+  any leg of a mission's routes stamps that mission and awards
+  a route medal. Daily contracts count finished legs of the
+  contract route and judge ring%/damage/par on the final leg.
 - **Storm fronts on the map** — the day's seeded schedule badges
   regions with severity, hours (UTC), wind and payout multiplier;
   a front active now is LIVE. Delivering under a LIVE front pays
@@ -62,10 +67,11 @@ warm-up: gentler tilt, wider mouth, labelled WARM-UP in flight.
   Stats feed from each delivery: distinct routes completed
   (route postmarks), storm-weather legs, night
   legs (aurora weather or Nocturne Highlands), and chapters
-  with all 6 missions stamped. Every upgrade changes a number the
-  flight model integrates — including Radio, which lowers the
-  stability divisor for quicker bank response (−5%/tier), and
-  De-ice, which cuts drag (−4%/tier).
+  with all 6 missions stamped. Upgrades change real numbers:
+  most feed the flight model (Radio lowers the stability divisor
+  for quicker bank response, −5%/tier; De-ice cuts drag,
+  −4%/tier), while Cargo raises the cargo capacity the payout
+  formula pays on.
 - **Fragile cargo**: hitting a shut ring cracks it (−12%); what
   survives pays a cargo bonus on delivery — **+5 pts per % of cargo
   left**, added to your score and to your rival-board entry.
@@ -81,13 +87,18 @@ warm-up: gentler tilt, wider mouth, labelled WARM-UP in flight.
   simulation** (`AP_FLIGHT.proveAll`: 2,880/2,880 legs pass,
   25,057 rings) — honestly, with retries in the same aircraft: a
   leg that fails coarse is re-flown finer and at other speed
-  scales. A leg only another fleet aircraft can finish is marked
-  `fallback-only` and never counted as passed. Per-aircraft
-  variance is real: the heaviest freighter fails about 23% of
-  legs in sim, the starter fails none.
+  scales, and the proof path never borrows another aircraft.
+  Long straight stretches between rings are cruised in chunks;
+  every ring approach is stepped through the flight model.
+  Per-aircraft variance is measured, not hidden: in a single
+  coarse pass over all 2,880 legs the whole 12-aircraft fleet
+  fails just 2 of 34,560 leg-flights (the heavy Vaultwing
+  freighter, once 25.8% failing, now fails none after its
+  bank-controller gain was compensated for low max-bank).
   It re-runs in the
-  background in the browser (paused while you fly and on results;
-  the menu only claims 2,880/2,880 once finished). The almanac
+  background in the browser on menu, map and almanac (paused
+  while you fly and on results; the menu only claims
+  2,880/2,880 once finished). The almanac
   prints **4,096 simulated traffic flights** and **4,096 weather
   samples** (seeded runs, not constants).
 
@@ -100,7 +111,9 @@ Open `game/index.html` in a desktop browser. No network, no build.
   (bank/pitch follow the cursor)
 - `Space` boost (full throttle plus extra thrust) · `X` level the
   wings (bank target back to 0). Hands off holds your last bank —
-  nothing auto-matches the ring tilt for you. Boost is a budget,
+  nothing auto-matches the ring tilt for you (a gentle heading
+  assist only keeps the nose from drifting off the route).
+  Boost is a budget,
   not a held key: it burns **3.2× fuel** and builds engine heat
   (HEAT bar) — past 72% the hull slowly cooks, at 100% boost cuts
   out until the engine cools to 50%, and thrust fades as heat
