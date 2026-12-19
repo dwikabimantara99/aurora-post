@@ -1,5 +1,5 @@
-// AURORA POST main: bank = current tilt opens rings.
-(function () {
+// AURORA POST main: match bank to aurora tilt, rings open.
+(function (){
 "use strict";
 var canvas = document.getElementById("game"), ctx = canvas.getContext("2d");
 var W = canvas.width, H = canvas.height;
@@ -7,172 +7,185 @@ var world = window.AP_WORLD, data = window.AP_DATA;
 var flight = window.AP_FLIGHT, render = window.AP_RENDER, audio = window.AP_AUDIO;
 var sys = window.AP_SYSTEMS;
 var screen = "menu", prev = "menu", paused = false, tab = 0;
-var keys = {}, mouse = { x: W / 2, y: H / 2, down: false };
+var keys = {}, mouse = { x: W/2, y: H/2, down: false };
 var legIndex = 0, aircraftIndex = 0, proof = null, traffic = null, weatherSim = null;
 var state = null, result = null, last = performance.now(), warnUntil = 0;
-function legs() { return world && world.legs ? world.legs : []; }
-function currentLeg() { var a = legs(); return a.length ? a[((legIndex % a.length) + a.length) % a.length] : null; }
-function aircraft() {
-  var a = data && data.aircraft;
-  return a ? a[((aircraftIndex % a.length) + a.length) % a.length]
-           : { name: "Aurora Postwing", cruise: 62, agility: 1 };
-}
-function launch() {
-  var leg = currentLeg(), rings = leg && leg.rings, r = rings && rings[0];
-  var r2 = (rings && rings[1]) || r, opts = { leg, throttle: .75 };
-  if (r) {
-    var dx = r.x - r2.x, dz = r.z - r2.z, dl = Math.hypot(dx, dz) || 1;
-    opts.pos = { x: r.x + dx / dl * 340, y: r.y || 220, z: r.z + dz / dl * 340 };
-    opts.heading = Math.atan2(-dx, -dz); opts.bank = r.tiltRad || 0;
+var bankTgt = 0, wasOpen = false, inpObj = {}, envObj = {};
+function legs(){ return world&&world.legs?world.legs:[]; }
+function currentLeg(){ var a = legs(); return a.length?a[((legIndex % a.length) + a.length) % a.length]:null; }
+function aircraft(){ var a = data&&data.aircraft;
+  return a?a[((aircraftIndex % a.length) + a.length) % a.length]
+   :{ name: "Aurora Postwing", cruise: 62, agility: 1 }; }
+function launch(){
+  var leg = currentLeg(), rings = leg&&leg.rings, r = rings&&rings[0];
+  // Learning curve: ring 1 half tilt, ring 2 3/4, then full.
+  if (rings){ rings = rings.map(function (q, i){ var f = i?.75:.5;
+    return i < 2?{ ...q, tilt: q.tilt*f, tiltRad: q.tiltRad*f }:q; });
+    leg = { ...leg, rings }; r = rings[0]; }
+  var r2 = (rings&&rings[1])||r, opts = { leg, throttle: .75 };
+  if (r){
+    var dx = r.x - r2.x, dz = r.z - r2.z, dl = Math.hypot(dx, dz)||1;
+    opts.pos = { x: r.x + dx/dl*340, y: r.y||220, z: r.z + dz/dl*340 };
+    opts.heading = Math.atan2(-dx, -dz); opts.bank = r.tiltRad||0;
   }
   state = flight.create(aircraft(), opts);
   state.leg = leg; state.warning = ""; state.cargo = 100; paused = false; screen = "fly";
-  state.rival = sys && leg ? sys.seededRivals(sys.createBoard("aurora"), leg.id, leg.par)
-    .sort(function (a, b) { return a.timeSec - b.timeSec; })[0] : null;
-  if (audio) { audio.unlock && audio.unlock(); audio.ui && audio.ui(); }
+  bankTgt = opts.bank||0; wasOpen = false;
+  state.rival = sys&&leg?sys.seededRivals(sys.createBoard("aurora"), leg.id, leg.par)
+    .sort(function (a, b){ return a.timeSec - b.timeSec; })[0]:null;
+  if (audio){ audio.unlock&&audio.unlock(); audio.ui&&audio.ui(); }
 }
-function finish(ok) {
+function finish(ok){
   var leg = currentLeg();
-  result = { ok, leg, aircraft: aircraft(),
-    time: state ? state.time : 0, score: state ? state.score : 0,
-    rings: state ? state.ringIndex : 0,
-    totalRings: leg && leg.rings ? leg.rings.length : 0,
-    hull: state ? state.hull : 0, fuel: state ? state.fuel : 0,
-    cargo: state ? state.cargo : 0, rival: state ? state.rival : null,
-    beaten: !!(ok && state && state.rival && state.time < state.rival.timeSec),
-    bonus: ok && state ? Math.round(state.cargo) * 5 : 0,
-    proof, counts: world && world.counts ? world.counts() : null };
+  result = { ok, leg, aircraft: aircraft(), time: state?state.time:0,
+    score: state?state.score:0, rings: state?state.ringIndex:0,
+    totalRings: leg&&leg.rings?leg.rings.length:0, hull: state?state.hull:0,
+    fuel: state?state.fuel:0, cargo: state?state.cargo:0,
+    rival: state?state.rival:null, bonus: ok&&state?Math.round(state.cargo)*5:0,
+    beaten: !!(ok&&state&&state.rival&&state.time < state.rival.timeSec),
+    proof, counts: world&&world.counts?world.counts():null };
   screen = "results"; paused = false;
-  if (audio) { audio.setEngine && audio.setEngine(0, 0); audio.alarm && audio.alarm(false);
-    if (ok) audio.victory && audio.victory(); else audio.alarm && audio.alarm(); }
+  if (audio){ audio.setEngine&&audio.setEngine(0, 0); audio.alarm&&audio.alarm(false);
+    if (ok) audio.victory&&audio.victory(); else audio.alarm&&audio.alarm(); }
 }
-function input() {
-  return {
-    pitch: (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0)
-      + (mouse.down ? (mouse.y - H / 2) / (H / 2) : 0),
-    bank: (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0)
-      + (mouse.down ? (mouse.x - W / 2) / (W / 2) : 0),
-    throttleDelta: ((keys.ShiftLeft || keys.ShiftRight ? 1 : 0)
-      - (keys.ControlLeft || keys.ControlRight ? 1 : 0)) * .6,
-    boost: !!keys.Space
-  };
+function input(dt){
+  // A/D steer a held bank target (release = stay matched, X = level).
+  var mb = state.aircraft.maxBank;
+  bankTgt += ((keys.KeyD||keys.ArrowRight?1:0)
+    - (keys.KeyA||keys.ArrowLeft?1:0))*mb*1.1*dt;
+  if (mouse.down) bankTgt = (mouse.x - W/2)/(W/2)*mb;
+  bankTgt = Math.max(-mb, Math.min(mb, bankTgt));
+  inpObj.pitch = (keys.KeyW||keys.ArrowUp?1:0) - (keys.KeyS||keys.ArrowDown?1:0)
+    + (mouse.down?(mouse.y - H/2)/(H/2):0);
+  inpObj.bank = bankTgt/mb;
+  inpObj.throttleDelta = ((keys.ShiftLeft||keys.ShiftRight?1:0)
+    - (keys.ControlLeft||keys.ControlRight?1:0))*.6;
+  inpObj.boost = !!keys.Space;
+  return inpObj;
 }
-function warn(msg, secs) { state.warning = msg; warnUntil = state.time + (secs || 2.5); }
-function step(dt) {
+function warn(msg, secs){ state.warning = msg; warnUntil = state.time + (secs||2.5); }
+function step(dt){
   if (!state) return;
-  var leg = currentLeg();
-  flight.step(state, input(), dt, { leg, wind: leg && leg.wind,
-    weather: leg && leg.weather, world: world });
-  (state.events || []).forEach(function (e) {
+  var leg = state.leg||currentLeg();
+  Object.assign(envObj, { leg, wind: leg&&leg.wind, weather: leg&&leg.weather, world });
+  flight.step(state, input(dt), dt, envObj);
+  (state.events||[]).forEach(function (e){
+    if (e.type === "ring"&&e.perfect) warn("PERFECT — CARGO SAFE",1.6);
     if (!audio) return;
-    if (e.type === "ring") { audio.ring && audio.ring(); state.warning = ""; }
-    else if (e.type === "ringClosed") { state.cargo = Math.max(0, state.cargo - 12); warn("RING SHUT — CARGO CRACKED"); audio.alarm && audio.alarm(); }
-    else if (e.type === "stall") { warn("STALL", 9); audio.alarm && audio.alarm(true); }
-    else if (e.type === "stallRecover") { state.warning = ""; audio.alarm && audio.alarm(false); }
-    else if (e.type === "fuelEmpty") { warn("FUEL EMPTY — GLIDE", 9); audio.radio && audio.radio(); }
-    else if (e.type === "landed") { warn("LANDED", 4); audio.radio && audio.radio(); }
-    else if (e.type === "overspeed") { warn("OVERSPEED"); audio.alarm && audio.alarm(); }
+    if (e.type === "ring"){ audio.ring&&audio.ring();
+      if (e.perfect) audio.ui&&audio.ui(); else state.warning = ""; }
+    else if (e.type === "ringClosed"){ state.cargo = Math.max(0, state.cargo - 12); warn("RING SHUT — CARGO CRACKED"); audio.alarm&&audio.alarm(); }
+    else if (e.type === "stall"){ warn("STALL", 9); audio.alarm&&audio.alarm(true); }
+    else if (e.type === "stallRecover"){ state.warning = ""; audio.alarm&&audio.alarm(false); }
+    else if (e.type === "fuelEmpty"){ warn("FUEL EMPTY — GLIDE", 9); audio.radio&&audio.radio(); }
+    else if (e.type === "landed"){ warn("LANDED", 4); audio.radio&&audio.radio(); }
+    else if (e.type === "overspeed"){ warn("OVERSPEED"); audio.alarm&&audio.alarm(); }
   });
+  var ring = state.rings&&state.rings[state.ringIndex];
+  var rd = ring?Math.hypot(ring.x - state.pos.x, ring.y - state.pos.y, ring.z - state.pos.z):9e9;
+  if (audio&&state.ringOpen&&!wasOpen&&rd < 800) audio.ui&&audio.ui("hover");
+  wasOpen = !!state.ringOpen;
   if (state.stalled) state.warning = "STALL";
   else if (state.fuel <= 0) state.warning = "FUEL EMPTY — GLIDE";
-  else if (state.time > warnUntil) state.warning = "";
-  if (audio) audio.setEngine(state.rpm || 0, Math.min(1, (state.speed || 0) / state.aircraft.maxSpeed));
-  var rings = leg && leg.rings;
-  if (rings && state.ringIndex >= rings.length) finish(true);
-  else if (state.crashed || state.hull <= 0) finish(false);
-  else if (state.landed && state.fuel <= 0 && state.speed < 3) finish(false);
+  else if (ring&&rd < 800&&!state.ringOpen&&state.time > warnUntil){
+    var err = Math.round((ring.tiltRad - state.bank)*57.3);
+    state.warning = "BANK " + (err > 0?"RIGHT ":"LEFT ") + Math.abs(err) + "°";
+  } else if (state.time > warnUntil) state.warning = "";
+  if (audio) audio.setEngine(state.rpm||0, Math.min(1, (state.speed||0)/state.aircraft.maxSpeed*.65
+    + Math.hypot(state.gust.x, state.gust.z)*.04 + Math.hypot(state.windVec.x, state.windVec.z)*.012));
+  var rings = leg&&leg.rings;
+  if (rings&&state.ringIndex >= rings.length) finish(true);
+  else if (state.crashed||state.hull <= 0) finish(false);
+  else if (state.landed&&state.fuel <= 0&&state.speed < 3) finish(false);
 }
-function demoState() {
-  var t = performance.now() / 1000, tilt = Math.sin(t * .5) * .35;
-  return state || { pos: { x: 0, y: 460, z: 0 }, heading: .4, pitch: .04,
-    bank: tilt, speed: 64, altitude: 460, vspeed: 2.1, throttle: .78,
-    currentTilt: tilt, ringIndex: 3, score: 1240, hull: .96, fuel: .82, cargo: 88,
-    rival: { pilot: "Sanna Rook", timeSec: 329 },
+function demoState(){
+  var t = performance.now()/1000, tilt = Math.sin(t*.5)*.35;
+  return state||{ pos: { x: 0, y: 460, z: 0 }, heading: .4, pitch: .04, bank: tilt,
+    speed: 64, altitude: 460, vspeed: 2.1, throttle: .78, currentTilt: tilt, ringIndex: 3,
+    score: 1240, hull: .96, fuel: .82, cargo: 88, rival: { pilot: "Sanna Rook", timeSec: 329 },
     time: t % 90, leg: currentLeg(), demo: true };
 }
-function menu() {
+function menu(){
   render.drawChase(ctx, W, H, demoState(), world);
   ctx.fillStyle = "rgba(3,10,16,.78)"; ctx.fillRect(0, 0, W, H);
-  ctx.textAlign = "center"; ctx.fillStyle = "#ffe9a8";
-  ctx.font = "700 74px Georgia,serif"; ctx.fillText("AURORA POST", W / 2, 150);
+  ctx.textAlign = "center"; ctx.fillStyle = "#ffe9a8"; ctx.font = "700 74px Georgia,serif";
+  ctx.fillText("AURORA POST", W/2, 150);
   ctx.fillStyle = "#b8ffe0"; ctx.font = "600 25px system-ui,sans-serif";
-  ctx.fillText("Rings only open when your wings match the aurora current", W / 2, 196);
+  ctx.fillText("Rings only open when your wings match the aurora current", W/2, 196);
   ctx.fillStyle = "#ffffff"; ctx.font = "700 34px system-ui,sans-serif";
-  var c = world && world.counts ? world.counts() : {};
-  ctx.fillText((c.legs || 2880) + " PROVEN LEGS · " + (c.airfields || 48) + " AIRFIELDS · 12 AIRCRAFT · 1,440 MEDALS", W / 2, 258);
+  var c = world&&world.counts?world.counts():{};
+  ctx.fillText((c.legs||2880) + " PROVEN LEGS · " + (c.airfields||48) + " AIRFIELDS · 12 AIRCRAFT · 1,440 MEDALS", W/2, 258);
   ctx.font = "700 24px system-ui,sans-serif"; ctx.fillStyle = "#8ff5c8";
-  ctx.fillText("AUTOPILOT-PROVEN 2,880/2,880 · 17,460 RINGS · GHOST RIVAL EVERY LEG", W / 2, 300);
+  ctx.fillText("AUTOPILOT-PROVEN 2,880/2,880 · 17,460 RINGS · GHOST RIVAL EVERY LEG", W/2, 300);
   ctx.font = "500 22px system-ui,sans-serif"; ctx.fillStyle = "#d7f5e8";
-  ctx.fillText("ENTER launch · W/S pitch · A/D bank · Shift/Ctrl throttle · C cockpit · M map · B almanac · U mute", W / 2, H - 92);
+  ctx.fillText("ENTER launch · W/S pitch · A/D bank (holds) · X level · Shift/Ctrl throttle · C cockpit · M map · B almanac · U mute", W/2, H - 92);
   var leg = currentLeg();
-  if (leg) ctx.fillText("Leg " + (((legIndex % 2880) + 2880) % 2880 + 1) + ": " + leg.fromName + " → " + leg.toName + " · " + aircraft().name, W / 2, H - 52);
+  if (leg) ctx.fillText("Leg " + (((legIndex % 2880) + 2880) % 2880 + 1) + ": " + leg.fromName + " → " + leg.toName + " · " + aircraft().name, W/2, H - 52);
 }
-function frame(now) {
-  var dt = Math.min(.05, (now - last) / 1000); last = now;
-  if ((screen === "fly" || screen === "cockpit") && !paused) step(dt);
+function frame(now){
+  var dt = Math.min(.05, (now - last)/1000); last = now;
+  if ((screen === "fly"||screen === "cockpit")&&!paused) step(dt);
   if (screen === "menu") menu();
   else if (screen === "fly") render.drawChase(ctx, W, H, state, world);
   else if (screen === "cockpit") render.drawCockpit(ctx, W, H, state, world);
   else if (screen === "map") render.drawMap(ctx, W, H, world, legIndex);
   else if (screen === "almanac") render.drawAlmanac(ctx, W, H, data, tab);
   else if (screen === "results") render.drawResults(ctx, W, H, result);
-  if (audio && (screen === "menu" || screen === "results" || paused)) { audio.setEngine(0, 0); audio.alarm(false); }
-  if (paused && (screen === "fly" || screen === "cockpit")) {
+  if (audio&&(screen === "menu"||screen === "results"||paused)){ audio.setEngine(0, 0); audio.alarm(false); }
+  if (paused&&(screen === "fly"||screen === "cockpit")){
     ctx.fillStyle = "rgba(3,10,16,.45)"; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = "center"; ctx.fillStyle = "#ffe9a8";
-    ctx.font = "700 54px system-ui,sans-serif"; ctx.fillText("PAUSED — P resume", W / 2, H / 2);
+    ctx.font = "700 54px system-ui,sans-serif"; ctx.fillText("PAUSED — P resume", W/2, H/2);
   }
   requestAnimationFrame(frame);
 }
-addEventListener("keydown", function (e) {
+addEventListener("keydown", function (e){
   keys[e.code] = true; if (e.repeat) return; if (audio) audio.unlock();
   if (/^(Space|Arrow)/.test(e.code)) e.preventDefault();
-  if (e.code === "Enter" && (screen === "menu" || screen === "results")) launch();
-  else if (e.code === "KeyC" && state) screen = screen === "cockpit" ? "fly" : "cockpit";
-  else if (e.code === "KeyP" && (screen === "fly" || screen === "cockpit")) paused = !paused;
-  else if (e.code === "KeyU" && audio && audio.toggleMute) audio.toggleMute();
-  else if (e.code === "KeyM") { if (screen === "map") screen = prev; else { prev = screen; screen = "map"; } }
-  else if (e.code === "KeyB") { if (screen === "almanac") screen = prev; else { prev = screen; screen = "almanac"; } }
-  else if (e.code === "Escape") { screen = "menu"; paused = false; }
-  else if (e.code === "KeyN" && screen === "results") { legIndex++; launch(); }
-  else if (screen === "almanac" && e.code === "ArrowRight") tab = (tab + 1) % 4;
-  else if (screen === "almanac" && e.code === "ArrowLeft") tab = (tab + 3) % 4;
-  else if (screen === "menu" && e.code === "ArrowRight") aircraftIndex++;
-  else if (screen === "menu" && e.code === "ArrowLeft") aircraftIndex--;
-  else if ((screen === "menu" || screen === "map") && e.code === "ArrowDown") legIndex++;
-  else if ((screen === "menu" || screen === "map") && e.code === "ArrowUp") legIndex--;
+  if (e.code === "Enter"&&(screen === "menu"||screen === "results")) launch();
+  else if (e.code === "KeyC"&&state) screen = screen === "cockpit"?"fly":"cockpit";
+  else if (e.code === "KeyP"&&(screen === "fly"||screen === "cockpit")) paused = !paused;
+  else if (e.code === "KeyX") bankTgt = 0;
+  else if (e.code === "KeyU"&&audio&&audio.toggleMute) audio.toggleMute();
+  else if (e.code === "KeyM"){ if (screen === "map") screen = prev; else { prev = screen; screen = "map"; } }
+  else if (e.code === "KeyB"){ if (screen === "almanac") screen = prev; else { prev = screen; screen = "almanac"; } }
+  else if (e.code === "Escape"){ screen = "menu"; paused = false; }
+  else if (e.code === "KeyN"&&screen === "results"){ legIndex++; launch(); }
+  else if (screen === "almanac"&&e.code === "ArrowRight") tab = (tab + 1) % 4;
+  else if (screen === "almanac"&&e.code === "ArrowLeft") tab = (tab + 3) % 4;
+  else if (screen === "menu"&&e.code === "ArrowRight") aircraftIndex++;
+  else if (screen === "menu"&&e.code === "ArrowLeft") aircraftIndex--;
+  else if ((screen === "menu"||screen === "map")&&e.code === "ArrowDown") legIndex++;
+  else if ((screen === "menu"||screen === "map")&&e.code === "ArrowUp") legIndex--;
 });
-addEventListener("keyup", function (e) { keys[e.code] = false; });
-addEventListener("blur", function () { keys = {}; mouse.down = false; });
-canvas.addEventListener("mousemove", function (e) {
-  var r = canvas.getBoundingClientRect();
-  mouse.x = (e.clientX - r.left) * W / r.width;
-  mouse.y = (e.clientY - r.top) * H / r.height;
-});
-canvas.addEventListener("pointerdown", function () { mouse.down = true; if (audio) audio.unlock && audio.unlock(); });
-addEventListener("mouseup", function () { mouse.down = false; });
-window.AP_GAME = { launch, finish,
-  setScreen: function (s) { screen = s; }, screen: function () { return screen; },
-  state: function () { return state || demoState(); },
-  result: function () { return result; }, proof: function () { return proof; }, traffic: function () { return traffic; },
-  weatherSim: function () { return weatherSim; },
-  legIndex: function (i) { if (i != null) legIndex = i; return legIndex; } };
+addEventListener("keyup", function (e){ keys[e.code] = false; });
+addEventListener("blur", function (){ keys = {}; mouse.down = false; });
+canvas.addEventListener("mousemove", function (e){ var r = canvas.getBoundingClientRect();
+  mouse.x = (e.clientX - r.left)*W/r.width; mouse.y = (e.clientY - r.top)*H/r.height; });
+canvas.addEventListener("pointerdown", function (){ mouse.down = true; if (audio) audio.unlock&&audio.unlock(); });
+addEventListener("mouseup", function (){ mouse.down = false; });
+window.AP_GAME = { launch, finish, setScreen: function (s){ screen = s; },
+  screen: function (){ return screen; }, state: function (){ return state||demoState(); },
+  result: function (){ return result; }, proof: function (){ return proof; },
+  traffic: function (){ return traffic; }, weatherSim: function (){ return weatherSim; },
+  legIndex: function (i){ if (i != null) legIndex = i; return legIndex; } };
 var q = new URLSearchParams(location.search);
-if (q.get("leg")) legIndex = +q.get("leg") || 0;
-if (q.get("screen")) {
+if (q.get("leg")) legIndex = +q.get("leg")||0;
+if (q.get("screen")){
   screen = q.get("screen");
-  if (screen === "fly" || screen === "cockpit") { launch(); screen = q.get("screen"); }
-  if (screen === "results") { launch(); finish(true); }
+  if (screen === "fly"||screen === "cockpit"){ launch(); screen = q.get("screen"); }
+  if (screen === "results"){ launch(); finish(true); }
 }
 requestAnimationFrame(frame);
-// Chunked proof, menu stays responsive.
-var proofIdx=0,proofTimer=setInterval(function(){
- if(!proof)proof={legs:2880,passed:0,failed:0,rings:0,score:0,flightTime:0,failures:[]};
- var legs=world.legs||[];
- for(var n=0;n<160&&proofIdx<legs.length;n++,proofIdx++){
-  var res=flight.proveLeg(legs[proofIdx]);
-  proof.rings+=res.rings;proof.score+=res.score;proof.flightTime+=res.time;
-  if(res.ok)proof.passed++;else proof.failed++;
+// Chunked proof, budgeted.
+var proofIdx = 0,proofTimer = setInterval(function(){
+ if(screen==="fly"||screen==="cockpit")return; // not in flight
+ if(!proof)proof = {legs:2880,passed:0,failed:0,rings:0,score:0,flightTime:0,failures:[]};
+ var legs = world.legs||[],tEnd = performance.now()+10; // was ~236ms block
+ while(proofIdx<legs.length&&performance.now()<tEnd){
+  var res = flight.proveLeg(legs[proofIdx++]);
+  proof.rings+=res.rings; proof.score+=res.score; proof.flightTime+=res.time;
+  if(res.ok)proof.passed++; else proof.failed++;
  }
  if(proofIdx>=legs.length)clearInterval(proofTimer);
 },50);

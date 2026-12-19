@@ -1,10 +1,9 @@
-/* AURORA POST systems.js — campaign/contracts/medals/ranks/ghost/board/
- achievements/radio/storms/economy. Deterministic from seed/date key.
- Computed: 12x24=288 routes, 288x10=2,880 legs, medals sum to 1,440. */
+/* AURORA POST systems.js — campaign/contracts/medals/ranks/ghost/storms/economy.
+ Deterministic from seed/date. 288 routes, 2,880 legs, 1,440 medals. */
 (()=>{'use strict';
 var root=typeof window!=='undefined'?window:globalThis;
 var WORLD={regions:12,routesPerRegion:24,legsPerRoute:10,airfieldsPerRegion:4};
-WORLD.routes=12*24;WORLD.legs=WORLD.routes*10;WORLD.airfields=12*4; // 288 / 2880 / 48
+WORLD.routes=12*24;WORLD.legs=WORLD.routes*10;WORLD.airfields=12*4;
 var clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v;
 var pad2=n=>(n<10?'0':'')+n;
 var round=Math.round;
@@ -168,10 +167,12 @@ return subRng(seed,'chatter:'+context).pick(CHATTER[context]||CHATTER.idle)
  .replace(/\{(\w+)\}/g,(_,k)=>{return vars[k]!=null?String(vars[k]):
   {callsign:'Post One',region:'here',wind:12,rings:0,field:'home',
    cargo:'letters',credits:500,tilt:10}[k]||k;});}
-function stormSchedule(seed,dayKey){var out=[];
+function stormSchedule(seed,dayKey){var out=[],mo=+String(dayKey).slice(5,7)||1,
+cold=[12,1,2].includes(mo)?1:[6,7,8].includes(mo)?-1:0; // winter storms likelier/stronger
 REGIONS.forEach((reg,ri)=>{var rng=subRng(seed,'storm:'+dayKey+':'+ri);
- if(!rng.chance(.38))return;
- var startHour=rng.int(0,20),endHour=Math.min(24,startHour+rng.int(1,5)),severity=rng.int(1,5),sev=severity;
+ if(!rng.chance(.38+cold*.12))return;
+ var startHour=rng.int(0,20),endHour=Math.min(24,startHour+rng.int(1,5)),
+ severity=clamp(rng.int(1,5)+cold,1,5),sev=severity;
  out.push({region:slug(reg[0]),
   startHour,endHour,severity,windKt:18+sev*rng.int(5,9),gustKt:28+sev*rng.int(7,12),
   turbulence:r1(.4+sev*.35),visKm:r1(Math.max(.4,6-sev*1.1)),
@@ -219,13 +220,17 @@ return{fuel,repairs,total:fuel+repairs};}
 var serializeProfile=p=>JSON.stringify(p);
 function deserializeProfile(str){var p=typeof str==='string'?JSON.parse(str):str;
 if(!p||p.v!==1||!p.wallet||!p.medals)throw new Error('bad profile save');return p;}
-function validate(){var camp=campaign('v'),seen={},dup=0,rec=createRecorder(routeId(0,0),10),i,g;
+function validate(){var camp=campaign('v'),seen={},dup=0,rec=createRecorder(routeId(0,0),10),i,g,
+cal=root.AP_DATA?root.AP_DATA.seasonalCalendar():[],jan=0,jul=0;
 camp.chapters.forEach(ch=>ch.missions.forEach(m=>m.routes.forEach(r=>{if(seen[r])dup++;seen[r]=1;})));
 for(i=0;i<=20;i++)recordSample(rec,i/10,{x:i*80,y:500+i,z:i*30,heading:350+i,speed:80,rings:i>>2});
+for(i=1;i<=28;i++){jan+=stormSchedule('v','2026-01-'+pad2(i)).length;
+ jul+=stormSchedule('v','2026-07-'+pad2(i)).length;}
 g=decodeGhost(encodeGhost(finishGhost(rec)));
-var checks=[['campaign',camp.totals.routes===288&&camp.totals.legs===2880],['routes once',!dup&&Object.keys(seen).length===288],['medals=1440',MEDAL_TOTAL===1440],['deterministic',JSON.stringify(dailyContracts('2026-12-19'))===JSON.stringify(dailyContracts('2026-12-19'))],['ghost',g.samples.length===21&&ghostAt(g,1).x===800],['ranks/upg',RANKS[11].medals===1440&&UPGRADES.length===8]].map(c=>({name:c[0],ok:!!c[1]}));
+var checks=[['campaign',camp.totals.routes===288&&camp.totals.legs===2880],['routes once',!dup&&Object.keys(seen).length===288],['medals=1440',MEDAL_TOTAL===1440],['deterministic',JSON.stringify(dailyContracts('2026-12-19'))===JSON.stringify(dailyContracts('2026-12-19'))],['ghost',g.samples.length===21&&ghostAt(g,1).x===800],['ranks/upg',RANKS[11].medals===1440&&UPGRADES.length===8],['seasons',cal.length===48&&cal.slice(0,12).every((x,j)=>x.auroraPct>cal[j+24].auroraPct)&&jan>jul]].map(c=>({name:c[0],ok:!!c[1]}));
 return{ok:checks.every(c=>c.ok),checks,counts:{regions:12,routes:288,legs:2880,medals:1440,
-chapters:12,missions:72,achievements:ACHIEVEMENTS.length,ranks:RANKS.length}};}
+chapters:12,missions:72,achievements:ACHIEVEMENTS.length,ranks:RANKS.length,
+seasonalForecasts:cal.length*16,winterStorms:jan,summerStorms:jul}};}
 root.AP_SYSTEMS={WORLD,REGIONS,hashSeed,makeRng,routeId,legId,campaign,chapterById,missionById,campaignProgress,
 dailyContracts,contractVerdict,MEDAL_CATEGORIES,MEDAL_TOTAL,MEDAL_TIERS,createMedalLedger,
 awardMedal,medalProgress,RANKS,rankFor,xpForFlight,createRecorder,recordSample,finishGhost,
