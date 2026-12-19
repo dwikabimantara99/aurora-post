@@ -61,7 +61,9 @@ WARM-UP in flight.
   pays its reward (46,053 cr + 29,160 XP across all 72) —
   full if the leg meets the mission terms (ring %, damage cap,
   par factor, shown on the menu leg line), 15% if terms are
-  missed, nothing on a repeat stamp. Daily contracts count finished legs of the
+  missed, nothing on a repeat stamp. Cargo/weather on a mission
+  are flavour, not terms. Chapters and aircraft unlock by medal
+  count (chapter 1 and the trainer start open). Daily contracts count finished legs of the
   contract route and judge ring%/damage/par on the final leg.
 - **Storm fronts on the map** — the day's seeded schedule badges
   regions with severity, hours (UTC), wind and payout multiplier;

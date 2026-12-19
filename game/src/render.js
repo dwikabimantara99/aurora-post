@@ -539,7 +539,7 @@ var rnm=UC(rName(v.regions[ri],ri));
 txtS(c,rnm,x0+cw/2+cw*.045,y0+ch*.13,
 fitSize(c,rnm,min(H*.027,cw*.085),cw*.8),cr);
 if(lk)lks.push([x0,y0,'🔒 '+(rs&&/^needs/.test(rs)&&rs.match(/\d+/)?
-rs.match(/\d+/)[0]+' TOTAL':rs&&/prev/.test(rs)?'4 PREV MISSIONS':'LOCKED')]);
+rs.match(/\d+/)[0]+' MEDALS':rs&&/prev/.test(rs)?'4 PREV MISSIONS':'LOCKED')]);
 txt(c,v.regions[ri]&&v.regions[ri].code?ST(v.regions[ri].code):pad(ri+1,2),
 x0+12,y0+ch*.13,H*.018,gold,LF)}SV(c);GC(c,'lighter');
 ss(c,aq(.35));LW(c,H*.006);c.lineCap='round';
@@ -578,7 +578,7 @@ var SYS=root.AP_SYSTEMS,now=new Date(),day=now.toISOString().slice(0,10);
 if(SYS)SYS.stormSchedule('aurora',day).forEach(sf=>{var ri=v.regions.findIndex(q=>q&&q.id===sf.region);
 if(ri<0)return;var bx=mx+(ri%4)*mw/4+10,by=my+(2-floor(ri/4))*mh/3+mh/3-H*.052,bw3=mw/4-20,
 live=SYS.stormAt('aurora',day,ri,now.getUTCHours()),
-lab=(live?'⚡ LIVE S':'⚡ STORM S')+sf.severity+' '+pad(sf.startHour,2)+'–'+pad(sf.endHour,2)+'H '+sf.windKt+'KT ×'+sf.payoutMultiplier;
+lab=(live?'⚡ LIVE S':'⚡ STORM S')+sf.severity+' '+pad(sf.startHour,2)+'–'+pad(sf.endHour,2)+'H UTC '+sf.windKt+'KT ×'+sf.payoutMultiplier;
 pn(c,bx,by,bw3,H*.04,9,live?am(.92):null,live?gold:mu);
 txt(c,lab,bx+bw3/2,by+H*.02,H*.018,live?cr:aqua)});
 if(selLab){if(selLeg)[[selLeg.fromName,selLab[2],gold],[selLeg.toName,selLab[3],cr]].forEach(L=>{
@@ -620,7 +620,7 @@ UC(rName(v.regions[floor(selF/4)%12],floor(selF/4)%12))
 '  •  4 AIRFIELDS';txt(c,selTxt,mx+22,H*.862,fitSize(c,selTxt,H*.034,mw-44),gold,LF);
 root.AP_DATA.aircraft.forEach((a,i)=>{var x=mx+(i+.5)*mw/12,lk=a.unlockMedals>(pp.md||0);
 plane(c,x,H*.9,60+a.wingspanM*3,34+min(a.lengthM,18)*2.2,{},0,lk);
-txt(c,a.name.split(' ').pop()+(lk?' M'+a.unlockMedals:' ✓'),x,H*.932,15,lk?mu:gold);
+txt(c,a.name.split(' ').pop()+(lk?' '+a.unlockMedals+'MED':' ✓'),x,H*.932,15,lk?mu:gold);
 var sp2=a.flownCruiseKmh+'KM/H '+fmt(a.cargoKg)+'KG';
 txt(c,sp2,x,H*.952,fitSize(c,sp2,11.5,mw/12-6),mu)});
 var up=pp.up||{},nx=9e9,ns='',strip=SYS.UPGRADES.map(u=>{
@@ -772,7 +772,7 @@ if(gs)txt(c,gs,W/2,H*.188,fitSize(c,gs,H*.027,W*.94),r.ghostSaved>0?gold:mu)}
 var ms=[r.mission&&'MISSION '+UC(r.mission.title||r.mission)+
 (r.mission.isNew?' STAMPED +'+r.mission.reward+' CR +'+r.mission.xp+' XP'+
 (r.mission.terms?'':' (TERMS MISSED 15%)'):' ALREADY STAMPED'),
-r.xpGain&&'+'+r.xpGain+' XP',
+r.xpGain&&'+'+r.xpGain+' XP TOTAL',
 r.bestStreak>1&&'★ BEST STREAK x'+r.bestStreak+' +'+(r.streakBonus||0)+' PTS',
 r.medals!=null&&'MEDALS TOTAL '+r.medals].filter(Boolean).join(' · ');
 if(ms)txt(c,ms,W/2,gs?H*.222:H*.21,fitSize(c,ms,H*.024,W*.9),aqua);

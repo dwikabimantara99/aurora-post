@@ -290,7 +290,7 @@ mt("Hands off holds bank · boost burns 3.2x fuel + heats engine — pulse it",H
 var leg=currentLeg(),lk=leg?legLock():null;
 if(leg){var mf=missionFor(leg.route),lt2="Leg "+(((legIndex%2880)+2880)%2880+1)+": "+leg.fromName+" → "+leg.toName+" · "+aircraft().name+
 (mf?" · MISSION "+mf.title+" ("+mf.cargo+", "+mf.weather+") "+
-(pf&&pf.missionsDone[mf.id]?"STAMPED":"+"+mf.rewardCredits+" CR if dmg≤"+mf.maxDamage+
+(pf&&pf.missionsDone[mf.id]?"STAMPED":"+"+mf.rewardCredits+" CR if rings≥"+mf.minRingPct+"% dmg≤"+mf.maxDamage+
 " & time≤par×"+mf.parFactor+" (15% if missed)"):"")+
 (pf&&aircraft().unlockMedals>pf.medals.count?
 " · LOCKED — needs "+aircraft().unlockMedals+" medals (←/→ change)":"")+
