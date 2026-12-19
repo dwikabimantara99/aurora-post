@@ -23,9 +23,11 @@
    }var p={kind,gust:.6,turbulence:.15,dragMul:1};for(var i=0;i<WEATHER_TABLE.length;i++){var r=WEATHER_TABLE[i];
    if(r[0].test(kind)){p.gust=r[1];p.turbulence=r[2];p.dragMul=r[3];break}}if(gust!==null) p.gust=gust;if(turb!==null) p.turbulence=turb; return p}
  function NW(wind,profile){var x=0,z=0;if(N(wind)) x=wind;else if(wind&&typeof wind=='object'){
-   if(N(wind.x)||N(wind.z)){x=wind.x||0;z=wind.z||0}else{var sp=pick(wind,['speed','strength'],0);
+   if(N(wind.x)||N(wind.z)){x=N(wind.x)?wind.x:0;z=N(wind.z)?wind.z:0}
+   else{var sp=C(pick(wind,['speed','strength'],0),0,60);
     var dir=pick(wind,['dir','direction'],0);if(ab(dir)>6.29) dir*=PI/180;
-    x=sn(dir)*sp;z=cs(dir)*sp}}return{x,z,speed:sq(x*x+z*z)}}function GA(s,profile,out){var t=s.time,a=profile.gust;
+    x=sn(dir)*sp;z=cs(dir)*sp}}x=C(x,-60,60);z=C(z,-60,60);
+  return{x,z,speed:sq(x*x+z*z)}}function GA(s,profile,out){var t=s.time,a=profile.gust;
  out.x=a*sn(t*1.1+s.pos.x*.004);out.z=a*cs(t*.9+s.pos.z*.005);out.y=a*.35*sn(t*1.7+(s.pos.x+s.pos.z)*.006);
  out.roll=profile.turbulence*.3*sn(t*2.9+s.pos.x*.013)*sn(t*1.3+s.pos.z*.007);return out}
  var RT=ring=>!ring?0:N(ring.tiltRad)?ring.tiltRad:N(ring.tilt)?(ab(ring.tilt)>1.6?ring.tilt*PI/180:ring.tilt):0,
@@ -34,7 +36,9 @@
  RS=(d,r)=>C(.24*pow(170/mx(d,170),.62)*C((r||56)/56,.8,1.25),.03,.26),
  isRingOpen=(s,ring)=>!!ring&&BE(s,ring)<=RING_TOL;function create(aircraft,opts){
  opts=opts||{};var ac=NA(aircraft);var rings=opts.rings||(opts.leg&&opts.leg.rings)||null,pos=opts.pos||{};var s={
-   pos:{x:pos.x||0,y:N(pos.y)?pos.y:220,z:pos.z||0},heading:opts.heading||0,pitch:opts.pitch||0,bank:opts.bank||0,
+   pos:{x:N(pos.x)?pos.x:0,y:N(pos.y)?pos.y:220,z:N(pos.z)?pos.z:0},
+   heading:N(opts.heading)?wrapAngle(opts.heading):0,
+   pitch:C(N(opts.pitch)?opts.pitch:0,-1,1),bank:C(N(opts.bank)?opts.bank:0,-1.5,1.5),
    speed:N(opts.speed)?opts.speed:ac.cruiseSpeed,altitude:0,vspeed:0, throttle:N(opts.throttle)?C(opts.throttle,0,1):.62,currentTilt:0,ringIndex:0,score:0,
    hull:N(opts.hull)?opts.hull:ac.hull,fuel:N(opts.fuel)?opts.fuel:ac.fuelCapacity,time:0,
    weather:opts.weather||(opts.leg&&opts.leg.weather)||'clear',wind:opts.wind!==undefined?opts.wind:(opts.leg?opts.leg.wind:0),
@@ -44,7 +48,13 @@
  if(rings&&rings.length) s.currentTilt=RT(rings[0]);return s}function dmg(s,amount,cause){
  if(amount<=0||s.crashed) return;s.hull=mx(0,s.hull-amount);s.events.push({type:'damage',amount,cause,hull:s.hull});
  if(s.hull<=0){s.crashed=true;s.events.push({type:'crashed',cause})}}
- function step(s,inp,dt,env){if(!s) return s;inp=inp||{};env=env||{};dt=C(N(dt)?dt:1/60,0,MAX_DT);s.events.length=0;if(dt===0) return s;
+ function step(s,inp,dt,env){if(!s) return s;inp=inp||{};env=env||{};dt=C(N(dt)?dt:1/60,0,MAX_DT);
+  /* NaN state self-heals instead of poisoning the whole flight */
+  if(!N(s.pos.x)||!N(s.pos.y)||!N(s.pos.z))s.pos={x:0,y:220,z:0};
+  if(!N(s.heading))s.heading=0;if(!N(s.bank))s.bank=0;if(!N(s.pitch))s.pitch=0;
+  if(!N(s.speed))s.speed=s.aircraft?s.aircraft.cruiseSpeed:60;
+  if(!N(s.fuel))s.fuel=0;if(!N(s.hull))s.hull=1;if(!N(s.time))s.time=0;
+  s.events.length=0;if(dt===0) return s;
  var n=mx(1,Math.ceil(dt/.1)),h=dt/n;for(var i=0;i<n;i++) SO(s,inp,h,env,i===0);return s}
  function SO(s,inp,dt,env,first){var ac=s.aircraft||(s.aircraft=NA(null)),leg=env.leg||null;if(env.rings) s.rings=env.rings;else if(leg&&leg.rings) s.rings=leg.rings;
  var we=env.weather!==undefined?env.weather:(leg&&leg.weather!==undefined?leg.weather:s.weather);
@@ -170,13 +180,14 @@ inp.roll=C((bd-s.bank)*gain,-1,1);inp.yaw=C(he*.3*(1-blend),-.6,.6);var pd=C(at2
    if(s.landed&&s.speed<3) break}var ok=s.ringIndex>=rings.length&&!s.crashed&&s.hull>0;return{ok,time:s.time,score:s.score,ringsPassed:s.ringIndex,
    rings:rings.length,hull:s.hull,fuel:s.fuel,closedHits,par:N(leg.par)?leg.par:null, reason:ok?'complete':(s.crashed?'crashed':
     (s.time>=maxTime?'timeout':'stopped')),legId:leg.id}}
- function FLP(leg,aircraft,coarse,noFb){var res=flyLeg(leg,aircraft,coarse?{dtFar:.13,dtNear:1/18}:null);if(res.ok) return res;
- res=flyLeg(leg,aircraft,{dtFar:1/12,dtNear:1/30});if(res.ok) return res;
- var r2=flyLeg(leg,aircraft,{dtFar:1/12,dtNear:1/30,speedScale:.82});if(r2.ok) return r2;
- r2=flyLeg(leg,aircraft,{dtFar:1/12,dtNear:1/30,speedScale:1.18});if(r2.ok) return r2;
- r2=flyLeg(leg,aircraft,{dtFar:1/16,dtNear:1/60,speedScale:.65});if(r2.ok) return r2;
- r2=flyLeg(leg,aircraft,{dtFar:1/16,dtNear:1/60,speedScale:1.35});if(r2.ok) return r2;
- r2=flyLeg(leg,aircraft,{dtFar:1/12,dtNear:1/30,speedScale:.55});if(r2.ok) return r2;
+ var ATT=[{dtFar:.13,dtNear:1/18},{dtFar:1/12,dtNear:1/30},
+  {dtFar:1/12,dtNear:1/30,speedScale:.82},{dtFar:1/12,dtNear:1/30,speedScale:1.18},
+  {dtFar:1/16,dtNear:1/60,speedScale:.65},{dtFar:1/16,dtNear:1/60,speedScale:1.35},
+  {dtFar:1/12,dtNear:1/30,speedScale:.55}];
+ /* one attempt per call: UI proof spreads retries across frames, no long task */
+ function proveAttempt(leg,i){return i<ATT.length?flyLeg(leg,null,ATT[i]):null}
+ function FLP(leg,aircraft,coarse,noFb){var r2=null;
+ for(var i=coarse?0:1;i<ATT.length;i++){r2=flyLeg(leg,aircraft,ATT[i]);if(r2.ok) return r2}
  if(noFb) return r2;
  var fleet=(root.AP_DATA&&root.AP_DATA.aircraft)||[];
  for(var i=0;i<fleet.length;i++){r2=flyLeg(leg,fleet[i],{dtFar:1/12,dtNear:1/30});
@@ -213,6 +224,7 @@ inp.roll=C((bd-s.bank)*gain,-1,1);inp.yaw=C(he*.3*(1-blend),-.6,.6);var pd=C(at2
      rings:res.rings,hull:rd(res.hull),fallbackAircraft:res.fallbackAircraft||null})}return{legs:legs.length,passed,failed:legs.length-passed,
    ms:rd((now()-t0)*10)/10,rings:totalRings,score:totalScore,flightTime:rd(totalTime),failures}}
  root.AP_FLIGHT={create,step,autopilot,proveAll,
- flyLeg,proveLeg:leg=>FLP(leg,null,true,true),pilotInput,normalizeAircraft:NA,weatherProfile:WP,normalizeWind:NW,
+ flyLeg,proveLeg:leg=>FLP(leg,null,true,true),proveAttempt,proveAttempts:ATT.length,
+ pilotInput,normalizeAircraft:NA,weatherProfile:WP,normalizeWind:NW,
  bankError:BE,ringScale:RS,DEFAULT_AIRCRAFT:NA(null),RING_TOL,BOOST_CAP:1.15,OVERSPEED_MARGIN:1.18};
  if(typeof module!='undefined'&&module.exports) module.exports=root.AP_FLIGHT})(typeof window!='undefined'?window:globalThis);

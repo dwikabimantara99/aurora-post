@@ -23,8 +23,8 @@ warm-up: gentler tilt, wider mouth, labelled WARM-UP in flight.
 - **48 airfields** (4 per region) with runway heading, elevation,
   services and hazards.
 - **12 aircraft**, from the Lumen Moth trainer to the Ringrider
-  tiltwing; map strip and almanac print spec cruise/cargo bars
-  from the same data the flight model reads. Each of the 12
+  tiltwing; map strip prints spec cruise/cargo text and the
+  almanac draws the bars, from the data the flight model reads. Each of the 12
   regions renders in its own palette (sky, terrain, map cell),
   rain/snow/fog/overcast are visible in flight, and the ring
   rises or sinks on screen with its real altitude difference.
@@ -142,8 +142,8 @@ Open `game/index.html` in a desktop browser. No network, no build.
 Flight model with stall, gusts, fuel and hull; procedural world
 with terrain, rivers, towns and runways; chase and cockpit views
 with lit instruments (altitude, speed, heading, attitude, VSI) —
-on the last ring the cockpit flies final approach, runway centred
-ahead under a LAST RING callout;
+on the last ring the cockpit shows the destination runway ahead
+under a LAST RING callout (no landing — the ring ends the leg);
 world map with campaign passport and almanac screens; daily
 contracts (full pay, 15% if terms missed, once per date —
 menu/results show progress + paid) and pilot ranks; results

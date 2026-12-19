@@ -524,7 +524,7 @@ var rnm=UC(rName(v.regions[ri],ri));
 txtS(c,rnm,x0+cw/2+cw*.045,y0+ch*.13,
 fitSize(c,rnm,min(H*.027,cw*.085),cw*.8),cr);
 if(lk)lks.push([x0,y0,'🔒 '+(rs&&/^needs/.test(rs)&&rs.match(/\d+/)?
-rs.match(/\d+/)[0]+' MEDALS':rs&&/prev/.test(rs)?'4 PREV MISSIONS':'LOCKED')]);
+rs.match(/\d+/)[0]+' TOTAL':rs&&/prev/.test(rs)?'4 PREV MISSIONS':'LOCKED')]);
 txt(c,v.regions[ri]&&v.regions[ri].code?ST(v.regions[ri].code):pad(ri+1,2),
 x0+12,y0+ch*.13,H*.018,gold,LF)}SV(c);GC(c,'lighter');
 ss(c,aq(.35));LW(c,H*.006);c.lineCap='round';
@@ -784,7 +784,7 @@ for(var si=0;si<3;si++){var sx=W*.36+(si-1)*W*.055,sy=H*.568,sr=H*.026;
 fs(c,si<stars?gold:aw(.22));star(c,sx,sy,sr,sr*.45)}
 if(bd.length){var bx2=W*.675,by2=H*.24,bw2=W*.29;
 pn(c,bx2,by2,bw2,H*.345,14,a4(.92),aq(.75));
-txt(c,'RIVAL BOARD',bx2+bw2/2,by2+H*.032,H*.028,aqua);
+txt(c,'BOARD-SCORE',bx2+bw2/2,by2+H*.032,H*.028,aqua);
 (rk>9?bd.slice(0,8).concat(bd[rk-1]):bd.slice(0,9)).forEach((e,i)=>{
 var ry=by2+H*(.07+i*.03),you=e.pilot==='YOU';
 if(you)pn(c,bx2+8,ry-H*.015,bw2-16,H*.03,7,au(.22),g8);

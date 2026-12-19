@@ -26,9 +26,17 @@ function legLock(){var p=passport();if(!p)return null;
 var total=legs().length||2880,idx=((legIndex%total)+total)%total,
 ch=p.chapters[M.min(11,M.floor(idx/240))];
 return ch&&!ch.unlocked?ch.reason:null}
-var maxRi=0,pp0=passport();
-if(pp0)pp0.chapters.forEach((ch,i)=>{if(ch.unlocked)maxRi=i});
-var dc0=sys?sys.dailyContracts(new Date().toISOString().slice(0,10),1,maxRi)[0]:null;
+var maxRi=0,dc0=null,dcDay="";
+function refreshDaily(){ /* midnight rollover without reload */
+var day=new Date().toISOString().slice(0,10);if(day===dcDay&&dc0)return;
+dcDay=day;maxRi=0;var pp=passport();
+if(pp)pp.chapters.forEach((ch,i)=>{if(ch.unlocked)maxRi=i});
+dc0=sys?sys.dailyContracts(day,1,maxRi)[0]:null}
+refreshDaily();
+addEventListener("storage",e=>{ /* multi-tab: adopt newer profile, refresh daily */
+if(e.key==="aurora-post-v1"&&e.newValue){try{
+var np=sys.deserializeProfile(e.newValue);if(np)pf=np}catch(x){}}
+if(e.key==="ap-daily")dcDay="",refreshDaily()});
 var sc="menu",prev=[],paused=false,tab=0,keys={},mouse={x:W/2,y:H/2,down:false},
 legIndex=0,aircraftIndex=0,proof=null,traffic=null,weatherSim=null,st=null,result=null,
 last=performance.now(),warnUntil=0,bankTgt=0,level=false,wasOpen=false,inpObj={bankAbs:1},envObj={};
@@ -36,7 +44,7 @@ function legs(){return world?world.legs||[]:[]}function currentLeg(){var a=legs(
 function aircraft(){var a=data&&data.aircraft;
 return a?a[((aircraftIndex%a.length)+a.length)%a.length]
 :{name:"Aurora Postwing",cruise:62,agility:1}}
-function launch(){
+function launch(){refreshDaily();
 if(pf&&aircraft().unlockMedals>pf.medals.count||legLock()){
 sc="menu";if(audio&&audio.ui)audio.ui("error");return false}
 var leg=currentLeg(),rings=leg&&leg.rings,r=rings&&rings[0];
@@ -64,7 +72,7 @@ st.rec=sys&&leg?sys.createRecorder(leg.id,5):null;
 if(audio){audio.unlock&&audio.unlock();audio.ui&&audio.ui()}
 return true
 }
-function finish(ok){
+function finish(ok){refreshDaily();
 if(!st||st._finished)return;st._finished=true;
 var leg=(st&&st.leg)||currentLeg();
 var hit=st?st.ringIndex:0,shut=st?st.shutHits||0:0,dc=dc0;
@@ -276,10 +284,13 @@ if(leg){var lt2="Leg "+(((legIndex%2880)+2880)%2880+1)+": "+leg.fromName+" → "
 ctx.font="500 "+render.fitSize(ctx,lt2,20,W*.94)+"px system-ui,sans-serif";
 ctx.fillText(lt2,W/2,H-52)}
 }
+var acc=0;
 function frame(now){
 requestAnimationFrame(frame);
-var dt=M.min(.05,(now-last)/1000);last=now;
-if((sc==="fly"||sc==="cockpit")&&!paused)step(dt);
+var dt=M.min(.1,M.max(0,(now-last)/1000));last=now;
+if((sc==="fly"||sc==="cockpit")&&!paused){ /* fixed 60Hz sim: same flight at 30/60/120Hz */
+acc+=dt;var n=0;while(acc>=1/60&&n<4){step(1/60);acc-=1/60;n++}
+if(n===4)acc=0}else acc=0;
 if(sc==="menu")menu();
 else if(sc==="fly")render.drawChase(ctx,W,H,st,world);
 else if(sc==="cockpit")render.drawCockpit(ctx,W,H,st,world);
@@ -342,17 +353,19 @@ if(isFinite(ql))legIndex=M.floor(ql);
 if(qs){sc=qs;
 if(sc==="fly"||sc==="cockpit"){if(launch())sc=qs}
 if(["menu","fly","cockpit","map","almanac"].indexOf(sc)<0)sc="menu"}
-requestAnimationFrame(frame);var proofIdx=0,proofMs=4,proofTimer=setInterval(()=>{
-if(sc==="fly"||sc==="cockpit"||sc==="results")return;
+requestAnimationFrame(frame);var proofIdx=0,proofTry=0,proofTimer=setInterval(()=>{
+if(sc==="fly"||sc==="cockpit"||sc==="results"||document.hidden)return;
 if(!proof)proof={legs:2880,passed:0,failed:0,rings:0,score:0,flightTime:0,failures:[],worstMs:0,slow:0};
 var legs=world.legs||[],t0=performance.now();
-while(proofIdx<legs.length&&performance.now()<t0+proofMs){
-var lt=performance.now(),res=flight.proveLeg(legs[proofIdx++]),lm=performance.now()-lt;
+while(proofIdx<legs.length&&performance.now()<t0+3){
+var lt=performance.now(),res=flight.proveAttempt(legs[proofIdx],proofTry),
+lm=performance.now()-lt;
 proof.worstMs=M.max(proof.worstMs,M.round(lm));if(lm>16)proof.slow++;
+if(res.ok||++proofTry>=flight.proveAttempts){
 proof.rings+=res.rings;proof.score+=res.score;proof.flightTime+=res.time;
-if(res.ok)proof.passed++;else proof.failed++
+if(res.ok)proof.passed++;else proof.failed++;
+proofIdx++;proofTry=0}
 }
-proofMs=performance.now()-t0>16?1:4;
 if(proofIdx>=legs.length)clearInterval(proofTimer)
 },50)
 })();

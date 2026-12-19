@@ -32,10 +32,10 @@ region:slug(REGIONS[ri][0]),route:id,legs,cargo:rng.pick(CARGO),
 weather:rng.pick(WEATHER),night:rng.chance(.35),minRingPct:rng.pick([40,50,60,70,80]),
 maxDamage:rng.pick([0,10,20,30]),parFactor:r2(clamp(1.2-diff*.08,.8,1.15)),
 rewardCredits:rd(90*legs*kind[1]*diff),rewardXp:rd(45*legs*kind[1]*diff)})}
-return out},dailyPaid={};
-try{var dp0=P(localStorage.getItem('ap-daily'));
-dailyPaid=dp0&&typeof dp0=='object'&&!A(dp0)?dp0:{}}catch(e){}
-var contractVerdict=(c,r)=>{var fails=[],ld=r.legsDone||0,rp=r.ringPct||0,done=ld>=c.legs,repeat=done&&!!dailyPaid[c.id];if(!done)fails.push('legs '+ld+'/'+c.legs);if(rp<c.minRingPct)fails.push('rings '+rp+'%<'+c.minRingPct+'%');if((r.damage||0)>c.maxDamage)fails.push('damage '+r.damage+'>'+c.maxDamage);if(r.parSec&&r.timeSec>r.parSec*c.parFactor)fails.push('over par');if(repeat)fails.push('daily done');if(done&&!repeat){dailyPaid[c.id]=1;try{localStorage.setItem('ap-daily',J(dailyPaid))}catch(e){}}return{passed:!fails.length,fails,repeat,payout:!done||repeat?0:fails.length?rd(c.rewardCredits*.15):c.rewardCredits}}
+return out},dailyPaid={},loadDaily=()=>{try{var d=P(localStorage.getItem('ap-daily'));
+if(d&&typeof d=='object'&&!A(d))dailyPaid=d}catch(e){}};loadDaily();
+var contractVerdict=(c,r)=>{loadDaily(); /* multi-tab: re-read before paying */
+var fails=[],ld=r.legsDone||0,rp=r.ringPct||0,done=ld>=c.legs,repeat=done&&!!dailyPaid[c.id];if(!done)fails.push('legs '+ld+'/'+c.legs);if(rp<c.minRingPct)fails.push('rings '+rp+'%<'+c.minRingPct+'%');if((r.damage||0)>c.maxDamage)fails.push('damage '+r.damage+'>'+c.maxDamage);if(r.parSec&&r.timeSec>r.parSec*c.parFactor)fails.push('over par');if(repeat)fails.push('daily done');if(done&&!repeat){dailyPaid[c.id]=1;try{localStorage.setItem('ap-daily',J(dailyPaid))}catch(e){}}return{passed:!fails.length,fails,repeat,payout:!done||repeat?0:fails.length?rd(c.rewardCredits*.15):c.rewardCredits}}
 var MC=[['route-postmark',288,10],['route-perfect',288,25],['weather-region',93,15],['weather-aircraft',96,15],['tilt-region',68,20],['aircraft-region',144,12],['airfield-stamps',144,8]]
 .map(c=>({id:c[0],count:c[1],pointsEach:c[2],points:c[1]*c[2]})),
 MT=MC.reduce((s,c)=>s+c.count,0),
@@ -67,10 +67,12 @@ xpForFlight=f=>{var xp=(f.legs||0)*40+(f.ringsOpened||0)*6;
 if(f.ringsTotal&&f.ringsOpened>=f.ringsTotal)xp+=150;
 if(f.perfect)xp+=200;if(f.storm)xp=rd(xp*1.5);return max(0,xp-(f.damage||0)*3)},
 createRecorder=(route,hz)=>({route:route||'unknown',hz:clamp(hz||10,1,30),samples:[],lastT:-1e9}),
-recordSample=(rec,t,s)=>{if(t-rec.lastT<1/rec.hz-1e-9)return false;rec.lastT=t;
-rec.samples.push([r2(t),rd(s.x||0),rd(s.y||0),rd(s.z||0),
-r1(s.heading||0),r1(s.pitch||0),r1(s.roll??s.bank??0),rd(s.speed||0),
-r2(s.throttle||0),s.rings|0]);return true},
+recordSample=(rec,t,s)=>{ /* cap 3600 = 12min @5Hz; NaN never enters a ghost */
+if(!isFinite(t)||t<0||rec.samples.length>=3600||t-rec.lastT<1/rec.hz-1e-9)return false;
+var f=v=>isFinite(v)?v:0;rec.lastT=t;s=s||{};
+rec.samples.push([r2(t),rd(f(s.x)),rd(f(s.y)),rd(f(s.z)),
+r1(f(s.heading)),r1(f(s.pitch)),r1(f(s.roll??s.bank)),rd(f(s.speed)),
+r2(clamp(f(s.throttle),0,1)),max(0,s.rings|0)]);return true},
 finishGhost=(rec,meta)=>{meta=meta||{};
 return{v:1,route:rec.route,pilot:meta.pilot||'You',aircraft:meta.aircraft||null,
 timeSec:meta.timeSec??(rec.samples.length?rec.samples[rec.samples.length-1][0]:0),
@@ -81,11 +83,14 @@ score:g.score,hz:g.hz,d:g.samples.map(s=>{
 var d=[s[0],s[1]-prev[0],s[2]-prev[1],s[3]-prev[2],...s.slice(4)];
 prev=[s[1],s[2],s[3]];return d})})},
 decodeGhost=str=>{var g=typeof str=='string'?P(str):str,prev=[0,0,0];
-if(!g||!A(g.d)||!g.d.length)throw Error('ghost');
-g.samples=g.d.map(s=>{if(!A(s)||s.length<10||s.some(v=>typeof v!='number'||!isFinite(v)))throw Error('ghost');
+if(!g||typeof g.route!='string'||!A(g.d)||!g.d.length||g.d.length>3600||
+typeof g.timeSec!='number'||!isFinite(g.timeSec)||g.timeSec<0||g.timeSec>3600)throw Error('ghost');
+g.samples=g.d.map(s=>{if(!A(s)||s.length<10||s.some(v=>typeof v!='number'||!isFinite(v))||
+s[0]<0||s[0]>3600||abs(s[4])>720||abs(s[5])>180||abs(s[6])>180||
+s[7]<0||s[7]>400||s[8]<0||s[8]>1||s[9]<0||s[9]>99)throw Error('ghost');
 prev=[prev[0]+s[1],prev[1]+s[2],prev[2]+s[3]];
 if(prev.some(v=>abs(v)>1e6))throw Error('ghost');
-return[s[0],...prev,...s.slice(4)]});
+return[s[0],...prev,...s.slice(4,10)]});
 for(var i=1;i<g.samples.length;i++)if(g.samples[i][0]<g.samples[i-1][0])throw Error('ghost');
 delete g.d;return g},
 ghostAt=(g,t)=>{var s=g.samples;if(!s.length)return null;

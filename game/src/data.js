@@ -156,56 +156,34 @@ WEATHER.forEach(w=>{var m=(w.tempC[0]+w.tempC[1])/2,x=w.freqPct*exp(-abs(m-tg)/1
 tot+=x;T+=x*m;if(w.aurora>=.6)A+=x;if(x>dp){dp=x;dom=w}});
 out.push({season:s[0],region:ri,avgTempC:r1(T/tot),auroraPct:r1(A/tot*100),dominant:dom.name})}});
 return out},
-validate=()=>{var ids={},cal=seasonalCalendar(),
-checks=[['aircraft count',AIRCRAFT.length===12,'12 aircraft'],
-['almanac weather',WEATHER.length===16,'16 almanac kinds'],
-['weather freq = 100',sum(WEATHER,w=>w.freqPct)===100,'sum=100'],
-['carrier share = 100',sum(CARRIERS,c=>c.sharePct)===100,'sum=100'],
-['medal combinations',MEDAL_TOTAL===1121,
-MEDAL_CATEGORIES.map(c=>c.basis+' = '+c.count).join('; ')+' → 1121'],
-['tilt bands',TILT_BANDS.length===9,'-40°..40° step 10°'],
-['world legs',WORLD.legs===2880,'12×24 routes ×10 legs'],
-['aircraft stats sane',AIRCRAFT.every(a=>a.stallKmh<a.cruiseKmh&&a.cruiseKmh<a.maxKmh&&
-a.emptyKg<a.mtowKg&&a.rangeKm<=a.cruiseKmh*a.fuelL/a.burnLph&&a.unlockMedals<MEDAL_TOTAL),
-'stall<cruise<max, range<=endurance'],
-['flown starter',AIRCRAFT[0].flownCruiseKmh===196&&AIRCRAFT[0].flownMaxKmh===245,'196/245 km/h'],
-['unique ids',AIRCRAFT.concat(WEATHER).every(x=>{if(ids[x.id])return false;ids[x.id]=1;return true}),'ids unique'],
-['seasonal calendar',cal.length===48&&cal.slice(0,12).every((x,i)=>
-x.auroraPct>cal[i+24].auroraPct&&x.avgTempC<cal[i+24].avgTempC),
-'768 weights; winter aurora>summer, colder']]
-.map(c=>({name:c[0],ok:!!c[1],detail:c[2]}));
-return{ok:checks.every(c=>c.ok),checks}},_alm=null,
+validate=()=>{var ids={},cal=seasonalCalendar(),checks=[
+['aircraft',AIRCRAFT.length===12],['weather',WEATHER.length===16],
+['weather freq',sum(WEATHER,w=>w.freqPct)===100],
+['carrier share',sum(CARRIERS,c=>c.sharePct)===100],
+['medals',MEDAL_TOTAL===1121],['tilt bands',TILT_BANDS.length===9],
+['legs',WORLD.legs===2880],
+['stats',AIRCRAFT.every(a=>a.stallKmh<a.cruiseKmh&&a.cruiseKmh<a.maxKmh&&
+a.emptyKg<a.mtowKg&&a.rangeKm<=a.cruiseKmh*a.fuelL/a.burnLph&&a.unlockMedals<MEDAL_TOTAL)],
+['starter',AIRCRAFT[0].flownCruiseKmh===196&&AIRCRAFT[0].flownMaxKmh===245],
+['ids',AIRCRAFT.concat(WEATHER).every(x=>!ids[x.id]&&(ids[x.id]=1))],
+['seasons',cal.length===48&&cal.slice(0,12).every((x,i)=>
+x.auroraPct>cal[i+24].auroraPct&&x.avgTempC<cal[i+24].avgTempC)]]
+.map(c=>({name:c[0],ok:!!c[1]}));return{ok:checks.every(c=>c.ok),checks}},_alm=null,
 almanac=()=>{if(_alm)return _alm;
-var world={regions:12,airfields:48,routes:288,legs:2880,source:'contract'};
-if(root.AP_WORLD&&typeof root.AP_WORLD.counts==='function'){try{var c=root.AP_WORLD.counts();
-if(c&&c.regions)world={regions:c.regions,airfields:c.airfields,routes:c.routes,legs:c.legs,source:'AP_WORLD.counts()'}}catch(e){}}
-var best=(key,label)=>{var a=AIRCRAFT.reduce((m,x)=>x[key]>m[key]?x:m,AIRCRAFT[0]);
-return{label,aircraft:a.name,value:a[key]}},L=x=>x.toLocaleString('en-US');
-var t=simulateTraffic('almanac',4096),w=simulateWeather('almanac',4096);
-world.counts=()=>({regions:world.regions,airfields:world.airfields,routes:world.routes,legs:world.legs});
-var data={title:'Aurora Post Almanac',world,aircraft:AIRCRAFT,medals,weatherKinds:WEATHER,traffic,
-counts:{aircraft:12,weatherKinds:16,
-flownWeatherKinds:(root.AP_WORLD||{}).weatherKinds?.length||8,medals:MEDAL_TOTAL,medalPoints:MEDAL_POINTS,
-carriers:8,regions:world.regions,airfields:world.airfields,routes:world.routes,legs:world.legs,
-seasonalForecasts:768},
-summary:{fleet:{count:12,
-makers:Object.keys(AIRCRAFT.reduce((s,a)=>{s[a.maker]=1;return s},{})).length,
-fastest:best('maxKmh','Fastest (km/h)'),longestRange:best('rangeKm','Longest range (km)'),
-heaviest:best('mtowKg','Heaviest MTOW (kg)'),mostCargo:best('cargoKg','Most cargo (kg)'),
-highestCeiling:best('ceilingM','Highest ceiling (m)'),
-totalPriceCredits:sum(AIRCRAFT,a=>a.priceCredits)},
-medals:{total:MEDAL_TOTAL,pointsTotal:MEDAL_POINTS,
-categories:MEDAL_CATEGORIES.map(c=>({id:c.id,name:c.name,basis:c.basis,count:c.count,points:c.points})),
-tiers:MEDAL_TIERS.map(x=>({name:x.name,medals:x.medals}))},
-weather:{kinds:16,
-mostCommon:WEATHER.reduce((m,x)=>x.freqPct>m.freqPct?x:m,WEATHER[0]).name,
-mostHazardous:WEATHER.filter(x=>x.hazard===10).map(x=>x.name),
-simulation:{samples:w.samples,avgWindKmh:w.avgWindKmh,avgTempC:w.avgTempC,flyablePct:w.flyablePct,
-auroraVisiblePct:w.auroraVisiblePct,dominant:w.dominant,checksum:w.checksum}},
-traffic:{carriers:8,airfields:48,
-simulation:{flights:t.flights,totalDistanceKm:t.totalDistanceKm,totalHours:t.totalHours,
-passengers:t.passengers,cargoKg:t.cargoKg,onTimePct:t.onTimePct,peakConcurrent:t.peakConcurrent,
-ringOpenPct:t.ringOpenPct,busiestAirfield:t.busiestAirfield,checksum:t.checksum}}},
+var world={regions:12,airfields:48,routes:288,legs:2880};
+try{var c=root.AP_WORLD.counts();if(c.regions)world=c}catch(e){}
+var best=k=>AIRCRAFT.reduce((m,x)=>x[k]>m[k]?x:m,AIRCRAFT[0]),
+L=x=>x.toLocaleString('en-US'),t=simulateTraffic('almanac',4096),
+w=simulateWeather('almanac',4096),fast=best('maxKmh');
+var data={title:'Aurora Post Almanac',world,aircraft:AIRCRAFT,medals,
+weatherKinds:WEATHER,traffic,counts:{aircraft:12,weatherKinds:16,flownWeatherKinds:8,
+medals:MEDAL_TOTAL,medalPoints:MEDAL_POINTS,carriers:8,regions:world.regions,
+airfields:world.airfields,routes:world.routes,legs:world.legs,seasonalForecasts:768},
+summary:{fleet:{count:12,fastest:{aircraft:fast.name,value:fast.maxKmh},
+longestRange:best('rangeKm').rangeKm,mostCargo:best('cargoKg').cargoKg,
+highestCeiling:best('ceilingM').ceilingM},
+medals:{total:MEDAL_TOTAL,pointsTotal:MEDAL_POINTS,categories:MEDAL_CATEGORIES},
+weather:{kinds:16,simulation:w},traffic:{carriers:8,simulation:t}},
 validation:validate()};
 var cal=seasonalCalendar(),wA=r1(sum(cal.slice(0,12),x=>x.auroraPct)/12),
 sA=r1(sum(cal.slice(24,36),x=>x.auroraPct)/12),rc=root.AP_SYSTEMS.records();
