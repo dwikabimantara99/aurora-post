@@ -24,8 +24,10 @@ WARM-UP in flight.
 - **48 airfields** (4 per region) with runway heading, elevation,
   services and hazards.
 - **12 aircraft**, from the Lumen Moth trainer to the Ringrider
-  tiltwing; map strip prints spec cruise/cargo text and the
-  almanac draws the bars, from the data the flight model reads. Each of the 12
+  tiltwing; map strip and almanac print flown cruise (spec
+  cruise scaled ×1.35 and capped at 403 km/h, so the jets do not
+  fly their brochure speed) and cargo, from the data the flight
+  model reads. Each of the 12
   regions renders in its own palette (sky, terrain, map cell),
   rain/snow/fog/overcast are visible in flight, and the ring
   rises or sinks on screen with its real altitude difference.
@@ -55,8 +57,11 @@ WARM-UP in flight.
   score** (+YOU; the ghost race itself is still won on time).
 - **Campaign passport** — 72 missions in 12 chapters (one per
   region, 6 missions each, stamps on the world map); finishing
-  any leg of a mission's routes stamps that mission and awards
-  a route medal. Daily contracts count finished legs of the
+  any leg of a mission's routes stamps that mission once and
+  pays its reward (46,053 cr + 29,160 XP across all 72) —
+  full if the leg meets the mission terms (ring %, damage cap,
+  par factor, shown on the menu leg line), 15% if terms are
+  missed, nothing on a repeat stamp. Daily contracts count finished legs of the
   contract route and judge ring%/damage/par on the final leg.
 - **Storm fronts on the map** — the day's seeded schedule badges
   regions with severity, hours (UTC), wind and payout multiplier;
@@ -90,14 +95,17 @@ WARM-UP in flight.
   25,057 rings) — honestly, in a reference aircraft with retries:
   a leg that fails coarse is re-flown finer and at other speed
   scales; a pass borrowed from another aircraft never counts.
-  Long straight stretches between rings are cruised in chunks;
-  every ring approach is stepped through the flight model.
-  Per-aircraft variance is measured, not hidden: in a single
-  coarse pass over all 2,880 legs the whole 12-aircraft fleet
-  fails just 2 of 34,560 leg-flights (the heavy Vaultwing
-  freighter, once 25.8% failing, now fails none after its
-  bank-controller gain was compensated for low max-bank).
-  It re-runs in the
+  In fact the coarse attempt alone passes all 2,880 legs and
+  every metre is stepped through the flight model (ring gaps
+  are under the cruise-chunk threshold, so no chunking occurs).
+  Per-aircraft variance is measured, not hidden: one coarse
+  autopilot attempt per leg-aircraft (dtFar .13/dtNear 1/18,
+  no retries, base aircraft, completion not cleanliness —
+  20 passes still clip a shut ring) over all 2,880 legs fails
+  just 2 of 34,560 leg-flights (the heavy Vaultwing freighter,
+  once 25.8% failing, now fails none after the bank-controller
+  gain was compensated for low max-bank across the fleet).
+  The reference-aircraft proof re-runs in the
   background in the browser on menu, map and almanac (paused
   while you fly and on results; the menu only claims
   2,880/2,880 once finished). The almanac

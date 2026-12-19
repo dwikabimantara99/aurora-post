@@ -25,10 +25,14 @@ if(ring&&pos.x!==undefined){var dx=ring.x-pos.x,dz=ring.z-pos.z;
 nav={d:M.hypot(dx,ring.y-pos.y,dz),b:(M.atan2(dx,dz)*180/PI+360)%360}}
 if(abs(hdg)<=12.57)hdg*=180/PI;
 var pal=(leg.region&&root.AP_WORLD.regionById(leg.region)||{}).palette||
-['#2a6b63','#2ee6c8','#06222e'],td=q=>toDeg(q.tiltRad??q.tilt??0);
+['#2a6b63','#2ee6c8','#06222e'],td=q=>toDeg(q.tiltRad??q.tilt??0),
+dest=root.AP_WORLD&&leg.to?root.AP_WORLD.airfieldById(leg.to):null,
+des=dest&&dest.runway?dest.runway.designation.split('/'):[],rwy=des[0];
+if(des[1]){var dd=a=>abs(((a-(leg.heading||0))%360+540)%360-180);
+if(dd(+des[1]*10)<dd(+des[0]*10))rwy=des[1]}
 return{pal,dy:ring?(ring.y||0)-(pos.y||0):0,
 altitude:num(st.altitude,pos.y||0)*3.281,speed:num(st.speed,0)*1.944,
-heading:((hdg%360)+360)%360,rwy:pad((R((leg.heading||0)/10)%36)||36,2),
+heading:((hdg%360)+360)%360,rwy:rwy||pad((R((leg.heading||0)/10)%36)||36,2),
 pitch:toDeg(st.pitch||0),bank:toDeg(st.bank||0),
 bankTarget:st.bankTarget==null?null:toDeg(st.bankTarget),vspeed:st.vspeed||0,
 throttle:fr01(st.throttle??.65,.65),
@@ -617,7 +621,7 @@ UC(rName(v.regions[floor(selF/4)%12],floor(selF/4)%12))
 root.AP_DATA.aircraft.forEach((a,i)=>{var x=mx+(i+.5)*mw/12,lk=a.unlockMedals>(pp.md||0);
 plane(c,x,H*.9,60+a.wingspanM*3,34+min(a.lengthM,18)*2.2,{},0,lk);
 txt(c,a.name.split(' ').pop()+(lk?' M'+a.unlockMedals:' ✓'),x,H*.932,15,lk?mu:gold);
-var sp2=a.cruiseKmh+'KM/H '+fmt(a.cargoKg)+'KG';
+var sp2=a.flownCruiseKmh+'KM/H '+fmt(a.cargoKg)+'KG';
 txt(c,sp2,x,H*.952,fitSize(c,sp2,11.5,mw/12-6),mu)});
 var up=pp.up||{},nx=9e9,ns='',strip=SYS.UPGRADES.map(u=>{
 var t=up[u.id]||0;if(t<5&&u.costs[t]<nx)nx=u.costs[t],
@@ -670,9 +674,9 @@ var x=bx+W*.035,y=by+H*.045,w=bw-W*.07,h=bh-H*.08;function card(cx,cy,cw,ch){rr(
 fs(c,A('20,96,110',.12));FL(c);ss(c,A('90,60,30',.45));LW(c,1.6);SK(c)}
 function hd(a,b){ink(c,a,x,y,H*.036);ink(c,b,x,y+H*.045,H*.022,LF,sl)}
 if(ti===0){hd('THE FLEET — '+fmt(d.aircraft.length||12)+' MAIL PLANES',
-'Speed, range, cargo decide provable legs.');
+'Flown cruise (capped), range, cargo decide provable legs.');
 var list=d.aircraft,capK=k=>max(1,...list.map(a=>a[k]||0)),
-cSp=capK('cruiseKmh'),cRg=capK('rangeKm'),cCg=capK('cargoKg');
+cSp=capK('flownCruiseKmh'),cRg=capK('rangeKm'),cCg=capK('cargoKg');
 list.slice(0,12).forEach((ac,i)=>{
 var cw=w/3-W*.014,ch=h*.215,cx=x+(i%3)*(w/3),
 cy=y+H*.085+floor(i/3)*(ch+H*.018);card(cx,cy,cw,ch);
@@ -683,7 +687,7 @@ poly(c,[[-cw*.09,0],[cw*.1,-ch*.07],[cw*.12,0],[cw*.02,ch*.16],
 fs(c,mg);fr(c,-cw*.09,-ch*.035,cw*.035,ch*.1);RS(c);
 var acName=UC(ac.name);
 ink(c,acName,cx+cw*.26,cy+ch*.24,fitSize(c,acName,min(H*.026,cw*.085),cw*.7));
-[['SPD',fmt(ac.cruiseKmh)+' KM/H',ac.cruiseKmh/cSp,teal2],
+[['SPD',fmt(ac.flownCruiseKmh)+' KM/H',ac.flownCruiseKmh/cSp,teal2],
 ['RNG',fmt(ac.rangeKm)+' KM',ac.rangeKm/cRg,C.magenta2],
 ['CARGO',fmt(ac.cargoKg)+' KG',M.sqrt(ac.cargoKg/cCg),'#a86a00']
 ].forEach((sp,k)=>{var sy=cy+ch*(.48+k*.17);ink(c,sp[0],cx+cw*.05,sy,H*.018);
@@ -765,7 +769,9 @@ pn(c,W/2-gtw/2,H*.14,gtw,gs?H*.066:H*.05,10,a5(.9),
 r.ghostSaved>0?g8:r.beaten?n9:m9);
 txt(c,gt2,W/2,gs?H*.158:H*.165,fitSize(c,gt2,H*.03,W*.94),r.beaten?green:mg);
 if(gs)txt(c,gs,W/2,H*.188,fitSize(c,gs,H*.027,W*.94),r.ghostSaved>0?gold:mu)}
-var ms=[r.mission&&'MISSION '+UC(r.mission.title||r.mission),
+var ms=[r.mission&&'MISSION '+UC(r.mission.title||r.mission)+
+(r.mission.isNew?' STAMPED +'+r.mission.reward+' CR +'+r.mission.xp+' XP'+
+(r.mission.terms?'':' (TERMS MISSED 15%)'):' ALREADY STAMPED'),
 r.xpGain&&'+'+r.xpGain+' XP',
 r.bestStreak>1&&'★ BEST STREAK x'+r.bestStreak+' +'+(r.streakBonus||0)+' PTS',
 r.medals!=null&&'MEDALS TOTAL '+r.medals].filter(Boolean).join(' · ');
@@ -836,4 +842,4 @@ txtS(c,'▶  N NEXT LEG · ENTER RETRY',W/2,H*.97,H*.032,cr)}
 root.AP_RENDER={drawChase,drawCockpit,fitSize,
 drawMap:sc(0,(w,s,p)=>JSON.stringify([s,p,new Date().toISOString().slice(0,13)]),drawMap),
 drawAlmanac:sc(1,(d,t)=>t,drawAlmanac),
-drawResults:sc(2,r=>(r=r||{},(r.meta?r.meta.wallet+r.meta.nextId+(r.meta.upgrades||''):'')+'/'+(r.board?(r.board.top||r.board).map(e=>e.score):'')+(r.leg?r.leg.weather:'')+'/'+(r.proof?r.proof.passed:'')+'/'+(r.medalCats?r.medalCats.map(e=>e.earned):r.medals||0)+'/'+(r.bestStreak||0)+'/'+(r.score||0)+'/'+(r.stormMult||0)+r.ok+'/'+(r.ghostSaved||0)+'/'+(r.heatBonus||0)+'/'+(r.daily||'')+'/'+(r.time||0)+'/'+(r.hull||0)+'/'+(r.accuracy||0)+'/'+(r.rings||0)+'/'+(r.mission?r.mission.id:'')+'/'+(r.xpGain||0)),drawResults,0)}})();
+drawResults:sc(2,r=>(r=r||{},(r.meta?r.meta.wallet+r.meta.nextId+(r.meta.upgrades||''):'')+'/'+(r.board?(r.board.top||r.board).map(e=>e.score):'')+(r.leg?r.leg.weather:'')+'/'+(r.proof?r.proof.passed:'')+'/'+(r.medalCats?r.medalCats.map(e=>e.earned):r.medals||0)+'/'+(r.bestStreak||0)+'/'+(r.score||0)+'/'+(r.stormMult||0)+r.ok+'/'+(r.ghostSaved||0)+'/'+(r.heatBonus||0)+'/'+(r.daily||'')+'/'+(r.time||0)+'/'+(r.hull||0)+'/'+(r.accuracy||0)+'/'+(r.rings||0)+'/'+(r.mission?r.mission.id+r.mission.isNew+r.mission.reward:'')+'/'+(r.xpGain||0)),drawResults,0)}})();

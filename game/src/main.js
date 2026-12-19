@@ -20,7 +20,11 @@ function rankName(){return pf?sys.rankFor(pf.medals.count,pf.xp).rank.name:null}
 function upNext(){var nx=null;sys.UPGRADES.forEach(u=>{var t=pf.wallet.upgrades[u.id]||0;
 if(t<u.maxTier&&(!nx||u.costs[t]<nx.cost))nx={id:u.id,name:u.name,tier:t+1,cost:u.costs[t]}});return nx}
 function upList(){return sys.UPGRADES.filter(u=>pf.wallet.upgrades[u.id]).map(u=>u.name+" T"+pf.wallet.upgrades[u.id])}
-var camp=sys?sys.campaign("aurora"):null;function passport(){if(!camp||!pf)return null;
+var camp=sys?sys.campaign("aurora"):null;
+function missionFor(route){var found=null;if(camp)camp.chapters.forEach(ch=>
+ch.missions.forEach(m=>{if(m.routes.indexOf(route)>=0)found={...m,chapter:ch.id}}));
+return found}
+function passport(){if(!camp||!pf)return null;
 var pr=sys.campaignProgress(camp,pf.missionsDone,pf.medals.count);
 return{done:pr.missionsDone,missions:72,md:pf.medals.count,
 up:pf.wallet.upgrades,cr:pf.wallet.credits,
@@ -106,9 +110,17 @@ rings:leg.rings.length,timeSec:st?st.time:0,score:totalScore,
 ringsPct:leg.rings.length?M.round(hit/leg.rings.length*100):0}).top:
 sys.seededRivals(pf.board,leg.id,leg.par,leg.rings.length);
 if(ok){
-camp.chapters.forEach(ch=>{ch.missions.forEach(m=>{
-if(m.routes.indexOf(leg.route)>=0)mission={id:m.id,title:m.title,chapter:ch.id}})});
-if(mission)pf.missionsDone[mission.id]=1;
+var mm=missionFor(leg.route);
+if(mm){var isNew=!pf.missionsDone[mm.id],
+terms=hit*100>=mm.minRingPct*leg.rings.length&&dmg<=mm.maxDamage&&
+st.time<=leg.par*mm.parFactor,
+mReward=isNew?terms?mm.rewardCredits:M.round(mm.rewardCredits*.15):0,
+mXp=isNew?terms?mm.rewardXp:M.round(mm.rewardXp*.15):0;
+pf.missionsDone[mm.id]=1;
+if(mReward)sys.earn(pf.wallet,mReward),pf.stats.creditsEarned+=mReward;
+pf.xp+=mXp;xpGain+=mXp;
+mission={id:mm.id,title:mm.title,chapter:mm.chapter,isNew,terms,
+reward:mReward,xp:mXp}}
 var ac=aircraft().id,MC=sys.MEDAL_CATEGORIES,
 aw=(i,k)=>k&&sys.awardMedal(pf.medals,MC[i].id,k);
 aw(0,leg.route);aw(1,perf&&leg.route);aw(2,leg.weather+":"+leg.region);
@@ -276,7 +288,10 @@ mt(a1,400,as,"#b8ffe0");mt(a2,428,as,"#b8ffe0");
 mt("ENTER launch · W/S pitch · A/D bank · Space boost · Shift/Ctrl throttle · X level · C cockpit · M map · B almanac · U mute",H-118,20,"#d7f5e8");
 mt("Hands off holds bank · boost burns 3.2x fuel + heats engine — pulse it",H-88,20,"#d7f5e8");
 var leg=currentLeg(),lk=leg?legLock():null;
-if(leg){var lt2="Leg "+(((legIndex%2880)+2880)%2880+1)+": "+leg.fromName+" → "+leg.toName+" · "+aircraft().name+
+if(leg){var mf=missionFor(leg.route),lt2="Leg "+(((legIndex%2880)+2880)%2880+1)+": "+leg.fromName+" → "+leg.toName+" · "+aircraft().name+
+(mf?" · MISSION "+mf.title+" ("+mf.cargo+", "+mf.weather+") "+
+(pf&&pf.missionsDone[mf.id]?"STAMPED":"+"+mf.rewardCredits+" CR if dmg≤"+mf.maxDamage+
+" & time≤par×"+mf.parFactor+" (15% if missed)"):"")+
 (pf&&aircraft().unlockMedals>pf.medals.count?
 " · LOCKED — needs "+aircraft().unlockMedals+" medals (←/→ change)":"")+
 (lk?" · CHAPTER LOCKED — "+lk:"")+
@@ -354,7 +369,7 @@ if(qs){sc=qs;
 if(sc==="fly"||sc==="cockpit"){if(launch())sc=qs}
 if(["menu","fly","cockpit","map","almanac"].indexOf(sc)<0)sc="menu"}
 requestAnimationFrame(frame);var proofIdx=0,proofTry=0,proofTimer=setInterval(()=>{
-if(sc==="fly"||sc==="cockpit"||sc==="results"||document.hidden||frameDt>34)return;
+if(sc==="fly"||sc==="cockpit"||sc==="results"||document.hidden||frameDt>50)return;
 if(!proof)proof={legs:2880,passed:0,failed:0,rings:0,score:0,flightTime:0,failures:[],worstMs:0,slow:0};
 var legs=world.legs||[],t0=performance.now();
 while(proofIdx<legs.length&&performance.now()<t0+3){
