@@ -27,32 +27,7 @@ b:(M.atan2(ndx,ndz)*180/PI+360)%360}}
 var wind=st.wind||leg.wind||{},alt=Q(['altitude','alt'],pos.y),
 spd=Q(['speed','airspeed']),hdg=Q(['heading','hdg','yaw'])
 if(abs(hdg)<=12.57)hdg=hdg*180/PI
-return{altitude:alt*3.281,speed:spd*1.944,
-heading:((hdg%360)+360)%360,
-pitch:toDeg(P(['pitch'],0)),bank:toDeg(P(['bank','roll'],0)),bankTarget:st.bankTarget==null?null:toDeg(st.bankTarget),
-vspeed:Q(['vspeed','verticalSpeed']),
-throttle:fr01(P(['throttle','power'],.65),.65),
-tilt:toDeg(P(['currentTilt','tilt','auroraTilt'],0)),
-ringScale:Q(['ringScale']),ringDist:Q(['ringDist'],nav?nav.d:0),
-ringIndex:ri,
-ringsTotal:R(Q(['ringsTotal','totalRings'],leg.rings?leg.rings.length:0)),
-score:Q(['score','points']),
-hull:capFrac(P(['hull','health'],1),st.aircraft&&st.aircraft.hull,1),
-fuel:capFrac(P(['fuel'],1),st.aircraft&&(st.aircraft.fuelCapacity||st.aircraft.fuelL),1),
-heat:fr01(st.heat||0,0),
-time:Q(['time','elapsed']),
-weather:P(['weather','weatherKind'],leg.weather||''),
-windSpeed:Q(['windSpeed'],wind.kt||wind.speed||0),
-windDir:Q(['windDir'],wind.dir||0),aligned:st.ringOpen!==undefined?st.ringOpen:st.aligned,
-from:P(['fromName','from','origin'],leg.fromName||leg.from||''),to:P(['toName','to','destination','dest'],leg.toName||leg.to||''),
-routeName:P(['routeName','legName'],''),
-plane:P(['aircraftName'],st.aircraft&&st.aircraft.name||''),
-rpm:Q(['rpm']),warning:P(['warning','alarm'],''),
-nav,nextTilt,tilts:rings.slice(ri,ri+6).map(q=>toDeg(pick(q,['tiltRad','tilt'],0))),
-cargo:fr01(st.cargo===undefined?1:st.cargo/100,1),rival:st.rival||null,
-ghostNow:st.ghostNow||null,pos,
-stallKt:(st.aircraft&&st.aircraft.stallSpeed)?st.aircraft.stallSpeed*1.944:
-(st.aircraft&&st.aircraft.stallKmh)?st.aircraft.stallKmh*.54:45,stalled:!!st.stalled}}
+return{altitude:alt*3.281,speed:spd*1.944,heading:((hdg%360)+360)%360,pitch:toDeg(P(['pitch'],0)),bank:toDeg(P(['bank','roll'],0)),bankTarget:st.bankTarget==null?null:toDeg(st.bankTarget),vspeed:Q(['vspeed']),throttle:fr01(P(['throttle'],.65),.65),tilt:toDeg(P(['tilt'],0)),ringScale:Q(['ringScale']),ringDist:Q(['ringDist'],nav?nav.d:0),ringIndex:ri,ringsTotal:R(Q(['ringsTotal'],leg.rings?leg.rings.length:0)),score:Q(['score']),hull:capFrac(P(['hull'],1),st.aircraft&&st.aircraft.hull,1),fuel:capFrac(P(['fuel'],1),st.aircraft&&st.aircraft.fuelL,1),heat:fr01(st.heat||0,0),time:Q(['time']),weather:P(['weather'],leg.weather||''),windSpeed:Q(['windSpeed'],wind.kt||wind.speed||0),windDir:Q(['windDir'],wind.dir||0),aligned:st.ringOpen!==undefined?st.ringOpen:st.aligned,from:leg.fromName||'',to:leg.toName||'',routeName:'',plane:st.aircraft&&st.aircraft.name||'',rpm:Q(['rpm']),warning:P(['warning'],''),nav,nextTilt,tilts:rings.slice(ri,ri+6).map(q=>toDeg(pick(q,['tiltRad','tilt'],0))),cargo:fr01(st.cargo===undefined?1:st.cargo/100,1),rival:st.rival||null,ghostNow:st.ghostNow||null,pos,stallKt:st.aircraft&&st.aircraft.stallKmh?st.aircraft.stallKmh*.54:45,stalled:!!st.stalled}}
 function alignedOf(s){return s.aligned!==undefined?!!s.aligned:
 abs(s.bank-s.tilt)<=11.8}
 function ringOff(s,W){if(!s.nav)return 0

@@ -325,8 +325,8 @@ s.medalHunter=sys&&pf?sys.nextMedal(pf.medals):null;
 s.daily=dc0?{route:dc0.route,
 progress:pf&&pf.dc&&pf.dc.id===dc0.id?pf.dc.n:0,of:dc0.legs}:null;return s},
 result(){return result},proof(){return proof},
-traffic(){return traffic},weatherSim(){return weatherSim},legIndex(i){if(i!=null)legIndex=i;return legIndex}};
-var q=new URLSearchParams(location.search);if(q.get("leg"))legIndex=+q.get("leg")||0;
+traffic(){return traffic},weatherSim(){return weatherSim},legIndex(i){if(i!=null&&isFinite(i))legIndex=M.floor(i);return legIndex}};
+var q=new URLSearchParams(location.search);if(q.get("leg")){var ql=+q.get("leg");legIndex=isFinite(ql)?M.floor(ql):0}
 if(q.get("screen")){
 sc=q.get("screen");
 if(sc==="fly"||sc==="cockpit"){if(launch())sc=q.get("screen")}

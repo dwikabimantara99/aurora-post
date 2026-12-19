@@ -1,17 +1,6 @@
 /* data: aircraft/weather/medals/sims. */
 (()=>{var root=typeof window<'u'?window:globalThis,{abs,ceil,exp,floor,imul,max,min,pow,round,sqrt}=Math,WORLD={regions:12,airfields:48,routesPerRegion:24,legsPerRoute:10,routes:288,legs:2880},
-hashSeed=seed=>{var s=String(seed==null?'aurora-post':seed),h=2166136261>>>0,i;
-for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=imul(h,16777619)}return h>>>0},
-rng=seed=>{var a=hashSeed(seed);return()=>{a|=0;a=(a+0x6D2B79F5)|0;
-var t=imul(a^(a>>>15),1|a);t=(t+imul(t^(t>>>7),61|t))^t;
-return((t^(t>>>14))>>>0)/4294967296}},
-pickW=(r,w)=>{var total=0,i,x;for(i=0;i<w.length;i++)total+=w[i];x=r()*total;
-for(i=0;i<w.length;i++){x-=w[i];if(x<0)return i}return w.length-1},
-checksum=s=>('0000000'+hashSeed(s).toString(16)).slice(-8),
-r1=x=>round(x*10)/10,r2=x=>round(x*100)/100,
-sum=(arr,f)=>arr.reduce((s,x)=>s+(f?f(x):x),0),
-zip=(f,rows)=>{f=f.split(' ');return rows.map(row=>{
-var o={};f.forEach((k,i)=>o[k]=row[i]);return o})};
+hashSeed=seed=>{var s=String(seed==null?'aurora-post':seed),h=2166136261>>>0,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=imul(h,16777619)}return h>>>0},rng=seed=>{var a=hashSeed(seed);return()=>{a|=0;a=(a+0x6D2B79F5)|0;var t=imul(a^(a>>>15),1|a);t=(t+imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}},pickW=(r,w)=>{var total=0,i,x;for(i=0;i<w.length;i++)total+=w[i];x=r()*total;for(i=0;i<w.length;i++){x-=w[i];if(x<0)return i}return w.length-1},checksum=s=>('0000000'+hashSeed(s).toString(16)).slice(-8),r1=x=>round(x*10)/10,r2=x=>round(x*100)/100,sum=(arr,f)=>arr.reduce((s,x)=>s+(f?f(x):x),0),zip=(f,rows)=>{f=f.split(' ');return rows.map(row=>{var o={};f.forEach((k,i)=>o[k]=row[i]);return o})};
 var AIRCRAFT=zip('id name maker role seats cargoKg engines engineType powerKw wingspanM lengthM emptyKg mtowKg cruiseKmh maxKmh stallKmh rangeKm ceilingM climbMs turnRateDegS rollRateDegS bankLimitDeg gLimit fuelL burnLph takeoffM landingM hull handling stability priceCredits unlockMedals color desc',[
  ['lumen-moth','Lumen Moth LM-1','Kitehill','Trainer ultralight',2,40,1,'piston',55,9.2,6.1,380,600,145,185,62,620,3800,4.2,18,90,60,4,70,14,220,180,60,8,7,0,0,'#ffd166','School plane: slow, forgiving, honest.'],
  ['thicket-runner','Thicket Runner TR-2','Halvern Works','Bush plane',4,320,1,'piston',160,11,7.4,820,1450,175,215,68,890,4200,5.5,16,75,65,4.5,180,32,160,140,75,8,8,450,12,'#8ac926','Big tyres/flaps; lands on gravel and ice.'],

@@ -17,23 +17,9 @@ MISSION_KIND=[['post-run','Deliver the post'],['ring-line','Thread the aurora'],
 campaign=seed=>{seed=seed==null?'aurora-post':seed;
 var chapters=REGIONS.map((reg,ri)=>{var rng=subRng(seed,'chapter:'+ri),missions=[],m;
 for(m=0;m<6;m++){var routes=[0,1,2,3].map(k=>routeId(ri,m*4+k)),
-kind=MISSION_KIND[(m+ri)%6],diff=1+ri*.35+m*.18;
-missions.push({id:'ch'+pad2(ri+1)+'-m'+(m+1),kind:kind[0],
-title:kind[1]+' '+(m+1),routes,legs:40,cargo:rng.pick(CARGO),weather:rng.pick(WEATHER),
-parFactor:r2(clamp(1.25-ri*.02-m*.03,.85,1.25)),
-minRingPct:kind[0]==='perfect-circuit'?100:kind[0]==='ring-line'?70:40,
-maxDamage:kind[0]==='perfect-circuit'?0:25,
-rewardCredits:rd(180*diff+rng.int(0,60)),rewardXp:rd(120*diff)})}
-return{id:'ch'+pad2(ri+1),index:ri,region:slug(reg[0]),regionName:reg[0],title:reg[1],
-unlockMedals:reg[2],missions,rewardCredits:missions.reduce((s,x)=>s+x.rewardCredits,0)}});
-return{seed:String(seed),chapters,totals:{chapters:12,missions:72,routes:288,legs:2880}}},
-campaignProgress=(camp,done,medals)=>{done=done||{};medals=medals||0;
-var doneIn=ch=>ch.missions.filter(m=>done[m.id]).length,
-out=camp.chapters.map((ch,i)=>{var n=doneIn(ch),prevOk=i===0||doneIn(camp.chapters[i-1])>=4;
-return{id:ch.id,done:n,of:6,pct:r1(n/6*100),complete:n===6,unlocked:medals>=ch.unlockMedals&&prevOk,
-lockReason:medals<ch.unlockMedals?'needs '+ch.unlockMedals+' medals':
-!prevOk?'finish 4 prev missions':null}}),total=out.reduce((s,c)=>s+c.done,0);
-return{chapters:out,missionsDone:total,missions:72,pct:r1(total/72*100)}},
+kind=MISSION_KIND[(m+ri)%6],diff=1+ri*.35+m*.18,pc=kind[0]==='perfect-circuit';
+missions.push({id:'ch'+pad2(ri+1)+'-m'+(m+1),kind:kind[0],title:kind[1]+' '+(m+1),routes,legs:40,cargo:rng.pick(CARGO),weather:rng.pick(WEATHER),parFactor:r2(clamp(1.25-ri*.02-m*.03,.85,1.25)),minRingPct:pc?100:kind[0]==='ring-line'?70:40,maxDamage:pc?0:25,rewardCredits:rd(180*diff+rng.int(0,60)),rewardXp:rd(120*diff)})}
+return{id:'ch'+pad2(ri+1),index:ri,region:slug(reg[0]),regionName:reg[0],title:reg[1],unlockMedals:reg[2],missions,rewardCredits:missions.reduce((s,x)=>s+x.rewardCredits,0)}});return{seed:String(seed),chapters,totals:{chapters:12,missions:72,routes:288,legs:2880}}},campaignProgress=(camp,done,medals)=>{done=done||{};medals=medals||0;var doneIn=ch=>ch.missions.filter(m=>done[m.id]).length,out=camp.chapters.map((ch,i)=>{var n=doneIn(ch),prevOk=i===0||doneIn(camp.chapters[i-1])>=4;return{id:ch.id,done:n,of:6,pct:r1(n/6*100),complete:n===6,unlocked:medals>=ch.unlockMedals&&prevOk,lockReason:medals<ch.unlockMedals?'needs '+ch.unlockMedals+' medals':!prevOk?'finish 4 prev missions':null}}),total=out.reduce((s,c)=>s+c.done,0);return{chapters:out,missionsDone:total,missions:72,pct:r1(total/72*100)}},
 CONTRACT_KIND=[['Urgent medicine',1.8],['Fragile film',1.4],['Survey pass',1.2],['Night post',1.5],['Storm relief',2.1],['Seed run',1],['Lens courier',1.6],['Mail circuit',1]],
 dailyContracts=(dateKey,count,maxRi)=>{var key=String(dateKey||'1970-01-01');
 count=clamp(count||5,1,12);maxRi=maxRi==null?11:clamp(maxRi|0,0,11);
@@ -94,8 +80,12 @@ score:g.score,hz:g.hz,d:g.samples.map(s=>{
 var d=[s[0],s[1]-prev[0],s[2]-prev[1],s[3]-prev[2],...s.slice(4)];
 prev=[s[1],s[2],s[3]];return d})})},
 decodeGhost=str=>{var g=typeof str==='string'?JSON.parse(str):str,prev=[0,0,0];
-g.samples=(g.d||[]).map(s=>{prev=[prev[0]+s[1],prev[1]+s[2],prev[2]+s[3]];
+if(!g||!Array.isArray(g.d)||!g.d.length)throw Error('ghost');
+g.samples=g.d.map(s=>{if(!Array.isArray(s)||s.length<10||s.some(v=>typeof v!=='number'||!isFinite(v)))throw Error('ghost');
+prev=[prev[0]+s[1],prev[1]+s[2],prev[2]+s[3]];
+if(prev.some(v=>abs(v)>1e6))throw Error('ghost');
 return[s[0],...prev,...s.slice(4)]});
+for(var i=1;i<g.samples.length;i++)if(g.samples[i][0]<g.samples[i-1][0])throw Error('ghost');
 delete g.d;return g},
 ghostAt=(g,t)=>{var s=g.samples;if(!s.length)return null;
 t=clamp(t,s[0][0],s[s.length-1][0]);var lo=0,hi=s.length-1;
