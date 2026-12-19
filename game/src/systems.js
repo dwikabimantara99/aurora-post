@@ -137,10 +137,10 @@ rings=rings||(root.AP_WORLD&&find(root.AP_WORLD.legs,route)||{}).rings?.length||
 for(i=names.length-1;i>0;i--){j=rng.int(0,i);t=names[i];names[i]=names[j];names[j]=t}
 for(i=0;i<8;i++){s=rng.next();out.push({pilot:names[i],route,rival:true,
 timeSec:rd((parSec||600)*(1.35-.43*s)),ringsPct:rd(55+45*s),
-score:rd(rings*(115+100*s+rng.range(-8,8)))})}return out},
+score:rd(rings*(215+100*s+rng.range(-8,8)))})}return out},
 byScore=(a,b)=>b.score-a.score||a.timeSec-b.timeSec,
 submitScore=(board,e0)=>{var B=board.boards,list=B[e0.route];
-if(!list||list.some(e=>e.rival&&e.score>(e0.rings||6)*240))
+if(!list||list.some(e=>e.rival&&e.score>(e0.rings||6)*340))
 list=B[e0.route]=seededRivals(board,e0.route,e0.parSec,e0.rings)
 .concat((list||[]).filter(e=>!e.rival));
 var e={pilot:e0.pilot||'You',route:e0.route,rival:false,timeSec:rd(e0.timeSec||0),
