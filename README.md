@@ -23,9 +23,8 @@ warm-up: gentler tilt, wider mouth, labelled WARM-UP in flight.
 - **48 airfields** (4 per region) with runway heading, elevation,
   services and hazards.
 - **12 aircraft**, from the Lumen Moth trainer to the Ringrider
-  tiltwing, each with full performance tables. The almanac prints
-  flown cruise (the flight model's normalised speed, not the spec
-  sheet): the starter Lumen Moth flies **196 km/h cruise, 245 max**.
+  tiltwing, each with full performance tables; map strip and
+  almanac print spec cruise/cargo from the same data.
 - **1,121 medals** in 7 categories, counted as combinations that
   actually occur in the 2,880 legs (measured, not factorised):
   route postmark 288 + route perfection 288 + weather×region 93
@@ -41,12 +40,10 @@ warm-up: gentler tilt, wider mouth, labelled WARM-UP in flight.
 - **A ghost rival races every leg, and it becomes you** — the HUD
   shows **● REC** while your flight is recorded at 5 samples/sec
   (position, heading, pitch, roll, speed, throttle, rings).
-  Finish a leg and that trace is saved in `localStorage` per leg
-  as **YOUR BEST** ghost (a slower finish keeps the previous
-  best; results say which happened and how many samples were
-  saved). Next run, the translucent ghost replays your line;
-  HUD shows real distance and ring lead. Until you
-  have a saved ghost on a leg, the fallback is the fastest of
+  Finish a leg and that trace is saved per leg as **YOUR BEST**
+  ghost (slower finishes keep the previous best). Next run it
+  replays your line; HUD shows real distance and ring lead.
+  Until then, the fallback is the fastest of
   8 seeded rivals (9 named pilots, **23,040 seeded rival times**
   = 2,880×8; 11,520 leg-season cert slots = 2,880×4), shown as a
   pace ghost. Results rank you on a **rival score board, by

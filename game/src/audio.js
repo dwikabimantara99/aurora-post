@@ -1,8 +1,5 @@
 /* audio: procedural WebAudio, no files. */
-(()=>{'use strict'
-var AC=window.AudioContext||window.webkitAudioContext,x=null,A,CP,VB,VI,NF,EN=null,
-MU=false,RS=0,WS=0,ML=-1,IN=.25,STr=null,NB=0,BI=0,PS=0,BAR=3.6,
-CB=0,LR=0,LA=0,AO=null,SI='sine',TR='triangle',LP='lowpass',SQ='square',BP='bandpass',
+(()=>{var AC=window.AudioContext||window.webkitAudioContext,x=null,A,CP,VB,VI,NF,EN=null,MU=false,RS=0,WS=0,ML=-1,IN=.25,STr=null,NB=0,BI=0,PS=0,BAR=3.6,CB=0,LR=0,LA=0,AO=null,SI='sine',TR='triangle',LP='lowpass',SQ='square',BP='bandpass',
 CH=[[73.42,110,146.83,185,220,277.18],[61.74,92.5,123.47,146.83,185,246.94],
 [49,98,123.47,146.83,185,220],[55,110,123.47,164.81,220,246.94]],
 PE=[293.66,329.63,369.99,440,493.88,587.33,659.25,739.99,880,987.77,1174.66],RD=1234567,
@@ -40,14 +37,12 @@ setEngine=(rpm,wind)=>{var r=K(rpm>1.5?rpm/3000:(rpm||0),0,1),
 w=K(wind>1.5?wind/30:(wind||0),0,1),k=r+w?.5:1
 RS+=(r-RS)*k;WS+=(w-WS)*k
 if(!x||!EN)return
-var t=W(),f=34+RS*86,ramp=(p,v)=>p.setTargetAtTime(v,t,.09),air=K(WS*.75+RS*.35,0,1);
-ramp(F(EN.droneA),f);ramp(F(EN.droneB),f*1.007+.6);
-ramp(F(EN.sub),f/2);ramp(F(EN.fifth),f*1.5);
-ramp(F(EN.chopLfo),9+RS*41);ramp(EN.chopDepth.gain,.12+RS*.3);
-ramp(F(EN.lp),240+RS*1500);ramp(EN.out.gain,RS<.02?0:.05+RS*.34);
-ramp(F(EN.washBp),420+RS*1600);ramp(EN.washG.gain,RS*RS*.16);
-ramp(EN.windG.gain,air*air*.3);ramp(F(EN.windLp),320+air*1900);
-ramp(EN.whG.gain,Math.max(0,air-.55)*.05);ramp(F(EN.whBp),1100+air*900)},
+var t=W(),f=34+RS*86,ramp=(p,v)=>p.setTargetAtTime(v,t,.09),air=K(WS*.75+RS*.35,0,1),E2=EN;
+ramp(F(E2.droneA),f);ramp(F(E2.droneB),f*1.007+.6);ramp(F(E2.sub),f/2);ramp(F(E2.fifth),f*1.5);
+ramp(F(E2.chopLfo),9+RS*41);ramp(E2.chopDepth.gain,.12+RS*.3);ramp(F(E2.lp),240+RS*1500);
+ramp(E2.out.gain,RS<.02?0:.05+RS*.34);ramp(F(E2.washBp),420+RS*1600);ramp(E2.washG.gain,RS*RS*.16);
+ramp(E2.windG.gain,air*air*.3);ramp(F(E2.windLp),320+air*1900);
+ramp(E2.whG.gain,K(air-.55,0,9)*.05);ramp(F(E2.whBp),1100+air*900)},
 PC=(freqs,t,dur,bright)=>{var lp=L(LP,500+bright*1600,.4),
 g=Y(0),G=g.gain,v=.055+bright*.03;j(lp,g,A);S(g,.7);
 G.setValueAtTime(0,t);G.linearRampToValueAtTime(v,t+dur*.35);

@@ -215,8 +215,9 @@ var err=M.round((ring.tiltRad-st.bank)*57.3),dy=(ring.y||0)-st.pos.y;
 st.warning=[st.ringOpen?"":"BANK "+(err>0?"RIGHT ":"LEFT ")+M.abs(err)+"°",
 M.abs(dy)>70?(dy>0?"CLIMB":"DESCEND"):""].filter(Boolean).join(" · ")
 }else if(st.time>warnUntil)st.warning="";
-if(audio)audio.setEngine(st.rpm||0,M.min(1,(st.speed||0)/st.aircraft.maxSpeed*.65
+if(audio){audio.setEngine(st.rpm||0,M.min(1,(st.speed||0)/st.aircraft.maxSpeed*.65
 +M.hypot(st.gust.x,st.gust.z)*.04+M.hypot(st.windVec.x,st.windVec.z)*.012));
+if(audio.setMusic)audio.setMusic(st.ringOpen?.85:.35)}
 var rings=leg&&leg.rings;
 if(rings&&st.ringIndex>=rings.length)finish(true);
 else if(st.crashed||st.hull<=0)finish(false);
@@ -261,7 +262,7 @@ render.fitSize(ctx,a2,21,W*.68))+"px system-ui,sans-serif";
 ctx.fillText(a1,W/2,400);ctx.fillText(a2,W/2,428);
 ctx.font="500 20px system-ui,sans-serif";ctx.fillStyle="#d7f5e8";
 ctx.fillText("ENTER launch · W/S pitch · A/D bank · Space boost · Shift/Ctrl throttle · X level · C cockpit · M map · B almanac · U mute",W/2,H-118);
-ctx.fillText("Hands off holds bank · boost burns 3x fuel + heats engine — pulse it",W/2,H-88);
+ctx.fillText("Hands off holds bank · boost burns 3.2x fuel + heats engine — pulse it",W/2,H-88);
 var leg=currentLeg(),lk=leg?legLock():null;
 if(leg)ctx.fillText("Leg "+(((legIndex%2880)+2880)%2880+1)+": "+leg.fromName+" → "+leg.toName+" · "+aircraft().name+
 (pf&&aircraft().unlockMedals>pf.medals.count?

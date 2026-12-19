@@ -1,8 +1,5 @@
 /* data: aircraft/weather/medals/sims. */
-(()=>{'use strict';
-var root=typeof window!=='undefined'?window:globalThis,
-{abs,ceil,exp,floor,imul,max,min,pow,round,sqrt}=Math,
-WORLD={regions:12,airfields:48,routesPerRegion:24,legsPerRoute:10,routes:288,legs:2880},
+(()=>{var root=typeof window<'u'?window:globalThis,{abs,ceil,exp,floor,imul,max,min,pow,round,sqrt}=Math,WORLD={regions:12,airfields:48,routesPerRegion:24,legsPerRoute:10,routes:288,legs:2880},
 hashSeed=seed=>{var s=String(seed==null?'aurora-post':seed),h=2166136261>>>0,i;
 for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=imul(h,16777619)}return h>>>0},
 rng=seed=>{var a=hashSeed(seed);return()=>{a|=0;a=(a+0x6D2B79F5)|0;

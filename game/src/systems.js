@@ -1,13 +1,5 @@
 /* systems: campaign/medals/ghosts/daily. */
-(()=>{'use strict';
-var root=typeof window!=='undefined'?window:globalThis,
-{abs,ceil,cos,floor,imul,max,min,pow,round:rd,sin,sqrt}=Math,
-WORLD={regions:12,routesPerRegion:24,legsPerRoute:10,airfieldsPerRegion:4,
-routes:288,legs:2880,airfields:48},
-clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v,pad2=n=>(n<10?'0':'')+n,
-r1=x=>rd(x*10)/10,r2=x=>rd(x*100)/100,
-slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-'),
-find=(a,id)=>a.find(x=>x.id===id)||null,
+(()=>{var root=typeof window<'u'?window:globalThis,{abs,ceil,cos,floor,imul,max,min,pow,round:rd,sin,sqrt}=Math,WORLD={regions:12,routesPerRegion:24,legsPerRoute:10,airfieldsPerRegion:4,routes:288,legs:2880,airfields:48},clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v,pad2=n=>(n<10?'0':'')+n,r1=x=>rd(x*10)/10,r2=x=>rd(x*100)/100,slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-'),find=(a,id)=>a.find(x=>x.id===id)||null,
 hashSeed=seed=>{var s=String(seed==null?'aurora-post':seed),h=2166136261>>>0,i;
 for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=imul(h,16777619)}return h>>>0},
 makeRng=seed=>{var a=hashSeed(seed)||1,
@@ -56,17 +48,7 @@ maxDamage:rng.pick([0,10,20,30]),parFactor:r2(clamp(1.2-diff*.08,.8,1.15)),
 rewardCredits:rd(90*legs*kind[1]*diff),rewardXp:rd(45*legs*kind[1]*diff)})}
 return out},dailyPaid={};
 try{dailyPaid=JSON.parse(localStorage.getItem('ap-daily')||'{}')}catch(e){}
-var contractVerdict=(c,r)=>{var fails=[],done=(r.legsDone||0)>=c.legs,
-repeat=done&&!!dailyPaid[c.id];
-if(!done)fails.push('legs '+(r.legsDone||0)+'/'+c.legs);
-if((r.ringPct||0)<c.minRingPct)fails.push('rings '+(r.ringPct||0)+'%<'+c.minRingPct+'%');
-if((r.damage||0)>c.maxDamage)fails.push('damage '+r.damage+'>'+c.maxDamage);
-if(r.parSec&&r.timeSec>r.parSec*c.parFactor)fails.push('over par');
-if(repeat)fails.push('daily already done');
-if(done&&!repeat){dailyPaid[c.id]=1;
-try{localStorage.setItem('ap-daily',JSON.stringify(dailyPaid))}catch(e){}}
-return{passed:!fails.length,fails,repeat,
-payout:!done||repeat?0:fails.length?rd(c.rewardCredits*.15):c.rewardCredits}}
+var contractVerdict=(c,r)=>{var fails=[],done=(r.legsDone||0)>=c.legs,repeat=done&&!!dailyPaid[c.id];if(!done)fails.push('legs '+(r.legsDone||0)+'/'+c.legs);if((r.ringPct||0)<c.minRingPct)fails.push('rings '+(r.ringPct||0)+'%<'+c.minRingPct+'%');if((r.damage||0)>c.maxDamage)fails.push('damage '+r.damage+'>'+c.maxDamage);if(r.parSec&&r.timeSec>r.parSec*c.parFactor)fails.push('over par');if(repeat)fails.push('daily done');if(done&&!repeat){dailyPaid[c.id]=1;try{localStorage.setItem('ap-daily',JSON.stringify(dailyPaid))}catch(e){}}return{passed:!fails.length,fails,repeat,payout:!done||repeat?0:fails.length?rd(c.rewardCredits*.15):c.rewardCredits}}
 var MEDAL_CATEGORIES=[['route-postmark',288,10],['route-perfect',288,25],['weather-region',93,15],['weather-aircraft',96,15],['tilt-region',68,20],['aircraft-region',144,12],['airfield-stamps',144,8]]
 .map(c=>({id:c[0],count:c[1],pointsEach:c[2],points:c[1]*c[2]})),
 MEDAL_TOTAL=MEDAL_CATEGORIES.reduce((s,c)=>s+c.count,0),
@@ -74,13 +56,7 @@ MEDAL_TIERS=[['bronze','Bronze',.1],['silver','Silver',.3],['gold','Gold',.55],[
 .map(t=>({id:t[0],name:t[1],medals:ceil(t[2]*MEDAL_TOTAL)})),
 createMedalLedger=()=>({earned:{},count:0,points:0}),
 inCategory=(l,id)=>Object.keys(l.earned||{}).filter(k=>k.startsWith(id+':')).length,
-awardMedal=(ledger,categoryId,key)=>{var cat=find(MEDAL_CATEGORIES,categoryId);
-if(!cat)return{awarded:false,reason:'unknown category'};
-var id=categoryId+':'+String(key);
-if(ledger.earned[id])return{awarded:false,reason:'already earned',id};
-if(inCategory(ledger,categoryId)>=cat.count)return{awarded:false,reason:'category full ('+cat.count+')'};
-ledger.earned[id]=1;ledger.count++;ledger.points+=cat.pointsEach;
-return{awarded:true,id,points:cat.pointsEach,total:ledger.count}},
+awardMedal=(ledger,categoryId,key)=>{var cat=find(MEDAL_CATEGORIES,categoryId);if(!cat)return{awarded:false,reason:'unknown'};var id=categoryId+':'+key;if(ledger.earned[id])return{awarded:false,reason:'earned',id};if(inCategory(ledger,categoryId)>=cat.count)return{awarded:false,reason:'full'};ledger.earned[id]=1;ledger.count++;ledger.points+=cat.pointsEach;return{awarded:true,id,points:cat.pointsEach,total:ledger.count}},
 medalProgress=ledger=>{var n=typeof ledger==='number'?ledger:(ledger.count||0),tier=null,next=null;
 MEDAL_TIERS.forEach(t=>{if(n>=t.medals)tier=t;else if(!next)next=t});
 return{earned:n,total:MEDAL_TOTAL,pct:r1(n/MEDAL_TOTAL*100),
