@@ -17,7 +17,7 @@
 // the systems its screenshots show: 2880 autopilot-checked legs, 17485
 // aurora rings that only open when the wings match the current, a
 // ghost rival on every leg, fragile cargo, seasonal forecasts,
-// traffic and weather simulations, and 1084 medals.
+// traffic and weather simulations, and 1122 medals.
 //
 // Staging is a plain recursive copy. Symbolic links and anything
 // that is neither a file nor a directory abort the build, because

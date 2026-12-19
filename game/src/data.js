@@ -92,7 +92,7 @@ var WEATHER=zip(
  ['solar-storm','Solar Storm','☀',6,[-26,-14],[10,30],45,45,0,.3,0,1.0,.5,6,2.0,0,'Aurora boils, ring tilt dances.']
  ]);
 var weatherWeights=WEATHER.map(w=>w.freqPct);
-/* Medals: 1084 measured attainable combinations (see categories). */
+/* Medals: 1122 measured attainable combinations (see categories). */
 var TILT_BANDS=[];
 for(var tb=-40;tb<=40;tb+=10) TILT_BANDS.push(tb);
 var MEDAL_CATEGORIES=zip(['id','name','factors','pointsEach','basis','desc'],[
@@ -100,7 +100,7 @@ var MEDAL_CATEGORIES=zip(['id','name','factors','pointsEach','basis','desc'],[
  ['route-perfect','Route Perfection',[WORLD.routes,1],25,WORLD.routes+' routes × 1 flawless run','Every ring opened.'],
  ['weather-region','Weather over Regions',[94,1],15,'94 flown weather×region combos present in 2,880 legs (8 flown kinds × 12 regions, minus snow absent in Emberglass Wastes and Salvaris Flats)','Flown weather, each region it occurs in.'],
  ['weather-aircraft','Weather over Aircraft',[8,AIRCRAFT.length],15,'8 flown kinds × '+AIRCRAFT.length+' aircraft','Flown weather, each aircraft.'],
- ['tilt-region','Tilt Bands',[30,1],20,'30 tilt-band×region combos present (bands -40°..40° step 10°, ring tilt clamped ±42°)','Each occurring tilt band/region.'],
+ ['tilt-region','Tilt Bands',[68,1],20,'68 tilt-band×region combos present in 17,485 rings (award key round(tilt/10)*10+region, bands -40°..40° step 10°, ring tilt clamped ±42°)','Each occurring tilt band/region.'],
  ['aircraft-region','Fleet over Regions',[AIRCRAFT.length,WORLD.regions],12,AIRCRAFT.length+' aircraft × '+WORLD.regions+' regions','Each aircraft/region.'],
  ['airfield-stamps','Airfield Stamps',[WORLD.airfields,3],8,WORLD.airfields+' airfields × 3 stamps (arrive/depart/perfect)','Three stamps everywhere.']
 ]);
@@ -253,7 +253,7 @@ var checks=[['aircraft count',AIRCRAFT.length===12,AIRCRAFT.length+' aircraft'],
 ['almanac weather',WEATHER.length===16,WEATHER.length+' almanac kinds'],
 ['weather freq = 100',sum(WEATHER,w=>w.freqPct)===100,'sum=100'],
 ['carrier share = 100',sum(CARRIERS,c=>c.sharePct)===100,'sum=100'],
-['medal combinations',MEDAL_TOTAL===1084,
+['medal combinations',MEDAL_TOTAL===1122,
 MEDAL_CATEGORIES.map(c=>c.basis+' = '+c.count).join('; ')+' → '+MEDAL_TOTAL],
 ['tilt bands',TILT_BANDS.length===9,TILT_BANDS[0]+'°..'+TILT_BANDS[8]+'° step 10°'],
 ['world legs',WORLD.legs===2880,WORLD.regions+'×'+WORLD.routesPerRegion+' routes ×'+WORLD.legsPerRoute+' legs'],
@@ -306,7 +306,7 @@ sA=r1(sum(cal.slice(24,36),x=>x.auroraPct)/12),rc=root.AP_SYSTEMS.records();
 data.entries=['Ghost on every leg · board by score · cargo bonus +5 pts/% left',
 L(rc.ghosts)+' seeded ghosts (2,880x8) · 12 champions · '+L(rc.certs)+' cert slots (2,880x4)',
 L(t.flights)+' simulated traffic flights · '+L(t.totalDistanceKm)+' km · '+t.onTimePct+'% on time',
-'8 flown, 16 almanac weather kinds · 768 weights · 1,084 attainable medals',
+'8 flown, 16 almanac weather kinds · 768 weights · 1,122 attainable medals',
 L(w.samples)+' simulated weather samples · flyable '+w.flyablePct+'% · winter aurora '+wA+'% vs '+sA+'%',
 'Fastest: '+data.summary.fleet.fastest.aircraft+' '+data.summary.fleet.fastest.value+' km/h',
 'A ring opens only when bank matches the aurora current.'];

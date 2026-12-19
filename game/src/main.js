@@ -32,7 +32,8 @@ opts.pos={x:r.x+dx/dl*400,y:r.y||220,z:r.z+dz/dl*400};
 opts.heading=M.atan2(-dx,-dz);opts.bank=r.tiltRad||0
 }
 state=flight.create(sys&&profile?sys.applyUpgrades(aircraft(),profile.wallet):aircraft(),opts);
-state.leg=leg;state.warning="";state.cargo=100;state.shutHits=0;paused=false;screen="fly";
+state.leg=leg;state.warning="";state.cargo=100;state.shutHits=0;
+state.streak=0;state.bestStreak=0;state.streakBonus=0;paused=false;screen="fly";
 bankTgt=opts.bank||0;level=false;wasOpen=false;
 state.rival=sys&&leg?sys.seededRivals(sys.createBoard("aurora"),leg.id,leg.par)
 .sort((a,b)=>a.timeSec-b.timeSec)[0]:null;
@@ -103,7 +104,8 @@ profile.stats.creditsEarned+=cv.paid;if(cv.passed)profile.stats.contracts++;pd.n
 if(meta){meta.contract=cv;meta.wallet=profile.wallet.credits}}}
 result={ok,leg,aircraft:aircraft(),time:state?state.time:0,contract:cv,
 score:totalScore,rings:state?state.ringIndex:0,
-totalRings:hit+shut,hull:state?state.hull:0,
+totalRings:leg?leg.rings.length:hit,bestStreak:state?state.bestStreak||0:0,
+streakBonus:state?state.streakBonus||0:0,hull:state?state.hull:0,
 fuel:state?state.fuel:0,cargo:state?state.cargo:0,
 rival:state?state.rival:null,bonus,stormMult,
 beaten,board,meta,mission,xpGain,
@@ -136,10 +138,18 @@ var leg=state.leg||currentLeg();
 Object.assign(envObj,{leg,wind:leg&&leg.wind,weather:leg&&leg.weather,world});
 flight.step(state,input(dt),dt,envObj);
 (state.events||[]).forEach(e=>{
-if(e.type==="ring"&&e.perfect)warn("PERFECT — CARGO SAFE",1.6);
+/* Streak xN pays +10*N into score from x2; shut resets. */
+if(e.type==="ring"){state.streak=(state.streak||0)+1;
+state.bestStreak=M.max(state.bestStreak||0,state.streak);
+if(state.streak>1){var sb=state.streak*10;
+state.streakBonus=(state.streakBonus||0)+sb;state.score+=sb;
+warn((e.perfect?"PERFECT ":"")+"STREAK x"+state.streak+" +"+sb,1.6)}
+else if(e.perfect)warn("PERFECT — CARGO SAFE",1.6)}
+if(e.type==="ringClosed")state.streak=0;
 if(!audio)return;
 if(e.type==="ring"){audio.ring&&audio.ring();
-if(e.perfect)audio.ui&&audio.ui();else state.warning=""}
+if(e.perfect)audio.ui&&audio.ui();
+else if(state.streak<2)state.warning=""}
 else if(e.type==="ringClosed"){state.cargo=M.max(0,state.cargo-12);state.shutHits=(state.shutHits||0)+1;warn("RING SHUT — CARGO CRACKED");audio.alarm&&audio.alarm()}
 else if(e.type==="stall"){warn("STALL",9);audio.alarm&&audio.alarm(true)}
 else if(e.type==="stallRecover"){state.warning="";audio.alarm&&audio.alarm(false)}
@@ -187,9 +197,13 @@ ctx.fillStyle="#b8ffe0";ctx.font="600 25px system-ui,sans-serif";
 ctx.fillText("Rings only open when your wings match the aurora current",W/2,196);
 ctx.fillStyle="#ffffff";ctx.font="700 34px system-ui,sans-serif";
 var c=world&&world.counts?world.counts():{};
-ctx.fillText((c.legs||2880).toLocaleString("en-US")+" CHECKED LEGS · "+(c.airfields||48)+" AIRFIELDS · 12 AIRCRAFT · 1,084 MEDALS",W/2,258);
+ctx.fillText((c.legs||2880).toLocaleString("en-US")+" CHECKED LEGS · "+(c.airfields||48)+" AIRFIELDS · 12 AIRCRAFT · 1,122 MEDALS",W/2,258);
 ctx.font="700 24px system-ui,sans-serif";ctx.fillStyle="#8ff5c8";
-ctx.fillText("AUTOPILOT-CHECKED 2,880/2,880 · 17,485 RINGS · GHOST RIVAL EVERY LEG",W/2,300);
+/* 2,880/2,880 claimed only after proof finishes. */
+ctx.fillText(proof&&proof.passed>=2880?
+"AUTOPILOT-CHECKED 2,880/2,880 · 17,485 RINGS · GHOST RIVAL EVERY LEG":
+"AUTOPILOT CHECKING LEGS "+(proof?proof.passed+proof.failed:0)+
+"/2,880 · 17,485 RINGS · GHOST RIVAL EVERY LEG",W/2,300);
 ctx.fillStyle="#ffd98a";
 if(dc0)ctx.fillText("DAILY CONTRACT: "+dc0.title+" · "+dc0.legs+" legs · "+dc0.rewardCredits+" cr · RANK "+rankName()+" · PASSPORT "+(passport()||{}).done+"/72",W/2,346);
 ctx.font="500 20px system-ui,sans-serif";ctx.fillStyle="#d7f5e8";
@@ -241,7 +255,10 @@ legIndex+=e.code==="PageDown"?100:-100;
 else if((screen==="menu"||screen==="map")&&e.code==="ArrowDown")legIndex++;
 else if((screen==="menu"||screen==="map")&&e.code==="ArrowUp")legIndex--
 });
-addEventListener("keyup",function(e){keys[e.code]=false});addEventListener("blur",function(){keys={};mouse.down=false});canvas.addEventListener("mousemove",function(e){var r=canvas.getBoundingClientRect();
+addEventListener("keyup",function(e){keys[e.code]=false});
+/* Blur mid-flight auto-pauses. */
+addEventListener("blur",function(){keys={};mouse.down=false;
+if(screen==="fly"||screen==="cockpit")paused=true});canvas.addEventListener("mousemove",function(e){var r=canvas.getBoundingClientRect();
 mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height});
 canvas.addEventListener("pointerdown",function(){mouse.down=true;if(audio)audio.unlock&&audio.unlock()});
 addEventListener("mouseup",function(){mouse.down=false});window.AP_GAME={launch,finish,passport,setScreen(s){screen=s},screen(){return screen},
@@ -254,7 +271,8 @@ if(screen==="fly"||screen==="cockpit"){launch();screen=q.get("screen")}
 if(["menu","fly","cockpit","map","almanac"].indexOf(screen)<0)screen="menu"
 }
 requestAnimationFrame(frame);var proofIdx=0,proofTimer=setInterval(function(){
-if(screen==="fly"||screen==="cockpit")return;
+/* No proof chunks while flying/results. */
+if(screen==="fly"||screen==="cockpit"||screen==="results")return;
 if(!proof)proof={legs:2880,passed:0,failed:0,rings:0,score:0,flightTime:0,failures:[]};
 var legs=world.legs||[],tEnd=performance.now()+10;
 while(proofIdx<legs.length&&performance.now()<tEnd){

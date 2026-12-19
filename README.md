@@ -23,11 +23,13 @@ empty fuel, and the leg fails.
   tiltwing, each with full performance tables. The almanac prints
   flown cruise (the flight model's normalised speed, not the spec
   sheet): the starter Lumen Moth flies **196 km/h cruise, 245 max**.
-- **1,084 medals** in 7 categories, counted as combinations that
+- **1,122 medals** in 7 categories, counted as combinations that
   actually occur in the 2,880 legs (measured, not factorised):
   route postmark 288 + route perfection 288 + weather×region 94
-  + weather×aircraft 96 + tilt-band×region 30 + aircraft×region
-  144 + airfield stamps 144 = **1,084**, drawn as earned/total
+  + weather×aircraft 96 + tilt-band×region 68 (award key
+  `round(tilt/10)*10` + region over all 17,485 rings) +
+  aircraft×region 144 + airfield stamps 144 = **1,122**, drawn
+  as earned/total
   bars on the results screen from the live medal ledger.
 - **8 flown weather kinds** on legs (clear, fair, overcast, rain,
   snow, fog, storm, aurora surge); **16 almanac/forecast kinds**
@@ -60,13 +62,21 @@ empty fuel, and the leg fails.
 - **Fragile cargo**: hitting a shut ring cracks it (−12%); what
   survives pays a cargo bonus on delivery — **+5 pts per % of cargo
   left**, added to your score and to your rival-board entry.
+- **Ring streak**: open rings in a row build a streak; from the
+  second ring each one pays a bonus of **+10 × streak** points
+  straight into your score (STREAK x3 pays +30), shown on the HUD
+  and totalled with your best streak on the results screen. A shut
+  ring resets the streak to zero.
 - **768 seasonal forecast weights** — 4 seasons × 12 regions × 16
   almanac kinds; winter aurora proven stronger than summer
   (`AP_DATA.validate()`).
 - The shipped autopilot **checks every leg's ring line in
   simulation** (`AP_FLIGHT.proveAll`: 2,880/2,880, 17,485 rings;
   2,879 pass first attempt, 1 on retry, 0 need a fleet fallback),
-  and re-runs in the background in the browser. The almanac
+  and re-runs in the background in the browser (paused while you
+  fly and on the results screen; the menu shows the running count
+  and only claims 2,880/2,880 once the check has finished). The
+  almanac
   prints **4,096 simulated traffic flights** and **4,096
   simulated weather samples** (seeded sim runs, not constants).
 

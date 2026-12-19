@@ -1,18 +1,18 @@
-(function(){'use strict';var root=typeof window!='undefined'?window:globalThis,A=(s,a)=>'rgba('+s+','+a+')';
-var C={ink:'#07131f',teal:'#0e4d5c',teal2:'#12707e',aqua:'#2ee6c8',gold:'#ffc94d',
+(function(){'use strict';var root=typeof window<'u'?window:globalThis,A=(s,a)=>'rgba('+s+','+a+')',
+C={ink:'#07131f',teal:'#0e4d5c',teal2:'#12707e',aqua:'#2ee6c8',gold:'#ffc94d',
 gold2:'#ff9d2e',cream:'#fff3d6',magenta:'#ff3d8a',magenta2:'#c2187a',red:'#ff4b4b',
 green:'#52ff8a',muted:'#9fd8d2',panel:A('5,22,34',.84),edge:A('46,230,200',.55),g8:A('255,201,77',.85),m9:A('255,61,138',.9),n9:A('82,255,170',.9),w7:A('255,255,255',.75)},
-{gold,cream,magenta,muted,aqua,green,red,g8,m9,teal2,w7,n9}=C;
-var M=Math,{sin,cos,abs,min,floor,PI,pow,max}=M,FONT='"Arial Black",Arial,Helvetica,sans-serif',TAU=6.2832,
-FOOT='12 AIRCRAFT · 8 FLOWN WEATHER · 768 FORECASTS · 43 ACHIEVEMENTS · TRAFFIC 4,096';
-var R=M.round,ST=String,Z=(g,a,b)=>g.addColorStop(a,b),fr=(c,...a)=>c.fillRect(...a),
-w9=(c,s,z)=>{c.font='900 '+s+'px '+FONT;return c.measureText(ST(z)).width};
-var sc=(s,k,f,i)=>(c,W,H,...a)=>{var e=_K[s],K=W+'|'+H+'|'+k(...a);
-if(!e||e.k!==K||e.r!==a[i])try{var v=e||c.canvas.cloneNode();v.width=W;v.height=H;
+{gold,cream,magenta,muted,aqua,green,red,g8,m9,teal2,w7,n9}=C,
+M=Math,{sin,cos,abs,min,floor,PI,pow,max}=M,FONT='"Arial Black",Arial,Helvetica,sans-serif',TAU=6.2832,
+FOOT='12 AIRCRAFT · 8 FLOWN WEATHER · 768 FORECASTS · 43 ACHIEVEMENTS · TRAFFIC 4,096',
+R=M.round,ST=String,Z=(g,a,b)=>g.addColorStop(a,b),fr=(c,...a)=>c.fillRect(...a),
+w9=(c,s,z)=>{c.font='900 '+s+'px '+FONT;return c.measureText(ST(z)).width},
+sc=(s,k,f,i)=>(c,W,H,...a)=>{var e=_K[s],K=W+'|'+H+'|'+k(...a)
+if(!e||e.k!==K||e.r!==a[i])try{var v=e||c.canvas.cloneNode();v.width=W;v.height=H
 f(v.getContext('2d'),W,H,...a);v.k=K;v.r=a[i];e=_K[s]=v}catch(x){return f(c,W,H,...a)}
 c.drawImage(e,0,0)},_K=[],sky=sc(3,(t,hor,wx)=>hor+wx+(t*4|0),
-(x,W,H,t,...r)=>skyR(x,W,H,(t*4|0)/4,...r));
-var clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,
+(x,W,H,t,...r)=>skyR(x,W,H,(t*4|0)/4,...r)),
+clamp=(v,a,b)=>v<a?a:v>b?b:v,lerp=(a,b,t)=>a+(b-a)*t,
 num=(v,d)=>{var n=Number(v);return isFinite(n)?n:d||0},
 pick=(o,ks,d)=>{if(o)for(var i=0;i<ks.length;i++)if(o[ks[i]]!=null)return o[ks[i]];return d},
 fmt=n=>{n=num(n,0);return(n<0?'-':'')+ST(R(abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g,',')},
@@ -44,77 +44,77 @@ toDeg=v=>{v=num(v,0);return abs(v)<=3.3?v*180/PI:v},
 fr01=(v,d)=>v==null?d:clamp((v=num(v,d))>1.5?v/100:v,0,1),
 capFrac=(v,cap,d)=>v==null?d:(cap=num(cap,0))>0?clamp(num(v,d)/cap,0,1):fr01(v,d),
 fitSize=(c,str,size,maxW)=>{var w=w9(c,size,str);return w>maxW?size*maxW/w:size};
-function sView(st){st=st||{};var pos=st.pos||{},leg=st.leg||{};
-var rings=(st.rings&&st.rings.slice?st.rings:leg.rings)||[],ri=R(np(st,['ringIndex','ring']));
-var ring=rings[ri],nav=null,nextTilt=rings[ri+1]?
-toDeg(pick(rings[ri+1],['tiltRad','tilt'],0)):null;
-if(ring&&pos.x!==undefined){var ndx=ring.x-pos.x,ndz=ring.z-pos.z;
+function sView(st){st=st||{};var pos=st.pos||{},leg=st.leg||{},
+P=(k,d)=>pick(st,k,d),Q=(k,d,e)=>np(st,k,d,e),
+rings=(st.rings&&st.rings.slice?st.rings:leg.rings)||[],ri=R(Q(['ringIndex','ring'])),
+ring=rings[ri],nav=null,nextTilt=rings[ri+1]?
+toDeg(pick(rings[ri+1],['tiltRad','tilt'],0)):null
+if(ring&&pos.x!==undefined){var ndx=ring.x-pos.x,ndz=ring.z-pos.z
 nav={d:M.sqrt(ndx*ndx+ndz*ndz+(ring.y-pos.y)*(ring.y-pos.y)),
 b:(M.atan2(ndx,ndz)*180/PI+360)%360}}
-var wind=st.wind||leg.wind||{},alt=np(st,['altitude','alt'],pos.y),
-spd=np(st,['speed','airspeed']),hdg=np(st,['heading','hdg','yaw']);
-if(abs(hdg)<=12.57)hdg=hdg*180/PI;
+var wind=st.wind||leg.wind||{},alt=Q(['altitude','alt'],pos.y),
+spd=Q(['speed','airspeed']),hdg=Q(['heading','hdg','yaw'])
+if(abs(hdg)<=12.57)hdg=hdg*180/PI
 return{altitude:alt*3.281,speed:spd*1.944,
 heading:((hdg%360)+360)%360,
-pitch:toDeg(pick(st,['pitch'],0)),bank:toDeg(pick(st,['bank','roll'],0)),
-vspeed:np(st,['vspeed','verticalSpeed']),
-throttle:fr01(pick(st,['throttle','power'],.65),.65),
-tilt:toDeg(pick(st,['currentTilt','tilt','auroraTilt'],0)),
-ringScale:np(st,['ringScale']),ringDist:np(st,['ringDist'],nav?nav.d:0),
+pitch:toDeg(P(['pitch'],0)),bank:toDeg(P(['bank','roll'],0)),
+vspeed:Q(['vspeed','verticalSpeed']),
+throttle:fr01(P(['throttle','power'],.65),.65),
+tilt:toDeg(P(['currentTilt','tilt','auroraTilt'],0)),
+ringScale:Q(['ringScale']),ringDist:Q(['ringDist'],nav?nav.d:0),
 ringIndex:ri,
-ringsTotal:R(np(st,['ringsTotal','totalRings'],leg.rings?leg.rings.length:0)),
-score:np(st,['score','points']),
-hull:capFrac(pick(st,['hull','health'],1),st.aircraft&&st.aircraft.hull,1),
-fuel:capFrac(pick(st,['fuel'],1),st.aircraft&&(st.aircraft.fuelCapacity||st.aircraft.fuelL),1),
-time:np(st,['time','elapsed']),
-weather:pick(st,['weather','weatherKind'],leg.weather||''),
-windSpeed:np(st,['windSpeed'],wind.kt||wind.speed||0),
-windDir:np(st,['windDir'],wind.dir||0),aligned:st.ringOpen!==undefined?st.ringOpen:st.aligned,
-from:pick(st,['fromName','from','origin'],leg.fromName||leg.from||''),to:pick(st,['toName','to','destination','dest'],leg.toName||leg.to||''),
-routeName:pick(st,['routeName','legName'],''),
-rpm:np(st,['rpm']),warning:pick(st,['warning','alarm'],''),
+ringsTotal:R(Q(['ringsTotal','totalRings'],leg.rings?leg.rings.length:0)),
+score:Q(['score','points']),
+hull:capFrac(P(['hull','health'],1),st.aircraft&&st.aircraft.hull,1),
+fuel:capFrac(P(['fuel'],1),st.aircraft&&(st.aircraft.fuelCapacity||st.aircraft.fuelL),1),
+time:Q(['time','elapsed']),
+weather:P(['weather','weatherKind'],leg.weather||''),
+windSpeed:Q(['windSpeed'],wind.kt||wind.speed||0),
+windDir:Q(['windDir'],wind.dir||0),aligned:st.ringOpen!==undefined?st.ringOpen:st.aligned,
+from:P(['fromName','from','origin'],leg.fromName||leg.from||''),to:P(['toName','to','destination','dest'],leg.toName||leg.to||''),
+routeName:P(['routeName','legName'],''),
+rpm:Q(['rpm']),warning:P(['warning','alarm'],''),
 nav,nextTilt,tilts:rings.slice(ri,ri+6).map(q=>toDeg(pick(q,['tiltRad','tilt'],0))),
 cargo:fr01(st.cargo===undefined?1:st.cargo/100,1),rival:st.rival||null,
 stallKt:(st.aircraft&&st.aircraft.stallSpeed)?st.aircraft.stallSpeed*1.944:
 (st.aircraft&&st.aircraft.stallKmh)?st.aircraft.stallKmh*.54:45,stalled:!!st.stalled}}
 function alignedOf(s){return s.aligned!==undefined?!!s.aligned:
 abs(s.bank-s.tilt)<=11.8}
-// Ring offset by bearing error: drift slides it off centre, clamped on-screen.
-function ringOff(s,W){if(!s.nav)return 0;
-var e=((s.nav.b-s.heading+540)%360)-180;
+function ringOff(s,W){if(!s.nav)return 0
+var e=((s.nav.b-s.heading+540)%360)-180
 return clamp(M.tan(e*PI/180),-.42,.42)*W*.72}
-function wLabel(w){if(!w)return'';
+function wLabel(w){if(!w)return''
 return(typeof w=='string'?w:ST(pick(w,['name','kind','label','id'],''))).replace(/[-_]/g,' ').toUpperCase()}
 function aurora(c,W,H,t,wx){
 var bands=[[.05,.045,.16,'46,230,200',.5,.24,0],[.13,.055,.2,'82,255,170',.42,.17,2.1],
-[.02,.035,.11,'255,61,138',.34,.31,4.4],[.2,.04,.13,'123,77,255',.26,.13,1.2]];
+[.02,.035,.11,'255,61,138',.34,.31,4.4],[.2,.04,.13,'123,77,255',.26,.13,1.2]]
 SV(c);GC(c,'lighter');bands.forEach((bd,b)=>{
 function topY(fx){return H*(bd[0]+sin(fx*5.2+t*bd[5]+bd[6])*bd[1]+
-sin(fx*11.7-t*bd[5]*.7+bd[6])*bd[1]*.35)}bp(c);for(var i=0;i<=48;i++){var fx=i/48;
-if(i===0)MT(c,fx*W,topY(fx));else LT(c,fx*W,topY(fx))}for(var j=48;j>=0;j--){var fx2=j/48;
-LT(c,fx2*W,topY(fx2)+H*bd[2]*(.75+.45*sin(fx2*7.3+bd[6]+t*.2)))}CP(c);
+sin(fx*11.7-t*bd[5]*.7+bd[6])*bd[1]*.35)}bp(c);for(var i=0;i<=48;i++){var fx=i/48
+if(i===0)MT(c,fx*W,topY(fx));else LT(c,fx*W,topY(fx))}for(var j=48;j>=0;j--){var fx2=j/48
+LT(c,fx2*W,topY(fx2)+H*bd[2]*(.75+.45*sin(fx2*7.3+bd[6]+t*.2)))}CP(c)
 fs(c,grad(c,0,H*bd[0],0,H*(bd[0]+bd[2]+.08),
 [[0,A(bd[3],0)],[.25,A(bd[3],bd[4])],
-[.75,A(bd[3],bd[4]*.35)],[1,A(bd[3],0)]]));FL(c);LW(c,max(1.5,W*.0016));
-for(var k=0;k<(/fair|clear/.test(wx||'')?0:16);k++){var fxr=k/15,xr=fxr*W+sin(t*.4+k)*3;
-var yr=topY(fxr)+H*.012,len=H*bd[2]*(.55+.6*hash(b*100+k));
-var ra=bd[4]*(.25+.5*abs(sin(t*.9+k*.8+bd[6])));ss(c,A(bd[3],(ra*.6).toFixed(3)));
+[.75,A(bd[3],bd[4]*.35)],[1,A(bd[3],0)]]));FL(c);LW(c,max(1.5,W*.0016))
+for(var k=0;k<(/fair|clear/.test(wx||'')?0:16);k++){var fxr=k/15,xr=fxr*W+sin(t*.4+k)*3,
+yr=topY(fxr)+H*.012,len=H*bd[2]*(.55+.6*hash(b*100+k)),
+ra=bd[4]*(.25+.5*abs(sin(t*.9+k*.8+bd[6])));ss(c,A(bd[3],(ra*.6).toFixed(3)))
 bp(c);MT(c,xr,yr);LT(c,xr+H*.012,yr+len);SK(c)}});RS(c)}
 function skyR(c,W,H,t,hor,wx){var S=wx=='storm';fs(c,grad(c,0,0,0,hor*1.25,[[0,'#04101f'],[.34,'#0a2f47'],[.62,'#1b5a6b'],
 [.82,'#e65c7a'],[1,'#ffb35c']]));fr(c,0,0,W,H);for(var i=0;i<(S?0:180);i++){var sx=hash(i*3+1)*W,
-sy=pow(hash(i*3+2),1.5)*hor*.92;var a=(1-sy/(hor*1.05))*(.45+.55*abs(sin(t*1.7+i*1.3)));
+sy=pow(hash(i*3+2),1.5)*hor*.92,a=(1-sy/(hor*1.05))*(.45+.55*abs(sin(t*1.7+i*1.3)))
 if(a<=.03)continue;disc(c,sx,sy,hash(i*3+3)<.12?2.2:1.25,A('255,246,220',(a*.95).toFixed(3)))}
-var sunX=W*.16,sunY=hor*.94,sunR=H*(S?.02:.075);
-var halo=RG(c,sunX,sunY,sunR*.2,sunX,sunY,sunR*5.2);
-Z(halo,0,A('255,190,90',.75));Z(halo,.35,A('255,110,140',.28));
-Z(halo,1,A('255,110,140',0));fs(c,halo);
-fr(c,sunX-sunR*5.2,sunY-sunR*5.2,sunR*10.4,sunR*10.4);
-disc(c,sunX,sunY,sunR,'#ffd98a');disc(c,sunX,sunY,sunR*.72,A('255,255,255',.85));
-aurora(c,W,H,t,wx);
+var sunX=W*.16,sunY=hor*.94,sunR=H*(S?.02:.075),
+halo=RG(c,sunX,sunY,sunR*.2,sunX,sunY,sunR*5.2)
+Z(halo,0,A('255,190,90',.75));Z(halo,.35,A('255,110,140',.28))
+Z(halo,1,A('255,110,140',0));fs(c,halo)
+fr(c,sunX-sunR*5.2,sunY-sunR*5.2,sunR*10.4,sunR*10.4)
+disc(c,sunX,sunY,sunR,'#ffd98a');disc(c,sunX,sunY,sunR*.72,A('255,255,255',.85))
+aurora(c,W,H,t,wx)
 for(var ci=0;ci<(S?30:12);ci++){var cx=((hash(ci*7+5)*1.3+t*.004*(1+hash(ci)))%1.3-.15)*W,
-cy=hor*(.34+hash(ci*7+6)*.58+S*.16),cw=W*(.1+hash(ci*7+7)*.17)*(1+S*.7);
-fs(c,S?A('10,17,26',.85):cy>hor*.72?A('255,150,130',.34):A('20,70,95',.5));[-.24,0,.24].forEach(o=>{bp(c);
-EL(c,cx+o*cw,cy,cw*.19,cw*.07);FL(c)});fs(c,A('255,210,150',.35));bp(c);
+cy=hor*(.34+hash(ci*7+6)*.58+S*.16),cw=W*(.1+hash(ci*7+7)*.17)*(1+S*.7)
+fs(c,S?A('10,17,26',.85):cy>hor*.72?A('255,150,130',.34):A('20,70,95',.5));[-.24,0,.24].forEach(o=>{bp(c)
+EL(c,cx+o*cw,cy,cw*.19,cw*.07);FL(c)});fs(c,A('255,210,150',.35));bp(c)
 EL(c,cx,cy+cw*.05,cw*.42,cw*.045);FL(c)}if(S){fs(c,grad(c,0,0,0,hor,[[0,A('5,9,15',.66)],[1,A('150,170,185',.6)]]));fr(c,0,0,W,hor);ss(c,A('190,220,235',.5));LW(c,1.6);bp(c);for(i=0;i<110;i++){var rx=(hash(i*3.7)+t*.3)%1*W,ry=(hash(i*9.1)+t*.55)%1*H*.66;MT(c,rx,ry);LT(c,rx-8,ry+24)}SK(c);var fl=(t*8|0)%24<2;ss(c,fl?'#f4f9ff':A('230,242,255',.45));LW(c,fl?4:2.5);bp(c);MT(c,W*.7,hor*.16);LT(c,W*.685,hor*.42);LT(c,W*.705,hor*.44);LT(c,W*.675,hor*.74);SK(c)}}function mnts(c,W,baseY,amp,seed,col){
 var pts=[];bp(c);MT(c,-W*.02,baseY);for(var i=0;i<=26;i++){var x=i/26*W*1.04-W*.02;
 var ridge=abs(sin(i*1.93+seed))*.62+abs(sin(i*.71+seed*2.7))*.38;
@@ -265,7 +265,7 @@ BZ(c,W*.46+ro*.8,H*.26,W*.53+ro*.6,H*.2,W*.52+ro*.45,H*.13);SK(c)}RS(c);
 var nt=s.nextTilt===null?-s.tilt:s.nextTilt,rs=s.ringScale||.056;
 ring(c,W*.525+ro*.45,H*.145,min(H*.03,H*rs*.35),s.tilts[2]!==undefined?s.tilts[2]:nt,aligned,t,'',.75);
 ring(c,W*.54+ro*.65,H*.225,min(H*.045,H*rs*.55),s.tilts[1]!==undefined?s.tilts[1]:nt,aligned,t,'',.9);
-if(s.rival){var gd=s.ringIndex-s.ringsTotal*min(1,s.time/(s.rival.timeSec||1)),gb=gd>=0,gx=W*(gb?.3:.67),gy=H*(gb?.705:.7);
+if(s.rival){var gd=s.ringIndex-s.ringsTotal*min(1,s.time/(s.rival.timeSec||1)),gb=gd>=0,gx=W*(gb?.3:.7),gy=H*(gb?.705:.7);
 for(var gt=0;gt<3;gt++)line(c,gx-W*(.11-gt*.025),gy+H*(.085-gt*.008),
 gx-W*(.04-gt*.01),gy+H*(.04-gt*.01),aq(.55-gt*.15),4-gt);
 SV(c);GA(c,.5);
@@ -327,9 +327,9 @@ var gw=W*.4,gx=W/2-gw/2,gy=H*.845,gh=H*.115;panel(c,gx,gy,gw,gh,16,A('5,22,34',.
 aligned?n9:A('255,61,138',.8));
 txt(c,aligned?'✓ IN TOLERANCE ±12° — RING OPEN':'OUT OF TOLERANCE ±12° — RING SHUT',
 W/2,gy+gh*.17,H*.033,aligned?green:gold);
-txt(c,'BANK '+(s.bank>0?'+':'')+R(s.bank)+'°',gx+16,gy+gh*.42,H*.023,gold,LF);
+txt(c,'BANK '+(s.bank>0?'+':'')+R(s.bank)+'°',gx+16,gy+gh*.42,H*.034,gold,LF);
 txt(c,'CURRENT '+(s.tilt>0?'+':'')+R(s.tilt)+'°',gx+gw-16,gy+gh*.42,
-H*.023,magenta,RT);var ty=gy+gh*.68,tx0=gx+gw*.09,tw=gw*.82;
+H*.034,magenta,RT);var ty=gy+gh*.68,tx0=gx+gw*.09,tw=gw*.82;
 function toX(deg){return tx0+(clamp(deg,-45,45)+45)/90*tw}
 rr(c,toX(s.tilt-11.8),ty-gh*.13,toX(s.tilt+11.8)-toX(s.tilt-11.8),gh*.26,6);
 fs(c,aligned?A('82,255,170',.4):A('255,61,138',.35));FL(c);
@@ -342,11 +342,12 @@ poly(c,[[txp,ty-gh*.2],[txp+9,ty],[txp,ty+gh*.2],[txp-9,ty]],magenta);
 SV(c);TR(c,toX(s.bank),ty);RO(c,clamp(s.bank,-45,45)*PI/180);
 poly(c,[[-gw*.055,0],[0,-gh*.1],[gw*.055,0],[0,gh*.07]],
 aligned?green:gold);RS(c);if(s.warning&&sin(t*7)>-.95){
-var wt="⚠ "+ST(s.warning).toUpperCase();
-panel(c,28,H*.245,W*.27,H*.055,10,A('120,10,20',.88),red);
+var wt="⚠ "+ST(s.warning).toUpperCase(),good=/STREAK|PERFECT/.test(wt);
+panel(c,28,H*.245,W*.27,H*.055,10,good?A('6,60,34',.9):A('120,10,20',.88),
+good?n9:red);
 txt(c,wt,28+W*.135,H*.273,fitSize(c,wt,H*.034,W/4),'#fff')}
 if(state&&state.cover){panel(c,W*.24,H*.792,W*.52,H*.04,10,A('5,22,34',.82),g8);
-txt(c,'AURORA POST · 2,880 LEGS · 17,485 RINGS · 1,084 MEDALS',W/2,H*.812,H*.024,cream)}}function dial(c,x,y,r){
+txt(c,'AURORA POST · 2,880 LEGS · 17,485 RINGS · 1,122 MEDALS',W/2,H*.812,H*.024,cream)}}function dial(c,x,y,r){
 AR(c,x,y,r*1.015);LW(c,r*.15);ss(c,'#17333f');SK(c);
 AR(c,x,y,r*1.09);LW(c,max(2,r*.045));ss(c,gold);SK(c);
 disc(c,x,y,r*.94,'#081a26');ss(c,aq(.5));LW(c,1.6);SK(c);
@@ -694,7 +695,7 @@ ST(pick(m,['requirement','desc','description','note'],m.medals?fmt(m.medals)+' M
 if(req)ink(c,req,cx,cy+H*.16,H*.019,'center',sl)})}else{ink(c,'RECORDS & ROUTE NOTES',x,y,H*.036);
 var v=wView(root.AP_WORLD);
 [[fmt(v.nL)+'/'+fmt(v.nL),'LEGS CHECKED'],[fmt(v.rings),'RINGS'],
-[fmt((d.raw.counts||{}).medals||1084),'MEDALS'],
+[fmt((d.raw.counts||{}).medals||1122),'MEDALS'],
 [fmt(v.nF),'AIRFIELDS']].forEach((b,i)=>{var cx=x+w*(.125+i/4);
 ink(c,b[0],cx,y+h*.17,fitSize(c,b[0],H*.075,w*.23),'center',i%2?'#c2187a':'#0e6b5c');
 ink(c,b[1],cx,y+h*.245,H*.022,'center',sl)});
@@ -708,24 +709,26 @@ e:ST(pick(e,['text','title','name','line'],'')||''))
 disc(c,x+10,ly,4.5,magenta);ink(c,ln,x+28,ly,min(H*.03,w*.036));
 line(c,x,ly+H*.032,x+w,ly+H*.032,A('120,85,40',.3),1.4)})}
 txt(c,'AURORA POST ALMANAC  •  '+(ti+1)+' / 4',W/2,H*.972,H*.02,muted)}
-function drawResults(c,W,H,result){var r=result||{},s=sView(r.state||r);
-var score=np(r,['score','points'],s.score);
-var time=np(r,['time','elapsed','duration'],s.time);var legObj=(r.leg&&typeof r.leg=='object')?r.leg:{};var par=np(r,['par','parTime'],legObj.par||0);
-var ringsHit=R(np(r,['ringsHit','rings','ringsPassed'],s.ringIndex));
-var ringsTotal=R(np(r,['ringsTotal','totalRings'],s.ringsTotal));
-var rac=r.aircraft||(r.state&&r.state.aircraft)||{};
-var hull=capFrac(pick(r,['hull','health'],s.hull),rac.hull,1);
-var fuel=capFrac(pick(r,['fuel'],s.fuel),rac.fuelCapacity||rac.fuelL,1);
-var bonus=np(r,['bonus','ringBonus']),rc=r.counts||{};var accA=pick(r,['accuracy'],null);
-var shutHits=r.shutHits!=null?r.shutHits:R((1-s.cargo)*100/12);
-var acc=accA!==null?fr01(accA,0):(ringsHit+shutHits>0?ringsHit/(ringsHit+shutHits):0);
-var passed=pick(r,['passed','ok','success','complete'],true)!==false;var medal=pick(r,['medal','tier'],
-passed?(acc>=.95&&hull>=.8?'gold':acc>=.75?'silver':'bronze'):'bronze');
-var medalName=typeof medal=='object'?ST(pick(medal,['name','title'],'Medal'))
-:ST(medal).replace(/^\w/,function(ch){return ch.toUpperCase()})+' Medal';
-var grade=ST(pick(r,['grade','rank'],
-passed?(acc>=.95?'S':acc>=.85?'A':acc>=.7?'B':'C'):'—'));
-var legName=ST(pick(r,['legName','routeName','title'],(legObj.fromName||legObj.toName)?(legObj.fromName||'')+' → '+(legObj.toName||''):(s.from&&s.to)?s.from+' → '+s.to:'MAIL LEG'));skyR(c,W,H,3.1,H*.56,s.weather||legObj.weather);terrain(c,W,H,3.1,H*.56);
+function drawResults(c,W,H,result){var r=result||{},s=sView(r.state||r),
+P=(k,d)=>pick(r,k,d),Q=(k,d,e)=>np(r,k,d,e),
+score=Q(['score','points'],s.score),
+time=Q(['time','elapsed','duration'],s.time),legObj=(r.leg&&typeof r.leg=='object')?r.leg:{},
+par=Q(['par','parTime'],legObj.par||0),
+ringsHit=R(Q(['ringsHit','rings','ringsPassed'],s.ringIndex)),
+ringsTotal=R(Q(['ringsTotal','totalRings'],s.ringsTotal)),
+rac=r.aircraft||(r.state&&r.state.aircraft)||{},
+hull=capFrac(P(['hull','health'],s.hull),rac.hull,1),
+fuel=capFrac(P(['fuel'],s.fuel),rac.fuelCapacity||rac.fuelL,1),
+bonus=Q(['bonus','ringBonus']),rc=r.counts||{},accA=P(['accuracy'],null),
+shutHits=r.shutHits!=null?r.shutHits:R((1-s.cargo)*100/12),
+acc=accA!==null?fr01(accA,0):(ringsHit+shutHits>0?ringsHit/(ringsHit+shutHits):0),
+passed=P(['passed','ok','success','complete'],true)!==false,medal=P(['medal','tier'],
+passed?(acc>=.95&&hull>=.8?'gold':acc>=.75?'silver':'bronze'):'bronze'),
+medalName=typeof medal=='object'?ST(pick(medal,['name','title'],'Medal'))
+:ST(medal).replace(/^\w/,ch=>ch.toUpperCase())+' Medal',
+grade=ST(P(['grade','rank'],
+passed?(acc>=.95?'S':acc>=.85?'A':acc>=.7?'B':'C'):'—')),
+legName=ST(P(['legName','routeName','title'],(legObj.fromName||legObj.toName)?(legObj.fromName||'')+' → '+(legObj.toName||''):(s.from&&s.to)?s.from+' → '+s.to:'MAIL LEG'));skyR(c,W,H,3.1,H*.56,s.weather||legObj.weather);terrain(c,W,H,3.1,H*.56);
 for(var i=0;i<130;i++){fs(c,[au(.9),aq(.9),
 m9][i%3]);SV(c);TR(c,hash(i*3+1)*W,hash(i*3+2)*H*.75);
 RO(c,hash(i)*3.14);fr(c,-4,-1.6,8,3.2);RS(c)}
@@ -737,7 +740,9 @@ var gtw=w9(c,H*.03,gt2)+40;
 panel(c,W/2-gtw/2,H*.152,gtw,H*.052,10,A('5,22,34',.88),r.beaten?n9:m9);
 txt(c,gt2,W/2,H*.179,H*.03,r.beaten?green:magenta)}
 var ms=[r.mission&&'MISSION '+ST(r.mission.title||r.mission).toUpperCase(),
-r.xpGain&&'+'+r.xpGain+' XP',r.medals!=null&&'MEDALS TOTAL '+r.medals].filter(Boolean).join(' · ');
+r.xpGain&&'+'+r.xpGain+' XP',
+r.bestStreak>1&&'BEST STREAK x'+r.bestStreak+' +'+(r.streakBonus||0)+' PTS',
+r.medals!=null&&'MEDALS TOTAL '+r.medals].filter(Boolean).join(' · ');
 if(ms)txt(c,ms,W/2,H*.218,fitSize(c,ms,H*.024,W*.9),aqua);
 medalD(c,W*.36,H*.36,H*.095,
 typeof medal=='object'?pick(medal,['tier','kind','metal'],'gold'):medal,
@@ -783,12 +788,9 @@ txt(c,card[0],cx+cw/2,cy+ch*.26,H*.023,muted);txt(c,card[1],cx+cw/2,cy+ch*.68,H*
 panel(c,W*.065,H*.852,W*.87,H*.088,14,A('4,20,32',.98),g8);
 [[fmt(r.proof&&r.proof.passed!=null?r.proof.passed:rc.legs||2880),
 'RING LINES CHECKED',aqua],[fmt(rc.rings||17485),'RINGS',magenta],
-[fmt(rc.medals||1084),'MAX MEDALS',gold]]
+[fmt(rc.medals||1122),'MAX MEDALS',gold]]
 .forEach((b,i)=>{var bx=W*(.21+i*.29);txt(c,b[0],bx,H*.878,H*.042,b[2]);
 txt(c,b[1],bx,H*.904,H*.02,cream)});
-var fleet=root.AP_DATA?root.AP_DATA.aircraft.slice()
-.sort((a,b)=>(b.flownCruiseKmh||b.cruiseKmh)-(a.flownCruiseKmh||a.cruiseKmh)).slice(0,3)
-.map(a=>a.name+' '+(a.flownCruiseKmh||a.cruiseKmh)).join(' · '):'';
 var strip=('LEG WEATHER '+
 wLabel(s.weather||legObj.weather)+' · UPGRADES '+
 ((r.meta&&r.meta.upgrades&&r.meta.upgrades.length)?
@@ -801,4 +803,4 @@ txtS(c,'▶  N NEXT LEG · ENTER RETRY',W/2,H*.97,H*.032,cream)}
 root.AP_RENDER={drawChase,drawCockpit,
 drawMap:sc(0,(w,s,p)=>JSON.stringify([s,p,new Date().toISOString().slice(0,13)]),drawMap),
 drawAlmanac:sc(1,(d,t)=>t,drawAlmanac),
-drawResults:sc(2,r=>(r&&r.meta?r.meta.wallet+r.meta.nextId+(r.meta.upgrades||''):'')+'/'+(r&&r.board?r.board.map(e=>e.score):'')+(r&&r.leg?r.leg.weather:'')+'/'+(r&&r.proof?r.proof.passed:'')+'/'+(r&&r.medalCats?r.medalCats.map(e=>e.earned):r&&r.medals||0),drawResults,0)}})();
+drawResults:sc(2,r=>(r&&r.meta?r.meta.wallet+r.meta.nextId+(r.meta.upgrades||''):'')+'/'+(r&&r.board?r.board.map(e=>e.score):'')+(r&&r.leg?r.leg.weather:'')+'/'+(r&&r.proof?r.proof.passed:'')+'/'+(r&&r.medalCats?r.medalCats.map(e=>e.earned):r&&r.medals||0)+'/'+(r&&r.bestStreak||0)+'/'+(r&&r.score||0),drawResults,0)}})();
