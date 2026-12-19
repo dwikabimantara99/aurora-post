@@ -63,8 +63,10 @@ WARM-UP in flight.
   full if the leg meets the mission terms (ring %, damage cap,
   par factor, shown on the menu leg line), 15% if terms are
   missed, nothing on a repeat stamp. Cargo/weather on a mission
-  are flavour, not terms. Chapters and aircraft unlock by medal
-  count (chapter 1 and the trainer start open). Daily contracts count finished legs of the
+  are flavour, not terms. Aircraft unlock by medal count; a
+  chapter needs its medal count plus 4 stamped missions in the
+  previous chapter (chapter 1 and the trainer start open).
+  Daily contracts count finished legs of the
   contract route and judge ring%/damage/par on the final leg.
 - **Storm fronts on the map** — the day's seeded schedule badges
   regions with severity, hours (UTC), wind and payout multiplier;
@@ -78,10 +80,14 @@ WARM-UP in flight.
   (route postmarks), storm-weather legs, night
   legs (aurora weather or Nocturne Highlands), and chapters
   with all 6 missions stamped. Upgrades change real numbers:
-  most feed the flight model (Radio lowers the stability divisor
-  for quicker bank response, −5%/tier; De-ice cuts drag,
-  −4%/tier), while Cargo raises the cargo capacity the payout
-  formula pays on.
+  most feed the flight model (Engine +4% cruise/max, +7%
+  acceleration, −3% burn, −2% drag per tier; Radio lowers the
+  stability divisor for quicker bank response, −5%/tier; De-ice
+  cuts drag −4%/tier, floored so stacked drag never overspeeds
+  in level flight), while Cargo raises the cargo capacity the
+  payout formula pays on. Every airframe sustains its own top
+  speed — soft-capped compression, no shared ceiling — and
+  acceleration follows power-to-weight.
 - **Fragile cargo**: hitting a shut ring cracks it (−12%); what
   survives pays a cargo bonus on delivery — **+5 pts per % of cargo
   left**, added to your score and to your rival-board entry.
@@ -104,8 +110,8 @@ WARM-UP in flight.
   Per-aircraft variance is measured, not hidden: one coarse
   autopilot attempt per leg-aircraft (dtFar .13/dtNear 1/18,
   no retries, base aircraft, completion not cleanliness —
-  20 passes still clip a shut ring) over all 2,880 legs fails
-  just 2 of 34,560 leg-flights fleet-wide, none of them the
+  18 passes still clip a shut ring) over all 2,880 legs fails
+  just 3 of 34,560 leg-flights fleet-wide, none of them the
   heavy Vaultwing freighter.
   The reference-aircraft proof re-runs in the
   background in the browser on menu, map and almanac (paused
@@ -132,9 +138,12 @@ Open `game/index.html` in a desktop browser. No network, no build.
   rises, so pulsed boost beats held boost — and pays: **COOL
   BOOST +10 pts per boost-second** (3 s+, peak heat ≤72%, cap
   +150), totalled with cargo/peak-heat on the results payoff
-  strip; a saved ghost gets its own banner there. A cruising leg burns
-  roughly a fifth of the tank (held boost can drain most of it on
-  a long leg), and the wing stalls in steep climbing turns or at
+  strip; a saved ghost gets its own banner there. Fuel burn
+  follows speed squared past cruise, so fast flight costs: a
+  cruising leg burns roughly a fifth of the tank (held boost can
+  drain most of it on a long leg). Diving past 114% of sustained
+  max overspeeds the airframe and damages the hull — boost alone
+  never reaches it. The wing stalls in steep climbing turns or at
   idle throttle — nose down and add power to recover.
 - `C` cockpit/chase · `M` world map · `B` almanac · `P` pause
   (input cleared) · `U` mute · `Esc` menu

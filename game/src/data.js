@@ -13,9 +13,9 @@ var AIRCRAFT=zip('id name maker role seats cargoKg engines engineType powerKw wi
  ['aurora-lance','Aurora Lance AL-10','Northlight Atelier','Fast courier jet',2,250,2,'turbofan',2200,11,14,5200,8600,780,920,165,3100,13500,26,22,160,80,7,3400,760,1050,940,70,10,6,24000,450,'#00f5d4','Chases the aurora current itself.'],
  ['vaultwing','Vaultwing Freighter VF-11','Vault & Vine','Heavy freighter',4,18000,4,'turboprop',5600,34,29,21000,38000,430,490,125,4200,9000,10,9,40,45,3,13500,1250,1250,1100,140,4,10,38000,600,'#b08968','A village of post; turns like a cathedral.'],
 ['ringrider','Ringrider RR-12','Northlight Atelier','Experimental tiltwing',2,180,2,'electric tiltwing',840,12.5,10.5,1900,2900,460,560,70,1800,10000,20,24,180,85,8,900,210,120,110,65,10,8,55000,800,'#fee440','Wing tilts with the current.']]);
-AIRCRAFT.forEach(a=>{var ms=min(132,max(68,a.maxKmh/3.6*1.32)),raw=a.cruiseKmh/3.6*1.35;
-a.flownMaxKmh=round(ms*3.6);
-/* sqrt compression past 112 m/s: every airframe keeps its own flown cruise */
+AIRCRAFT.forEach(a=>{var mr=a.maxKmh/3.6*1.32,raw=a.cruiseKmh/3.6*1.35;
+a.flownMaxKmh=round(max(68,mr<=118?mr:118+sqrt(mr-118)*2.2)*3.6);
+/* sqrt compression: distinct flown cruise + sustained */
 a.flownCruiseKmh=round(min(145,max(54,raw<=112?raw:112+sqrt(raw-112)*1.2))*3.6)});
 var WEATHER=zip('id name glyph freqPct tempC windKmh gustKmh visibilityKm precipMmH turbulence icing aurora ringStability hazard scoreMult hullDps desc',[
  ['crystal-calm','Crystal Calm','○',8,[-14,-2],[0,8],12,60,0,.05,0,.9,.98,0,1,0,'Still and perfect; rings hang like coins.'],
@@ -181,7 +181,7 @@ validation:validate()};
 var cal=seasonalCalendar(),wA=r1(sum(cal.slice(0,12),x=>x.auroraPct)/12),
 sA=r1(sum(cal.slice(24,36),x=>x.auroraPct)/12),rc=root.AP_SYSTEMS.records();
 data.entries=['● REC: best run/leg = your ghost · board by score',
-L(rc.ghosts)+' seeded rival times (2,880x8) · '+L(rc.certs)+' cert slots',
+L(rc.ghosts)+' seeded rival times (2,880x8) · 12 region champions',
 L(t.flights)+' traffic flights · '+L(t.totalDistanceKm)+' km · '+t.onTimePct+'% on time',
 '8 flown/16 almanac weathers · 768 weights · 1,121 medals',
 L(w.samples)+' weather samples · flyable '+w.flyablePct+'% · aurora '+wA+'% vs '+sA+'%',

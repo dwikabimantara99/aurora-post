@@ -1,9 +1,9 @@
 (function(){
 "use strict";
-var canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
-var M=Math,W=canvas.width,H=canvas.height,world=window.AP_WORLD,data=window.AP_DATA,
-flight=window.AP_FLIGHT,render=window.AP_RENDER,sys=window.AP_SYSTEMS,pf=null;
-var audio=window.AP_AUDIO;
+var canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),
+M=Math,W=canvas.width,H=canvas.height,world=window.AP_WORLD,data=window.AP_DATA,
+flight=window.AP_FLIGHT,render=window.AP_RENDER,sys=window.AP_SYSTEMS,pf=null,
+audio=window.AP_AUDIO;
 if(audio){var rawAudio=audio;audio={};
 Object.keys(rawAudio).forEach(k=>{var v=rawAudio[k];
 audio[k]=typeof v==="function"?function(){try{return v.apply(rawAudio,arguments)}
@@ -11,7 +11,7 @@ catch(e){return false}}:v})}
 try{pf=sys?sys.deserializeProfile(localStorage.getItem("aurora-post-v1")):null}catch(e){}
 if(sys&&!pf)pf=sys.createProfile("aurora");
 function save(){try{if(pf)localStorage.setItem("aurora-post-v1",sys.serializeProfile(pf));return true}catch(e){return false}}
-function saveGhost(key,payload){ /* quota: evict other ghosts, retry once; profile already saved */
+function saveGhost(key,payload){ /* quota: evict ghosts, retry once */
 try{localStorage.setItem(key,payload);return true}catch(e){}
 try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);
 if(k&&k.indexOf("ap-g:")===0&&k!==key)localStorage.removeItem(k)}
@@ -36,13 +36,13 @@ var total=legs().length||2880,idx=((legIndex%total)+total)%total,
 ch=p.chapters[M.min(11,M.floor(idx/240))];
 return ch&&!ch.unlocked?ch.reason:null}
 var maxRi=0,dc0=null,dcDay="";
-function refreshDaily(){ /* midnight rollover without reload */
+function refreshDaily(){ /* midnight rollover */
 var day=new Date().toISOString().slice(0,10);if(day===dcDay&&dc0)return;
 dcDay=day;maxRi=0;var pp=passport();
 if(pp)pp.chapters.forEach((ch,i)=>{if(ch.unlocked)maxRi=i});
 dc0=sys?sys.dailyContracts(day,1,maxRi)[0]:null}
 refreshDaily();
-addEventListener("storage",e=>{ /* multi-tab: adopt newer profile, refresh daily */
+addEventListener("storage",e=>{ /* multi-tab adopt */
 if(e.key==="aurora-post-v1"&&e.newValue){try{
 var np=sys.deserializeProfile(e.newValue);if(np)pf=np}catch(x){}}
 if(e.key==="ap-daily")dcDay="",refreshDaily()});
@@ -81,7 +81,7 @@ st.rec=sys&&leg?sys.createRecorder(leg.id,5):null;
 if(audio){audio.unlock&&audio.unlock();audio.ui&&audio.ui()}
 return true
 }
-function finish(ok){ /* no refresh: pre-midnight flight credits launch-day contract */
+function finish(ok){ /* credits launch-day contract */
 if(!st||st._finished)return;st._finished=true;
 var leg=(st&&st.leg)||currentLeg();
 var hit=st?st.ringIndex:0,shut=st?st.shutHits||0:0,dc=dc0;
@@ -176,7 +176,7 @@ daily:dc?dc.title.split(" — ")[0]+" · "+dc.route+" "+di.progress+"/"+dc.legs+
 (cv&&cv.paid?" · +"+cv.paid+" CR PAID"+(cv.passed?"":" (15%: "+cv.fails.join(", ")+")"):
 cv&&cv.repeat?" · DONE TODAY +0 CR":""):null,
 pilotRank:rankName()};
-sc="results";paused=false;save(); /* profile first: ghost must never eat its quota */
+sc="results";paused=false;save(); /* profile first */
 if(ghostPayload)result.ghostSaved=saveGhost(ghostPayload[0],ghostPayload[1])?ghostPayload[2]:-1;
 if(audio){audio.setEngine&&audio.setEngine(0,0);audio.alarm&&audio.alarm(false);
 if(ok)audio.victory&&audio.victory();else audio.alarm&&audio.alarm()}
@@ -302,7 +302,7 @@ var acc=0,frameDt=16;
 function frame(now){
 requestAnimationFrame(frame);
 var dt=M.min(.1,M.max(0,(now-last)/1000));last=now;frameDt=dt*1000;
-if((sc==="fly"||sc==="cockpit")&&!paused){ /* fixed 60Hz sim: same flight at 30/60/120Hz */
+if((sc==="fly"||sc==="cockpit")&&!paused){ /* fixed 60Hz sim */
 acc+=dt;var n=0;while(acc>=1/60&&n<4){step(1/60);acc-=1/60;n++}
 if(n===4)acc=0}else acc=0;
 if(sc==="menu")menu();
@@ -372,7 +372,7 @@ requestAnimationFrame(frame);var proofIdx=0,proofTry=0,proofTimer=setInterval(()
 if(sc==="fly"||sc==="cockpit"||sc==="results"||document.hidden||frameDt>50)return;
 if(!proof)proof={legs:2880,passed:0,failed:0,rings:0,score:0,flightTime:0,failures:[],worstMs:0,slow:0};
 var legs=world.legs||[],t0=performance.now();
-while(proofIdx<legs.length&&performance.now()<t0+3){
+while(proofIdx<legs.length&&performance.now()<t0+11){
 var lt=performance.now(),res=flight.proveAttempt(legs[proofIdx],proofTry),
 lm=performance.now()-lt;
 proof.worstMs=M.max(proof.worstMs,M.round(lm));if(lm>16)proof.slow++;
@@ -382,5 +382,5 @@ if(res.ok)proof.passed++;else proof.failed++;
 proofIdx++;proofTry=0}
 }
 if(proofIdx>=legs.length)clearInterval(proofTimer)
-},50)
+},33)
 })();

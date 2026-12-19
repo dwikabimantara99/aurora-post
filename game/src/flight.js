@@ -1,19 +1,22 @@
-/* flight: bank=ring tilt opens it; boost=heat+fuel, pulse it. Gust grace: .1s EMA bank, tol fixed. Stall hysteresis+cooldown; prove fallback never counts. */
+/* flight: bank=ring tilt opens it; boost=heat+fuel, pulse it; prove fallback never counts */
 (function(root){'use strict';var{max:mx,min:mn,abs:ab,sqrt:sq,atan:at,atan2:at2,sin:sn,cos:cs,PI,round:rd,tan,pow,floor:fl}=Math,IA=Array.isArray,G=9.81,RING_TOL=.21,RING_PERFECT=.10,TURN_BOOST=1.7,MAX_DT=.25;
  var C=(v,lo,hi)=>!(v>=lo)?lo:v>hi?hi:v,N=v=>typeof v=='number'&&isFinite(v),
  wrapAngle=a=>{a%=6.283185307;return a>PI?a-6.283185307:a<-PI?a+6.283185307:a},
  pick=(o,names,def)=>{if(o)for(var n of names)if(N(o[n]))return o[n];return def},
  dist3=(ax,ay,az,bx,by,bz)=>Math.hypot(ax-bx,ay-by,az-bz);function NA(a){if(a&&a._n) return a;
- a=a||{};var kmh=N(a.cruiseKmh),ms=C((kmh?(a.maxKmh||a.cruiseKmh*1.25)/3.6:pick(a,['maxSpeed','topSpeed'],104))*1.32,68,132),
+ a=a||{};var kmh=N(a.cruiseKmh),mr=(kmh?(a.maxKmh||a.cruiseKmh*1.25)/3.6:pick(a,['maxSpeed','topSpeed'],104))*1.32,
  raw=(kmh?a.cruiseKmh/3.6:pick(a,['cruiseSpeed','cruise'],70))*1.35;
- var out={_n:true,name:a.name||a.title||'Aurora Standard',maxSpeed:ms,
+ /* soft-cap: sustained distinct per class */
+ var out={_n:true,name:a.name||a.title||'Aurora Standard',
+   maxSpeed:mx(68,mr<=118?mr:118+sq(mr-118)*2.2),
    cruiseSpeed:C(raw<=112?raw:112+sq(raw-112)*1.2,54,145),
-   stallSpeed:C(N(a.stallKmh)?a.stallKmh/3.6:pick(a,['stallSpeed','stall'],23),8,60),accel:C(pick(a,['accel','thrust'],7.5),2,20),
+   stallSpeed:C(N(a.stallKmh)?a.stallKmh/3.6:pick(a,['stallSpeed','stall'],23),8,60),
+   accel:C(N(a.accel)?a.accel:N(a.powerKw)&&N(a.mtowKg)?7.2+4*a.powerKw/a.mtowKg:7.5,2,20),
    climbRate:C(pick(a,['climbRate','climbMs'],16),4,40),agility:C(N(a.handling)?a.handling/6.5:pick(a,['agility'],1),.4,2.2),
    maxBank:C(N(a.bankLimitDeg)?a.bankLimitDeg*PI/180:pick(a,['maxBank'],1.05),.5,1.45),maxPitch:C(pick(a,['maxPitch','pitchLimit'],.62),.3,1.1),
    fuelCapacity:mx(5,pick(a,['fuelCapacity','fuelL'],100)),
    burn:N(a.burnLph)?a.burnLph/150:0,ceiling:pick(a,['ceilingM'],6000),hull:mx(10,pick(a,['hull','armor'],100)),
-   drag:C(pick(a,['drag'],1),.5,2),stability:C(N(a.stability)&&a.stability>2?a.stability/7:pick(a,['stability'],1),.4,2)};
+   drag:C(pick(a,['drag'],1),.8,2),stability:C(N(a.stability)&&a.stability>2?a.stability/7:pick(a,['stability'],1),.4,2)};
  if(out.stallSpeed>=out.cruiseSpeed) out.stallSpeed=out.cruiseSpeed*.45;return out}var WEATHER_TABLE=[
  [/storm|thunder/,5.5,.8,1.12],[/gale|squall|blizzard/,5,.75,1],
  [/rain|snow|drizzle|rime/,2.6,.45,1.06],[/fog|mist|haze/,.8,.12,1],
@@ -50,7 +53,6 @@
  if(amount<=0||s.crashed) return;s.hull=mx(0,s.hull-amount);s.events.push({type:'damage',amount,cause,hull:s.hull});
  if(s.hull<=0){s.crashed=true;s.events.push({type:'crashed',cause})}}
  function step(s,inp,dt,env){if(!s) return s;inp=inp||{};env=env||{};dt=C(N(dt)?dt:1/60,0,MAX_DT);
-  /* NaN state self-heals instead of poisoning the whole flight */
   if(!N(s.pos.x)||!N(s.pos.y)||!N(s.pos.z))s.pos={x:0,y:220,z:0};
   if(!N(s.heading))s.heading=0;if(!N(s.bank))s.bank=0;if(!N(s.pitch))s.pitch=0;
   if(!N(s.speed))s.speed=s.aircraft?s.aircraft.cruiseSpeed:60;
@@ -58,13 +60,14 @@
   s.events.length=0;if(dt===0) return s;
  var n=mx(1,Math.ceil(dt/.1)),h=dt/n;for(var i=0;i<n;i++) SO(s,inp,h,env,i===0);return s}
  function SO(s,inp,dt,env,first){var ac=s.aircraft||(s.aircraft=NA(null)),leg=env.leg||null;if(env.rings) s.rings=env.rings;else if(leg&&leg.rings) s.rings=leg.rings;
- var we=env.weather!==undefined?env.weather:(leg&&leg.weather!==undefined?leg.weather:s.weather);
- var wi=env.wind!==undefined?env.wind:(leg&&leg.wind!==undefined?leg.wind:s.wind);
+ var we=env.weather!==undefined?env.weather:(leg&&leg.weather!==undefined?leg.weather:s.weather),
+ wi=env.wind!==undefined?env.wind:(leg&&leg.wind!==undefined?leg.wind:s.wind);
  s.weather=we;s.wind=wi;if(env!==s._envRef||!s._pr){var key=(typeof we=='string'?we:'obj')+'|'+
    (N(wi)?wi:(wi&&(wi.x+','+wi.z+','+wi.speed+','+wi.dir)));
  if(s._ek!==key||(we&&typeof we=='object'&&s._wo!==we)){s._ek=key;s._wo=we;s._pr=WP(we);s._wv=NW(wi,s._pr)}s._envRef=env}
- var pr=s._pr,wind=s._wv;s.windVec=wind;var pitchIn=C(N(inp.pitch)?inp.pitch:0,-1,1);var rollIn=C(N(inp.roll)?inp.roll:(N(inp.bank)?inp.bank:0),-1,1);
- var yawIn=C(N(inp.yaw)?inp.yaw:(N(inp.rudder)?inp.rudder:0),-1,1);if(inp.up) pitchIn+=1;
+ var pr=s._pr,wind=s._wv;s.windVec=wind;
+ var pitchIn=C(N(inp.pitch)?inp.pitch:0,-1,1),rollIn=C(N(inp.roll)?inp.roll:(N(inp.bank)?inp.bank:0),-1,1),
+ yawIn=C(N(inp.yaw)?inp.yaw:(N(inp.rudder)?inp.rudder:0),-1,1);if(inp.up) pitchIn+=1;
  if(inp.down) pitchIn-=1;if(inp.left) rollIn-=1;if(inp.right) rollIn+=1;
  pitchIn=C(pitchIn,-1,1);rollIn=C(rollIn,-1,1);if(N(inp.throttleSet)) s._tt=C(inp.throttleSet,0,1);else if(N(inp.throttle)&&inp.throttle>=0) s._tt=C(inp.throttle,0,1);
  else if(N(inp.throttle)) inp.throttleDelta=inp.throttle*.55;if(N(inp.throttleDelta)) s._tt=C((s._tt!==null?s._tt:
@@ -87,32 +90,35 @@
  if(!N(inp.yaw)&&!N(inp.rudder)&&s.rings&&s.ringIndex<s.rings.length){var ex=s.bank-s.currentTilt,
    w=C(1.35-ab(ex)/.45,0,1)*C(ab(s.currentTilt)*30,0,1);tr=C((1-w)*tr+w*kk*tan(ex*.7),-.9,.9)}
  if(s.stalled) tr*=.55;s.heading=wrapAngle(s.heading+(tr+yawIn*.22*au)*dt);
- var hf=s.fuel>0,overLim=ac.maxSpeed*1.18,boostCap=ac.maxSpeed*1.15;
- var boostMul=bst?1+.75*C((boostCap-s.speed)/(boostCap-ac.maxSpeed),0,1)*(1-.6*s.heat):1;
- var thrust=hf?ac.accel*s.throttle*boostMul:0;var dragK=ac.accel/(ac.maxSpeed*ac.maxSpeed)*ac.drag*pr.dragMul;
- var accel=thrust-dragK*s.speed*s.speed*(.55+.45*s.loadFactor+mx(0,s.pitch)*.55)
+ var hf=s.fuel>0,overLim=ac.maxSpeed*1.14,boostCap=ac.maxSpeed*1.12,
+ boostMul=bst?1+.75*C((boostCap-s.speed)/(boostCap-ac.maxSpeed),0,1)*(1-.6*s.heat):1,
+ thrust=hf?ac.accel*s.throttle*boostMul:0,
+ dragK=ac.accel/(ac.maxSpeed*ac.maxSpeed)*ac.drag*pr.dragMul,
+ accel=thrust-dragK*s.speed*s.speed*(.55+.45*s.loadFactor+mx(0,s.pitch)*.55)
    -G*sn(s.pitch)*.88-mx(0,ss*1.5-s.speed)*.06;if(inp.brake) accel-=4.5;
  if(s.speed>overLim) accel-=(s.speed-overLim)*.1;
  if(s.landed) accel-=s.speed*.9;s.speed=C(s.speed+accel*dt,0,ac.maxSpeed*1.35);
- s.rpm=hf?.18+s.throttle*.82:mx(0,s.rpm-dt*.4);if(hf&&!s.landed){s.fuel=mx(0,s.fuel-(ac.burn||ac.fuelCapacity/460)*
-    (.22+s.throttle*sq(s.throttle))*(bst?3.2:1)*dt);if(s.fuel===0&&!s._fw){
+ s.rpm=hf?.18+s.throttle*.82:mx(0,s.rpm-dt*.4);if(hf&&!s.landed){var vr=s.speed/ac.cruiseSpeed;
+  s.fuel=mx(0,s.fuel-(ac.burn||ac.fuelCapacity/460)*(.22+s.throttle*sq(s.throttle))*
+    mn(1.7,.55+.45*vr*vr)*(bst?3.2:1)*dt);if(s.fuel===0&&!s._fw){
     s._fw=true;s.events.push({type:'fuelEmpty'})}}
  if(bst&&!s.landed){s.heat=mn(1,s.heat+dt*.1);s.boostSec=(s.boostSec||0)+dt}
  else s.heat=mx(0,s.heat-dt*.11);s.peakHeat=mx(s.peakHeat||0,s.heat);
  if(s.heat>=1&&!s._hot){s._hot=true;if(first)s.events.push({type:'boostCut'})}
  if(s._hot&&s.heat<=.5)s._hot=false;
  if(s.heat>.72&&!s.landed){if(!s._oh){s._oh=true;if(first)s.events.push({type:'overheat',heat:s.heat})}
-   dmg(s,(s.heat-.72)*2*dt,'overheat')}else if(s.heat<.6)s._oh=false;
+   dmg(s,(s.heat-.72)*ac.hull*.028*dt,'overheat')}else if(s.heat<.6)s._oh=false;
  if(s.speed>overLim&&!s.landed){var ot0=s._ot;s._ot+=dt;
    if(first&&(ot0===0||fl(s._ot)>fl(ot0)))
     s.events.push({type:'overspeed',speed:s.speed,limit:overLim});
-   if(s._ot>.8) dmg(s,mn(5,(s.speed-overLim)*.3)*C((s._ot-.8)/2.5,0,1)*dt,'overspeed')}
+   if(s._ot>.8) dmg(s,mn(8,(s.speed-overLim)*.6)*C((s._ot-.8)/2.5,0,1)*dt,'overspeed')}
  else s._ot=0;var horiz=s.speed*cs(s.pitch);var sink=s.stalled?(ss-s.speed)*.55+5:
    mx(0,ac.stallSpeed*1.15-s.speed)*.22;var cc=ac.climbRate*(.9+s.throttle*1.4)*(hf?1:.25);
  s.vspeed=C(s.speed*sn(s.pitch)-sink,-42,mx(6,cc))+gust.y*.3;var vx=sn(s.heading)*horiz+wind.x+gust.x*.75;var vz=cs(s.heading)*horiz+wind.z+gust.z*.75;
  s.groundSpeed=sq(vx*vx+vz*vz);if(!s.crashed){s.pos.x+=vx*dt;s.pos.z+=vz*dt;s.pos.y+=s.vspeed*dt}
  var ceiling=N(env.ceiling)?env.ceiling:(ac.ceiling||6000);if(s.pos.y>ceiling){s.pos.y=ceiling;s.vspeed=mn(s.vspeed,0)}s.time+=dt;s._rc=mx(0,s._rc-dt);
- var rings=s.rings;var next=rings&&s.ringIndex<rings.length?rings[s.ringIndex]:null;var tt=N(env.currentTilt)?env.currentTilt:(next?RT(next):s.currentTilt);
+ var rings=s.rings,next=rings&&s.ringIndex<rings.length?rings[s.ringIndex]:null,
+ tt=N(env.currentTilt)?env.currentTilt:(next?RT(next):s.currentTilt);
  s.currentTilt+=(tt-s.currentTilt)*mn(1,1.6*dt);s.alignment=next?C(1-BE(s,next)/RING_TOL,0,1):0;
  s.ringOpen=isRingOpen(s,next);if(next&&!s.crashed) CR(s,next);CG(s,env);s.altitude=s.pos.y;s.headingDeg=((s.heading*180/PI)%360+360)%360}
  function CR(s,ring){var ry=ring.y||0;var dx=s.pos.x-ring.x,dy=s.pos.y-ry,dz=s.pos.z-ring.z;
@@ -158,7 +164,8 @@ inp.roll=C((bd-s.bank)*gain,-1,1);inp.yaw=C(he*.3*(1-blend),-.6,.6);var pd=C(at2
  if(along<1500||ab(lat)>450||ab(dy)>450) return false;if(ab(wrapAngle(at2(dx,dz)-s.heading))>.55) return false;
  var chunk=mn(along-1250,6000),spd=mn(ac.cruiseSpeed,78);var dt=chunk/mx(18,spd+s.windVec.x*ax+s.windVec.z*az);
  s.pos.x+=ax*chunk;s.pos.z+=az*chunk;s.pos.y+=dy*chunk/along;s.heading=at2(ax,az);s.bank=RT(ring)*.6;s.pitch=C(at2(dy,along),-.3,.3);
- s.speed=spd;s.throttle=.62;s.time+=dt;s.altitude=s.pos.y;s.fuel=mx(0,s.fuel-(ac.burn||ac.fuelCapacity/460)*.71*dt);
+ s.speed=spd;s.throttle=.62;s.time+=dt;s.altitude=s.pos.y;var vr=spd/ac.cruiseSpeed;
+ s.fuel=mx(0,s.fuel-(ac.burn||ac.fuelCapacity/460)*.71*(.55+.45*vr*vr)*dt);
  s.currentTilt=RT(ring);s.events.length=0;return true}function flyLeg(leg,aircraft,opts){opts=opts||{};var ac=NA(aircraft);
  var rings=leg&&IA(leg.rings)?leg.rings:[];if(!rings.length) return{ok:true,time:0,score:0,ringsPassed:0,rings:0,hull:ac.hull,
     fuel:ac.fuelCapacity,reason:'no-rings',legId:leg&&leg.id};var first=rings[0],second=rings[1]||first;
@@ -185,7 +192,7 @@ inp.roll=C((bd-s.bank)*gain,-1,1);inp.yaw=C(he*.3*(1-blend),-.6,.6);var pd=C(at2
   {dtFar:1/12,dtNear:1/30,speedScale:.82},{dtFar:1/12,dtNear:1/30,speedScale:1.18},
   {dtFar:1/16,dtNear:1/60,speedScale:.65},{dtFar:1/16,dtNear:1/60,speedScale:1.35},
   {dtFar:1/12,dtNear:1/30,speedScale:.55}];
- /* one attempt per call: UI proof spreads retries across frames, no long task */
+ /* one attempt/call: no long task */
  function proveAttempt(leg,i){return i<ATT.length?flyLeg(leg,null,ATT[i]):null}
  function FLP(leg,aircraft,coarse,noFb){var r2=null;
  for(var i=coarse?0:1;i<ATT.length;i++){r2=flyLeg(leg,aircraft,ATT[i]);if(r2.ok) return r2}
