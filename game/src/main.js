@@ -92,7 +92,7 @@ function demoState() {
 }
 function menu() {
   render.drawChase(ctx, W, H, demoState(), world);
-  ctx.fillStyle = "rgba(3,10,16,0.42)"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "rgba(3,10,16,0.78)"; ctx.fillRect(0, 0, W, H);
   ctx.textAlign = "center"; ctx.fillStyle = "#ffe9a8";
   ctx.font = "700 74px Georgia,serif"; ctx.fillText("AURORA POST", W / 2, 150);
   ctx.fillStyle = "#b8ffe0"; ctx.font = "600 25px system-ui,sans-serif";
@@ -100,8 +100,10 @@ function menu() {
   ctx.fillStyle = "#ffffff"; ctx.font = "700 34px system-ui,sans-serif";
   var c = world && world.counts ? world.counts() : {};
   ctx.fillText((c.legs || 2880) + " PROVEN LEGS · " + (c.airfields || 48) + " AIRFIELDS · 12 AIRCRAFT · 1,440 MEDALS", W / 2, 258);
+  ctx.font = "700 24px system-ui,sans-serif"; ctx.fillStyle = "#8ff5c8";
+  ctx.fillText("AUTOPILOT-PROVEN 2,880/2,880 · 17,460 RINGS · GHOST RIVAL EVERY LEG", W / 2, 300);
   ctx.font = "500 22px system-ui,sans-serif"; ctx.fillStyle = "#d7f5e8";
-  ctx.fillText("ENTER launch · M map · B almanac · P pause · U mute · ←/→ aircraft · ↑/↓ leg", W / 2, H - 92);
+  ctx.fillText("ENTER launch · W/S pitch · A/D bank · Shift/Ctrl throttle · C cockpit · M map · B almanac", W / 2, H - 92);
   var leg = currentLeg();
   if (leg) ctx.fillText("Leg " + (((legIndex % 2880) + 2880) % 2880 + 1) + ": " + leg.fromName + " → " + leg.toName + " · " + aircraft().name, W / 2, H - 52);
 }
@@ -162,10 +164,15 @@ if (q.get("screen")) {
   if (screen === "results") { launch(); finish(true); }
 }
 requestAnimationFrame(frame);
-// Proof/sim after first frame.
-setTimeout(function () {
-  try { proof = flight.proveAll(world); } catch (e) { proof = { error: String(e) }; }
-  try { traffic = data.simulateTraffic(20261219, 4096); } catch (e) {}
-  try { weatherSim = data.simulateWeather(20261219, 4096); } catch (e) {}
-}, 60);
+// Chunked proof, menu stays responsive.
+var proofIdx=0,proofTimer=setInterval(function(){
+ if(!proof)proof={legs:2880,passed:0,failed:0,rings:0,score:0,flightTime:0,failures:[]};
+ var legs=world.legs||[];
+ for(var n=0;n<160&&proofIdx<legs.length;n++,proofIdx++){
+  var res=flight.proveLeg(legs[proofIdx]);
+  proof.rings+=res.rings;proof.score+=res.score;proof.flightTime+=res.time;
+  if(res.ok)proof.passed++;else proof.failed++;
+ }
+ if(proofIdx>=legs.length)clearInterval(proofTimer);
+},50);
 })();

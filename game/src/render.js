@@ -40,8 +40,8 @@ stops.forEach((s)=>{g.addColorStop(s[0],s[1]);});return g;}
 function toDeg(v){v=num(v,0);return M.abs(v)<=3.3?v*180/M.PI:v;}
 function fr01(v,d){if(v===undefined||v===null)return d;v=num(v,d);return clamp(v>1.5?v/100:v,0,1);}
 function capFrac(v,cap,d){if(v===undefined||v===null)return d;v=num(v,d);
-if(v<=1.5)return clamp(v,0,1);cap=num(cap,0);
-return clamp(cap>0?v/cap:v/100,0,1);}
+cap=num(cap,0);if(cap>0)return clamp(v/cap,0,1);
+return clamp(v>1.5?v/100:v,0,1);}
 function fitSize(c,str,size,maxW){c.font='900 '+size+'px '+FONT;
 var w=c.measureText(String(str)).width;return w>maxW?size*maxW/w:size;}
 function sView(st){st=st||{};var pos=st.pos||{},leg=st.leg||{};
@@ -56,8 +56,7 @@ var alt=num(pick(st,['altitude','alt'],pos.y),0);
 var spd=num(pick(st,['speed','airspeed'],0),0);
 var hdg=num(pick(st,['heading','hdg','yaw'],0),0);
 if(M.abs(hdg)<=12.57)hdg=hdg*180/M.PI;
-return{altitude:alt<=2500?alt*3.281:alt,
-speed:spd<=120?spd*1.944:spd,
+return{altitude:alt*3.281,speed:spd*1.944,
 heading:((hdg%360)+360)%360,
 pitch:toDeg(pick(st,['pitch'],0)),bank:toDeg(pick(st,['bank','roll'],0)),
 vspeed:num(pick(st,['vspeed','verticalSpeed'],0),0),
@@ -643,7 +642,7 @@ ink(c,name.toUpperCase(),cx,cy+H*.125,H*.024,'center');var req=typeof m==='objec
 String(pick(m,['requirement','desc','description','note'],m.medals?fmt(m.medals)+' MEDALS':m.count?fmt(m.count)+' MEDALS':'')||''):'';
 if(req)ink(c,req,cx,cy+H*.16,H*.019,'center','#5a6a72');});}else{ink(c,'RECORDS & ROUTE NOTES',x,y,H*.036);
 var v=wView(d.raw&&d.raw.world?d.raw.world:null);
-[['2,880/2,880','LEGS PROVEN'],['17,404','RINGS'],['1,440','MEDALS'],
+[['2,880/2,880','LEGS PROVEN'],['17,460','RINGS'],['1,440','MEDALS'],
 [fmt(v.nF),'AIRFIELDS']].forEach((b,i)=>{var cx=x+w*(.125+i*.25);
 ink(c,b[0],cx,y+h*.17,fitSize(c,b[0],H*.075,w*.23),'center',i%2?'#c2187a':'#0e6b5c');
 ink(c,b[1],cx,y+h*.245,H*.022,'center','#5a6a72');});

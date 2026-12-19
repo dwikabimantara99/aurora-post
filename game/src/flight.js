@@ -186,6 +186,6 @@
      rings: res.rings,hull: M.round(res.hull) }); } return { legs: legs.length,passed: passed,failed: legs.length-passed,
    ms: M.round((now()-t0)*10)/10,rings: totalRings,score: totalScore,flightTime: M.round(totalTime),failures: failures }; }
  root.AP_FLIGHT={ create: create,step: step,autopilot: autopilot,proveAll: proveAll,
-  flyLeg: flyLeg,pilotInput: pilotInput,normalizeAircraft: NA,weatherProfile: WP,normalizeWind: NW,
+  flyLeg: flyLeg,proveLeg: function (leg) { return FLP(leg,null,true); },pilotInput: pilotInput,normalizeAircraft: NA,weatherProfile: WP,normalizeWind: NW,
   bankError: BE,DEFAULT_AIRCRAFT: DEF_AC,RING_TOL: RING_TOL };
  if (typeof module!=='undefined'&&module.exports) module.exports=root.AP_FLIGHT; })(typeof window!=='undefined' ? window : globalThis);

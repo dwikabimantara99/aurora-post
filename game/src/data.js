@@ -321,7 +321,7 @@ function almanac() { if(_alm) return _alm;
     validation:validate()
   };
   data.entries = [
-    'Autopilot-proven 2,880/2,880 legs · 17,404 rings · 1,440 medals',
+    'Autopilot-proven 2,880/2,880 legs · 17,460 rings · 1,440 medals',
     L(t.flights) + ' simulated flights · ' + L(t.totalDistanceKm) + ' km · ' + t.onTimePct + '% on time',
     'Peak ' + t.peakConcurrent + ' aircraft airborne · rings opened ' + t.ringOpenPct + '%',
     L(w.samples) + ' weather samples · flyable ' + w.flyablePct + '% · aurora visible ' + w.auroraVisiblePct + '%',

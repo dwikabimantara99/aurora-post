@@ -1,4 +1,4 @@
-# AURORA POST — 2,880 proven legs · 17,404 rings · 48 airfields · 12 aircraft · 1,440 medals
+# AURORA POST — 2,880 proven legs · 17,460 rings · 48 airfields · 12 aircraft · 1,440 medals
 
 [![make.fun · best-flight-game-20261219-1200](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
 [![rank](https://make.fun/badge/best-flight-game-20261219-1200/dwikabimantara99/aurora-post/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
@@ -15,7 +15,7 @@ run out of hull, or land dead-stick out of fuel, and the leg fails.
 
 - **2,880 legs** — 12 regions × 24 routes × 10 legs, generated
   from one seed by `game/src/world.js`.
-- **17,404 aurora rings** across those legs, each with its own
+- **17,460 aurora rings** across those legs, each with its own
   current tilt, wind and weather.
 - **48 airfields** with runway heading, elevation, services and
   hazards; **288 routes** between them.

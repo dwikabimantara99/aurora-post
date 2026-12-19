@@ -270,7 +270,7 @@ function circuitStops(rng, start) {
       var cur = stops[step - 1], prevStop = step > 1 ? stops[step - 2] : -1;
       var options = [0, 1, 2, 3].filter(function (n) {
         return n !== cur && n !== prevStop && !(step === 9 && n === start); });
-      options.sort(function (a, b) { return (visits[a] - visits[b]) || (rng.next() - 0.5); });
+      options=options.map(function(n){return[visits[n],rng.next(),n];}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1];}).map(function(x){return x[2];});
       stops.push(options[0]); visits[options[0]]++;
     }
     stops.push(start); var ok = true;
