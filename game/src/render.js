@@ -1,6 +1,4 @@
 // AURORA POST renderer — chase, cockpit, map, almanac, results (canvas 2D).
-// A ring opens when bank matches the aurora current within ±12°; ring
-// size follows state.ringScale from flight.js, previews show next tilts.
 (function(){'use strict';var root=typeof window!='undefined'?window:globalThis,A=(s,a)=>'rgba('+s+','+a+')';
 var C={ink:'#07131f',teal:'#0e4d5c',teal2:'#12707e',aqua:'#2ee6c8',gold:'#ffc94d',
 gold2:'#ff9d2e',cream:'#fff3d6',magenta:'#ff3d8a',magenta2:'#c2187a',red:'#ff4b4b',
@@ -385,7 +383,6 @@ var gw2=w9(c,H*.03,guide)+40;
 panel(c,W/2-gw2/2,H*.132,gw2,H*.052,10,A('5,22,34',.88),
 aligned?n9:m9);
 txt(c,guide,W/2,H*.158,H*.03,aligned?green:gold);
-
 poly(c,[[W*.44,H*.63],[W*.475,H*.535],[W/2,H*.512],[W*.525,H*.535],[W*.56,H*.63]],
 '#0d2836',au(.8),2.5);SV(c);GA(c,.5);
 ss(c,cream);LW(c,3);bp(c);
