@@ -156,7 +156,7 @@ ACHIEVEMENTS.forEach(a=>{if(!unlocked[a.id]&&(stats[a.metric]||0)>=a.at){
 return{unlocked,newly:fresh,count:Object.keys(unlocked).length,of:ACHIEVEMENTS.length}}
 var CHATTER={takeoff:['{callsign}, wind {wind} knots, runway yours.',
  '{callsign} airborne over {region}. Boring weather wished.'],
-ring:['Ring open, {callsign}. Bank matched to current. {rings} rings.'],
+ring:['Ring open, {callsign}. Bank matched to current. {rings} clear.'],
 storm:['{callsign}, storm on route, wind {wind}. Mind sink.',
  'Tower: we would not fly it, {callsign}. Godspeed.'],
 landing:['{callsign} down at {field}. {cargo} received, kettle on.'],
