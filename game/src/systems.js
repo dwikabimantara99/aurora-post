@@ -212,8 +212,11 @@ if(O(p)!==p||p.v!==1)throw Error('bad save');
 var q=F(createProfile(p.seed,typeof p.name=='string'?p.name:0),p),u=q.wallet.upgrades,bd=q.board.boards,m=q.medals;
 K(u).forEach(k=>u[k]=min(5,floor(N(u[k],0))));
 K(bd).forEach(k=>{var a=bd[k];bd[k]=A(a)?a.filter(x=>O(x)===x).map(x=>(x.score=N(x.score,0),x.timeSec=N(x.timeSec,0),x)):void 0});
-K(m.earned).forEach(k=>{var ok=m.earned[k]&&MC.some(c=>k.startsWith(c.id+':'));
-if(!ok)delete m.earned[k]});
+var perCat={};
+K(m.earned).forEach(k=>{var cat=MC.find(c=>k.startsWith(c.id+':'));
+if(!m.earned[k]||!cat||(perCat[cat.id]=(perCat[cat.id]||0)+1)>cat.count)
+delete m.earned[k]});
+K(q.achievements).forEach(k=>{if(!AC.some(a=>a.id===k))delete q.achievements[k]});
 m.count=min(MT,K(m.earned).length);
 return q},
 records=()=>{var b=createBoard('aurora'),ch={},n=0;
