@@ -4,10 +4,12 @@
 [![rank](https://make.fun/badge/best-flight-game-20261219-1200/dwikabimantara99/aurora-post/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
 [![reward](https://make.fun/badge/best-flight-game-20261219-1200/dwikabimantara99/aurora-post/reward.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
 
-**Aurora rings only open when your wings are level with the aurora
-current.** Ride the river of light over twelve regions, match the
+**Aurora rings only open when your wings match the aurora
+current — bank equals the current tilt.** Ride the river of light over twelve regions, match the
 tilt of the current with your bank, and every ring on the leg
-opens. Miss the tilt and the ring stays shut.
+opens. Miss the tilt and the ring stays shut, and hitting a shut ring
+damages your hull. Thread every ring on the leg to deliver the mail;
+run out of hull, or land dead-stick out of fuel, and the leg fails.
 
 ## The numbers are measured, not asserted
 
@@ -19,8 +21,8 @@ opens. Miss the tilt and the ring stays shut.
   hazards; **288 routes** between them.
 - **12 aircraft**, from the Lumen Moth trainer to the Ringrider
   tiltwing, each with full performance tables.
-- **1,440 medals** = 288 + 288 + 192 + 192 + 192 + 144 + 144,
-  counted from the medal definitions in `game/src/data.js`.
+- **1,440 medals** across route, weather, region, tilt-band and
+  airfield categories, defined in `game/src/data.js`.
 - **16 weather kinds**, from Crystal Calm to Solar Storm, with
   turbulence, icing, visibility and score multipliers.
 - The shipped autopilot **flies every leg in simulation** at load
@@ -32,7 +34,8 @@ opens. Miss the tilt and the ring stays shut.
 Open `game/index.html` in a desktop browser. No network, no build.
 
 - `W/S` pitch · `A/D` bank · `Shift/Ctrl` throttle · mouse steer
-- `C` cockpit · `M` world map · `B` almanac · `Enter` launch
+- `C` cockpit · `M` world map · `B` almanac (←/→ tabs) · `P` pause ·
+  `U` mute · `Enter` launch
 - Match your bank to the aurora current tilt shown on the HUD;
   thread every ring, watch hull and fuel, land the mail.
 

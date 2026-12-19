@@ -44,7 +44,6 @@
     verb = verbIn;
   }
   function send(node,amt){var g=gain(amt);node.connect(g);g.connect(verb);}
-  /* AURORA POST procedural WebAudio, no samples/network. setEngine rpm/wind: 0..1 or raw (rpm/3000, wind m/s/30). */
   function buildEngine() {
     var out = gain(0); out.connect(master);
     var lp = filt('lowpass', 320, 1.1); lp.connect(out);
@@ -86,7 +85,6 @@
     ramp(eng.windG.gain,air*air*0.3); ramp(eng.windLp.frequency,320+air*1900);
     ramp(eng.whG.gain,Math.max(0,air-0.55)*0.05); ramp(eng.whBp.frequency,1100+air*900);
   }
-  /* AURORA POST procedural WebAudio, no samples/network. setEngine rpm/wind: 0..1 or raw (rpm/3000, wind m/s/30). */
   function padChord(freqs, t, dur, bright) {
     var lp = filt('lowpass', 500 + bright * 1600, 0.4);
     var g = gain(0); lp.connect(g); g.connect(master); send(g, 0.7);
@@ -144,7 +142,6 @@
     musicLevel = (level === null || level === undefined || level < 0)
       ? -1 : clamp(level, 0, 1);
   }
-  /* AURORA POST procedural WebAudio, no samples/network. setEngine rpm/wind: 0..1 or raw (rpm/3000, wind m/s/30). */
   function tone(freq, t, dur, vol, type, slideTo) {
     var o = osc(type || 'sine', freq), g = gain(0);
     o.connect(g); g.connect(master); send(g, 0.55);
@@ -225,7 +222,6 @@
     for (var i = 0; i < 6; i++)
       pluck(PENTA[5 + (i % 5)] * 2, t + 1.1 + i * 0.22, 0.05, 1.8);
   }
-  /* AURORA POST procedural WebAudio, no samples/network. setEngine rpm/wind: 0..1 or raw (rpm/3000, wind m/s/30). */
   function unlock() {
     if (!AC) return false;
     if (!ctx) {

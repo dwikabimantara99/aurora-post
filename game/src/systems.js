@@ -23,7 +23,6 @@ return{next:next,range:(lo,hi)=>lo+next()*(hi-lo),
 var subRng=(seed,tag)=>makeRng(seed+':'+tag);
 function routeId(ri,rt){return slug(REGIONS[clamp(ri|0,0,11)][0])+'-'+pad2(clamp(rt|0,0,23)+1);}
 function legId(ri,rt,li){return routeId(ri,rt)+'-l'+pad2(clamp(li|0,0,9)+1);}
-/* name, chapter title, unlock medals */
 var REGIONS=[['Vesperine Tundra','Where Light Leans',0],['Kallovar Fjords','Letters over Cold Water',12],['Emberglass Wastes','The Glass Remembers',30],['Threnody Pines','The Pines Keep Time',55],['Salvaris Flats','White Ground, Honest Wind',85],['Mirelle Delta','The River Signs Parcels',120],['Cryovane Glacier','Cold Is Slow Light',165],['Veldmere Steppe','Grass Bends, Post Arrives',215],['Serrin Archipelago','Islands Are Stamps',275],['Cindermere Canyon','The Canyon Reads First',345],['Lumenlake Basin','Thousand Mirrors, One Route',435],['Nocturne Highlands','Night Sorts the Mail',550]];
 var CARGO=['letters','medicine','film reels','seed grain','machine parts','newspapers','serum vials','survey maps'];
 var WEATHER=['clear','breeze','overcast','rain','snow','fog','thermal','storm'];
@@ -139,7 +138,7 @@ for(i=0;i<8;i++)out.push({pilot:names[i],route:route,rival:true,
  timeSec:round((parSec||600)*rng.range(0.92,1.35)),score:round(rng.range(4000,9800)),
  ringsPct:rng.int(55,100)});return out;}
 var byScore=(a,b)=>b.score-a.score||a.timeSec-b.timeSec;
-function submitScore(board,e0){ /* {route,pilot,timeSec,score,ringsPct,medals,date,parSec} */
+function submitScore(board,e0){
 var list=board.boards[e0.route]||(board.boards[e0.route]=seededRivals(board,e0.route,e0.parSec));
 var e={pilot:e0.pilot||'You',route:e0.route,rival:false,timeSec:round(e0.timeSec||0),
  score:round(e0.score||0),ringsPct:clamp(e0.ringsPct||0,0,100)};

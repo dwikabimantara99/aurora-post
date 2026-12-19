@@ -1,5 +1,5 @@
 /* AURORA POST - world generator (plain script, no modules/assets/network).
- * Mechanic: aurora rings only open when your wings are level with the aurora
+ * Mechanic: aurora rings only open when your wings match the aurora
  * current, so each ring carries that current's tilt at its position, sampled
  * from a smooth spatial field (auroraTiltAt) the pilot can learn.
  * Structure (proven by counts()/validate()): 12 regions x 4 airfields = 48,
@@ -22,7 +22,6 @@ function pad2(n) { return (n < 10 ? '0' : '') + n; }
 function slug(s) { return s.toLowerCase().replace(/[^a-z0-9]+/g, '-'); }
 function headingVec(deg) { var r = deg * DEG; return { x: Math.sin(r), z: Math.cos(r) }; }
 function bearingOf(dx, dz) { return (Math.atan2(dx, dz) / DEG + 360) % 360; }
-/* Seeded RNG: xmur3 hash + mulberry32, sub-streams per region/route. */
 function hashSeed(str) {
   var h = 1779033703 ^ str.length, i;
   for (i = 0; i < str.length; i++) {
@@ -64,7 +63,6 @@ function makeRng(seed) {
   };
 }
 function subRng(seed, tag) { return makeRng(hashSeed(String(seed) + ':' + tag)); }
-/* Value noise + fbm: seeded ground for region height fields. */
 function lattice(ix, iz, seed) {
   var h = Math.imul(ix, 374761393) ^ Math.imul(iz, 668265263) ^ seed;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
@@ -85,8 +83,6 @@ function fbm(x, z, seed, octaves) {
   }
   return sum / norm;
 }
-/* Weather kinds (wx weight order): label, vis km, turbulence, precip,
- * icing, ring factor, cloud base m. Bad weather widens rings. */
 var WEATHER_KINDS = ['clear','fair','overcast','rain','snow','fog','storm','aurora'];
 var WEATHER = {};
 [['clear', 'Clear', 45, 0.04, 0, 0, 1.00, 2800, 3600],
@@ -101,9 +97,6 @@ var WEATHER = {};
   WEATHER[w[0]] = { label: w[1], visKm: w[2], turbulence: w[3], precip: w[4],
     icing: w[5], ringFactor: w[6], cloudBase: [w[7], w[8]] };
 });
-/* 12 original regions: name, biome, climate, base/relief m, ridge, dune,
- * wavelength m, water m, tilt bias, wind dir/kt, temp, surface, wx
- * weights, palette [ground,accent,sky], hazards, motto. */
 var REGION_DEFS = [
   ['Vesperine Tundra','tundra','subpolar',180,260,0.15,0.10,30000,-20,-14,315,14,-6,'packed gravel',[18,22,20,6,18,10,3,3],['#8fa3a8','#7ef0c9','#16283d'],['whiteout drift','caribou on strip','frost heave'],'Fly when light leans.'],
   ['Kallovar Fjords','fjord coast','maritime',60,780,0.75,0,22000,0,10,250,18,3,'shore gravel',[10,18,24,22,8,12,5,1],['#4d6b74','#ffd479','#101f2e'],['fjord downdraft','sea fog bank','gull flock'],'Letters cross cold water.'],
@@ -133,7 +126,6 @@ var NAME_CODA = ['brook','crest','dale','fell','gard','haven','holm','kirk',
 var FIELD_SUFFIX = ['Field','Strip','Landing','Post','Haven','Aerodrome'];
 var ROUTE_WORD = ['Aurora','Lantern','Post','Meridian','Comet','Solstice'];
 var ROUTE_KIND = ['Circuit','Run','Loop','Line'];
-/* Terrain & aurora: radius 46 km, 4x3 grid, par at 88 m/s. */
 var REGION_RADIUS = 46000, GRID_DX = 98000, GRID_DZ = 92000, PAR_CRUISE_MS = 88;
 function rawHeight(region, x, z) {
   var d = region.def, s = region.terrainSeed, nx = x / d.scale, nz = z / d.scale;
@@ -147,7 +139,6 @@ function rawHeight(region, x, z) {
   var rim = d.water > -15 ? d.water - 28 : d.base * 0.45;
   return clamp(h + (rim - h) * smooth(edge), -80, 2800);
 }
-// Pad blended in per airfield: terrainHeight(field) === elevation.
 function makeTerrainHeight(region, pads) {
   return function (x, z) {
     var h = rawHeight(region, x, z), i, dx, dz, dist;
@@ -158,7 +149,6 @@ function makeTerrainHeight(region, pads) {
     return h;
   };
 }
-// Current: smooth tilt field (deg bank), a property of place.
 function auroraTiltAt(region, x, z) {
   var p = region.auroraPhase;
   return clamp(region.def.tiltBias + 12 * Math.sin(x / 38000 + p)
@@ -210,7 +200,6 @@ function buildAirfields(region, seed, usedNames, usedCodes) {
   region.airfieldIds = fields.map(function (f) { return f.id; }); region.capital = fields[0].id;
   return fields;
 }
-/* Leg: bowed path, rings clear of terrain, tilted by current. */
 function buildLeg(region, route, index, from, to, rng) {
   var dx = to.x - from.x, dz = to.z - from.z;
   var straight = Math.sqrt(dx * dx + dz * dz), heading = bearingOf(dx, dz);
@@ -272,7 +261,6 @@ function buildLeg(region, route, index, from, to, rng) {
     reward: Math.round(60 + difficulty * 45 + ringCount * 12 + pathLength / 900)
   };
 }
-/* Closed circuit: no self-leg/backtrack, every field served. */
 function circuitStops(rng, start) {
   var attempt, step, v;
   for (attempt = 0; attempt < 60; attempt++) {
@@ -352,7 +340,6 @@ function counts() {
     legs: legs.length, rings: rings, routesPerRegion: 24,
     legsPerRoute: 10, structure: '12x24 routes x10 legs = 2880 legs', seed: AP_WORLD.seed };
 }
-// Proof: recounts + invariant checks. Never throws.
 function validate() {
   var problems = [], seen = {};
   function check(cond, msg) { if (!cond) problems.push(msg); }

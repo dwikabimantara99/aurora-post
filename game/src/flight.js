@@ -31,7 +31,7 @@
  function NW(wind,profile) { var x=0,z=0; if (N(wind)) x=wind; else if (wind&&typeof wind==='object') {
    if (N(wind.x)||N(wind.z)) { x=wind.x||0; z=wind.z||0; } else { var sp=pick(wind,['speed','strength'],0);
     var dir=pick(wind,['dir','direction'],0); if (M.abs(dir)>6.29) dir *= M.PI/180;
-    x=M.sin(dir)*sp; z=M.cos(dir)*sp; } } return { x: x,z: z,speed: M.sqrt(x*x+z*z) }; /* leg wind is already actual m/s */ } function GA(s,profile,out) { var t=s.time,a=profile.gust;
+    x=M.sin(dir)*sp; z=M.cos(dir)*sp; } } return { x: x,z: z,speed: M.sqrt(x*x+z*z) }; } function GA(s,profile,out) { var t=s.time,a=profile.gust;
   out.x=a*M.sin(t*1.1+s.pos.x*0.004); out.z=a*M.cos(t*0.9+s.pos.z*0.005); out.y=a*0.35*M.sin(t*1.7+(s.pos.x+s.pos.z)*0.006);
   out.roll=profile.turbulence*0.42*M.sin(t*2.9+s.pos.x*0.013)*M.sin(t*1.3+s.pos.z*0.007); return out; }
  function RT(ring) { if (!ring) return 0; if (N(ring.tiltRad)) return ring.tiltRad; return N(ring.tilt) ? (M.abs(ring.tilt)>1.6 ? ring.tilt*M.PI/180 : ring.tilt) : 0; }
@@ -98,9 +98,6 @@
    if (gentle) { s.landed=true; s.events.push({ type: 'landed',speed: s.speed,vspeed: s.vspeed }); } else {
     dmg(s,C((-s.vspeed-4)*3.2+M.max(0,s.speed-ac.cruiseSpeed)*0.35,4,70),'ground');
     s.speed *= 0.45; s.pitch=M.max(s.pitch,-0.05); if (s.hull>0) s.landed=true; } } s.vspeed=M.max(s.vspeed,0); }
- /* Autopilot: PD pilot in the real step() model; cross-track profile along
-   the approach line,offset opposite the tilt-turn,bank locked to tilt on
-   final so the arc threads the ring centre. */
  function pilotInput(s,ring,ac,inp,prev,ctx) { var tilt=RT(ring); var ox=ctx ? ctx.x : 0,oy=ctx ? ctx.y : 0,oz=ctx ? ctx.z : 0;
   var dx=ring.x+ox-s.pos.x,dy=(ring.y||0)+oy-s.pos.y; var dz=ring.z+oz-s.pos.z;
   var horiz=M.max(1,M.sqrt(dx*dx+dz*dz)); var her=wrapAngle(M.atan2(dx,dz)-s.heading); var ax,az; if (ctx&&ctx._ring===ring) { ax=ctx._ax; az=ctx._az; }
@@ -120,7 +117,6 @@
    (ctx&&ctx.speedScale ? ctx.speedScale : 1); if (ctx&&ctx.speedCap) sc=M.min(sc,ctx.speedCap); var sd=C(sc*sf,ac.stallSpeed*1.65,ac.maxSpeed*0.92);
   var wsp=M.sqrt(s.windVec.x*s.windVec.x+s.windVec.z*s.windVec.z); if (wsp>11) sd=M.max(sd,C(wsp*2.6,0,ac.maxSpeed*0.88));
   inp.throttle=C(0.55+(sd-s.speed)*0.035+M.max(0,pd)*0.5,0.08,1); return inp; }
- /* Kinematic cruise far from the ring; final 1.2 km always full model. */
  function cruiseChunk(s,ring,prev,ac) { var ax=ring.x-prev.x,az=ring.z-prev.z,al=M.sqrt(ax*ax+az*az)||1; ax/=al; az/=al;
   var dx=ring.x-s.pos.x,dz=ring.z-s.pos.z,along=dx*ax+dz*az; var lat=-dx*az+dz*ax,dy=(ring.y||0)-s.pos.y;
   if (along<1200||M.abs(lat)>450||M.abs(dy)>450) return false; if (M.abs(wrapAngle(M.atan2(dx,dz)-s.heading))>0.55) return false;
@@ -149,7 +145,6 @@
    if (s.landed&&s.speed<3) break; } var ok=s.ringIndex>=rings.length&&!s.crashed&&s.hull>0; return { ok: ok,time: s.time,score: s.score,ringsPassed: s.ringIndex,
    rings: rings.length,hull: s.hull,fuel: s.fuel,closedHits: closedHits,par: N(leg.par) ? leg.par : null, reason: ok ? 'complete' : (s.crashed ? 'crashed' :
     (s.time>=maxTime ? 'timeout' : 'stopped')),legId: leg.id }; }
- /* Proven if any attempt flies it: coarse dt,fine dt,then fine+slower. */
  function FLP(leg,aircraft,coarse) { var res=flyLeg(leg,aircraft,coarse ? { dtFar: 0.13,dtNear: 1/18 } : null); if (res.ok) return res;
   res=flyLeg(leg,aircraft,{ dtFar: 1/12,dtNear: 1/30 }); if (res.ok) return res;
   var r2=flyLeg(leg,aircraft,{ dtFar: 1/12,dtNear: 1/30,speedScale: 0.82 }); if (r2.ok) return r2;

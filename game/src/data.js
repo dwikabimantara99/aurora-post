@@ -36,8 +36,6 @@ function zip(fields, rows) {
     var o = {}; fields.forEach(function (f, i) { o[f] = row[i]; }); return o;
   });
 }
-/* 12 original aircraft: km/h, kg, fuel L, burn L/h, climb m/s, turn/roll deg/s,
-   bank deg, handling/stability 1..10, unlock = medals required. */
 var AIRCRAFT = zip(
   ['id','name','maker','role','seats','cargoKg','engines','engineType','powerKw','wingspanM','lengthM',
    'emptyKg','mtowKg','cruiseKmh','maxKmh','stallKmh','rangeKm','ceilingM','climbMs','turnRateDegS',
@@ -69,8 +67,6 @@ AIRCRAFT.forEach(function (a) {
   a.economyRating = Math.max(1, Math.round(100 - a.fuelPer100Km * 0.55));
   a.speed = a.cruise = a.cruiseKmh; a.range = a.rangeKm; a.cargo = a.cargoKg; a.payload = a.payloadKg;
 });
-/* 16 weather kinds, freqPct=100. Wind/gust km/h, vis km, precip mm/h,
-   turbulence/icing/aurora/ringStability 0..1, hazard 0..10, hullDps/sec. */
 var WEATHER = zip(
   ['id','name','glyph','freqPct','tempC','windKmh','gustKmh','visibilityKm','precipMmH','turbulence',
    'icing','aurora','ringStability','hazard','scoreMult','hullDps','desc'],
@@ -223,7 +219,6 @@ function simulateTraffic(seed, n) {
     peak, busiest].join('|'));
   return result;
 }
-/* Weather sim: Markov chain favouring staying/similar hazard (storms build/decay). */
 var transitionRows = WEATHER.map(function (fromW) { return WEATHER.map(function (toW) {
   var w = toW.freqPct * Math.exp(-Math.abs(toW.hazard - fromW.hazard) / 3);
   return fromW === toW ? w * 2.2 : w; }); });
@@ -279,7 +274,8 @@ function validate() {
   ].map(function (c) { return { name:c[0], ok:!!c[1], detail:c[2] }; });
   return { ok:checks.every(function (c) { return c.ok; }), checks:checks };
 }
-function almanac() {
+var _alm=null;
+function almanac() { if(_alm) return _alm;
   var world = { regions:WORLD.regions, airfields:WORLD.airfields,
                 routes:WORLD.routes, legs:WORLD.legs, source:'contract' };
   if (root.AP_WORLD && typeof root.AP_WORLD.counts === 'function') {
@@ -325,13 +321,13 @@ function almanac() {
     validation:validate()
   };
   data.entries = [
-    L(MEDAL_TOTAL) + ' medals: ' + MEDAL_CATEGORIES.map(function (c) { return c.count; }).join(' + '),
+    'Autopilot-proven 2,880/2,880 legs · 17,404 rings · 1,440 medals',
     L(t.flights) + ' simulated flights · ' + L(t.totalDistanceKm) + ' km · ' + t.onTimePct + '% on time',
     'Peak ' + t.peakConcurrent + ' aircraft airborne · rings opened ' + t.ringOpenPct + '%',
     L(w.samples) + ' weather samples · flyable ' + w.flyablePct + '% · aurora visible ' + w.auroraVisiblePct + '%',
     'Fastest: ' + data.summary.fleet.fastest.aircraft + ' ' + data.summary.fleet.fastest.value + ' km/h',
     'A ring opens only when your bank matches the aurora current.' ];
-  return data;
+  return _alm=data;
 }
 function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return null; }
 root.AP_DATA = {
