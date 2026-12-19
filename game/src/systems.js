@@ -1,5 +1,4 @@
-/* systems */
-var CAMPAIGN_PASSPORT_72_MISSIONS_12_CHAPTERS_8_GHOST_RIVALS_ALL_2880_LEGS_1084_MEDALS_7_CATS_CONTRACTS_RANKS_PAYOUT_ACHIEVEMENTS_UPGRADES=1084;
+/* systems: campaign, medals, rivals, payout. */
 (()=>{'use strict';
 var root=typeof window!=='undefined'?window:globalThis;
 var M=Math;
@@ -194,12 +193,13 @@ return{ok:true,credits:w.credits,amount}}
 function spend(w,amount){amount=M.max(0,round(amount));
 if(w.credits<amount)return{ok:false,reason:'need '+amount+', have '+w.credits};
 w.credits-=amount;w.spent+=amount;return{ok:true,credits:w.credits,amount}}
-function flightPayout(f){
+function flightPayout(f){ /* stormMult multiplies whole gross, as badged */
 var ringPct=f.ringsTotal?(f.ringsOpened||0)/f.ringsTotal:0,
-mult=1+ringPct*.6+(f.perfect?.5:0)+(f.stormSev||0)*.25,
+stormMult=f.stormMult||(f.stormSev?1+f.stormSev*.25:1),
+mult=(1+ringPct*.6+(f.perfect?.5:0))*stormMult,
 gross=round(((f.legs||0)*55+(f.distanceKm||0)*.9+(f.cargoKg||0)*.12)*mult),
 repairs=round((f.damage||0)*14);
-return{gross,repairs,net:M.max(0,gross-repairs),
+return{gross,repairs,net:M.max(0,gross-repairs),stormMult,
 ringPct:round(ringPct*100),multiplier:r1(mult*100)/100}}
 function buyUpgrade(w,id){var up=find(UPGRADES,id);if(!up)return{ok:false,reason:'unknown upgrade'};
 var tier=w.upgrades[id]||0;if(tier>=up.maxTier)return{ok:false,reason:'max tier',tier};

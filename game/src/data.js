@@ -1,5 +1,4 @@
-/* data */
-var ALMANAC_768_WEIGHTS_4096_TRAFFIC_SIMS_8_FLOWN_16_ALMANAC_WEATHER=768;
+/* data: aircraft, weather, sims, almanac. */
 (function(){
 'use strict';
 var root=(typeof window!=='undefined')?window:globalThis;
@@ -66,7 +65,10 @@ AIRCRAFT.forEach(a=>{
   a.cargoRating=M.round(M.sqrt(a.cargoKg/maxCargo)*100);
   a.agilityRating=M.round((a.turnRateDegS/24+a.rollRateDegS/180)*50);
   a.economyRating=M.max(1,M.round(100-a.fuelPer100Km*.55));
-  a.speed=a.cruise=a.cruiseKmh;a.range=a.rangeKm;a.cargo=a.cargoKg;a.payload=a.payloadKg
+  /* Flown mirrors flight normalization; starter 196/245, spec is input. */
+  var ms=M.min(132,M.max(68,a.maxKmh/3.6*1.32));a.flownMaxKmh=M.round(ms*3.6);
+  a.flownCruiseKmh=M.round(M.min(112,M.max(54,M.min(a.cruiseKmh/3.6*1.35,ms*.95)))*3.6);
+  a.speed=a.cruise=a.flownCruiseKmh;a.range=a.rangeKm;a.cargo=a.cargoKg;a.payload=a.payloadKg
 });
 var WEATHER=zip(
   ['id','name','glyph','freqPct','tempC','windKmh','gustKmh','visibilityKm','precipMmH','turbulence',
@@ -258,6 +260,7 @@ MEDAL_CATEGORIES.map(c=>c.basis+' = '+c.count).join('; ')+' → '+MEDAL_TOTAL],
 ['aircraft stats sane',AIRCRAFT.every(a=>a.stallKmh<a.cruiseKmh&&a.cruiseKmh<a.maxKmh&&
 a.emptyKg<a.mtowKg&&a.rangeKm<=a.cruiseKmh*a.fuelL/a.burnLph&&a.unlockMedals<MEDAL_TOTAL),
 'stall<cruise<max, range<=endurance'],
+['flown starter',AIRCRAFT[0].flownCruiseKmh===196&&AIRCRAFT[0].flownMaxKmh===245,'196/245 km/h'],
 ['unique ids',AIRCRAFT.concat(WEATHER).every(x=>{if(ids[x.id])return false;ids[x.id]=1;return true}),'ids unique'],
 ['seasonal calendar',cal.length===48&&cal.slice(0,12).every((x,i)=>
 x.auroraPct>cal[i+24].auroraPct&&x.avgTempC<cal[i+24].avgTempC),
@@ -300,7 +303,7 @@ ringOpenPct:t.ringOpenPct,busiestAirfield:t.busiestAirfield,checksum:t.checksum}
 validation:validate()};
 var cal=seasonalCalendar(),wA=r1(sum(cal.slice(0,12),x=>x.auroraPct)/12),
 sA=r1(sum(cal.slice(24,36),x=>x.auroraPct)/12),rc=root.AP_SYSTEMS.records();
-data.entries=['Ghost on every leg · shut ring cracks cargo -12%',
+data.entries=['Ghost on every leg · board by score · cargo bonus +5 pts/% left',
 L(rc.ghosts)+' seeded ghosts (2,880x8) · 12 champions · '+L(rc.certs)+' cert slots (2,880x4)',
 L(t.flights)+' simulated traffic flights · '+L(t.totalDistanceKm)+' km · '+t.onTimePct+'% on time',
 '8 flown, 16 almanac weather kinds · 768 weights · 1,084 attainable medals',

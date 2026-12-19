@@ -1,5 +1,5 @@
-/* world: 12 regions, 288 routes, 2,880 legs. */
-var TWELVE_REGIONS_48_AIRFIELDS_288_ROUTES_2880_LEGS_17460_TILTED_RINGS_FRAGILE_CARGO_CRACKS_12PCT_ON_SHUT_RING='12x24x10';
+/* world: seeded generation of 12 regions, 48 airfields, 288 routes and
+   2,880 legs of tilted rings; counts() and validate() check the totals. */
 (function(){
 'use strict';
 var root=typeof window!=='undefined'?window:globalThis;
@@ -140,8 +140,8 @@ function makeTerrainHeight(region,pads){
 }
 function auroraTiltAt(region,x,z){
   var p=region.auroraPhase;
-  return clamp(region.def.tiltBias+12*M.sin(x/38000+p)
-    +8*M.cos(z/31000-p*1.7)+5*M.sin((x+z)/17000+p*.6),-40,40)
+  return clamp(region.def.tiltBias+12*M.sin(x/1500+p)
+    +8*M.cos(z/1200-p*1.7)+5*M.sin((x+z)/700+p*.6),-40,40)
 }
 function placeName(rng){
   var name=rng.pick(NAME_ONSET)+rng.pick(['a','e','i','o','u']);
@@ -159,7 +159,7 @@ function airfieldCode(rng,place,region,used){
 function buildAirfields(region,seed,usedNames,usedCodes){
   var rng=subRng(seed,'fields:'+region.id),fields=[],pads=[],slotAngle=rng.range(0,360),k;
   for(k=0;k<4;k++){
-    var ang=(slotAngle+k*90+rng.range(-20,20))*DEG,dist=rng.range(17000,33000);
+    var ang=(slotAngle+k*90+rng.range(-20,20))*DEG,dist=rng.range(5100,9900);
     var x=M.round(region.center.x+M.sin(ang)*dist);
     var z=M.round(region.center.z+M.cos(ang)*dist);
     var place=placeName(rng),guard=0;
@@ -192,7 +192,7 @@ function buildAirfields(region,seed,usedNames,usedCodes){
 function buildLeg(region,route,index,from,to,rng){
   var dx=to.x-from.x,dz=to.z-from.z;
   var straight=M.sqrt(dx*dx+dz*dz),heading=bearingOf(dx,dz);
-  var perp=headingVec(heading+90),bow=rng.range(-.13,.13)*straight;
+  var perp=headingVec(heading+90),bow=rng.range(-.20,.20)*straight;
   var ctrl={x:(from.x+to.x)/2+perp.x*bow,z:(from.z+to.z)/2+perp.z*bow};
   function pathAt(t){
     var u=1-t;
@@ -209,8 +209,8 @@ function buildLeg(region,route,index,from,to,rng){
   var windVec={x:toward.x*windMs,z:toward.z*windMs},along=headingVec(heading);
   var headwind=-(windVec.x*along.x+windVec.z*along.z);
   var crosswind=windVec.x*perp.x+windVec.z*perp.z;
-  var ringCount=clamp(M.round(pathLength/7000),5,9);
-  var cruise=rng.range(420,780),rings=[],tiltSum=0,tiltSwing=0,lastTilt=null;
+  var ringCount=clamp(M.round(pathLength/2100),5,9);
+  var cruise=rng.range(240,440),rings=[],tiltSum=0,tiltSwing=0,lastTilt=null;
   for(i=0;i<ringCount;i++){
     var t=(i+1)/(ringCount+1);p=pathAt(t);
     var ground=M.max(region.terrainHeight(p.x,p.z),region.def.water);
@@ -221,11 +221,11 @@ function buildLeg(region,route,index,from,to,rng){
     lastTilt=tilt;tiltSum+=M.abs(tilt);
     var ahead=pathAt(M.min(1,t+.02));
     rings.push({x:M.round(p.x),y,z:M.round(p.z),
-      r:M.round(clamp(rng.range(34,46)*wx.ringFactor,26,56)),
+      r:M.round(clamp(rng.range(48,64)*wx.ringFactor,40,78)),
       tilt,tiltRad:M.round(tilt*DEG*10000)/10000,
       heading:M.round(bearingOf(ahead.x-p.x,ahead.z-p.z)),clearance:y-M.round(ground)})
   }
-  // Par: cruise path corrected for headwind + allowances.
+  // Par: headwind-corrected cruise + allowances.
   var par=M.round(pathLength/clamp(PAR_CRUISE_MS-headwind,52,118)
     *(1+wx.turbulence*.10+wx.precip*.05)+ringCount*6
     +M.abs(to.elevation-from.elevation)/9);
@@ -247,7 +247,7 @@ function buildLeg(region,route,index,from,to,rng){
       cloudBase:M.round(rng.range(wx.cloudBase[0],wx.cloudBase[1])),
       tempC:M.round(region.def.temp+rng.range(-5,5)-M.max(from.elevation,to.elevation)/220)},
     par,difficulty,hazards,
-    reward:M.round(60+difficulty*45+ringCount*12+pathLength/900)
+    reward:M.round(60+difficulty*45+ringCount*12+pathLength/270)
   }
 }
 function circuitStops(rng,start){
@@ -355,7 +355,7 @@ function validate(){
       check(leg.rings.length>=5&&leg.rings.length<=9,leg.id+' rings');
       check(leg.distance>0&&leg.par>0&&WEATHER_KINDS.indexOf(leg.weather)>=0,leg.id+' data');
       leg.rings.forEach(ring=>{
-        check(M.abs(ring.tilt)<=42&&ring.r>=20&&ring.r<=56,leg.id+' ring bounds');
+        check(M.abs(ring.tilt)<=42&&ring.r>=40&&ring.r<=80,leg.id+' ring bounds');
         check(ring.clearance>=100,leg.id+' clearance '+ring.clearance)
       })
     });

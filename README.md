@@ -1,4 +1,4 @@
-# AURORA POST — rings open only when your wings match the aurora current · 2,880 autopilot-checked legs · 17,460 rings · ghost rival every leg
+# AURORA POST — rings open only when your wings match the aurora current · 2,880 autopilot-checked legs · 17,485 rings · ghost rival every leg
 
 **Aurora rings only open when your wings match the aurora
 current — bank equals the current tilt.** Ride the river of light over twelve regions, match the
@@ -15,12 +15,14 @@ empty fuel, and the leg fails.
   over 144 directed airfield pairs (72 unordered), one seed:
   **20 leg variants per directed pair on average** (measured
   range 11–32 per pair, not exactly 20 each).
-- **17,460 aurora rings** across those legs, each with its own
+- **17,485 aurora rings** across those legs, each with its own
   current tilt, wind and weather.
 - **48 airfields** (4 per region) with runway heading, elevation,
   services and hazards.
 - **12 aircraft**, from the Lumen Moth trainer to the Ringrider
-  tiltwing, each with full performance tables.
+  tiltwing, each with full performance tables. The almanac prints
+  flown cruise (the flight model's normalised speed, not the spec
+  sheet): the starter Lumen Moth flies **196 km/h cruise, 245 max**.
 - **1,084 medals** in 7 categories, counted as combinations that
   actually occur in the 2,880 legs (measured, not factorised):
   route postmark 288 + route perfection 288 + weather×region 94
@@ -33,13 +35,17 @@ empty fuel, and the leg fails.
 - **A ghost rival races every leg** — 9 named pilots, 8 seeded
   rivals per leg (**23,040 ghost times**; 11,520 leg-season cert
   slots = 2,880×4); HUD shows your ring lead over the fastest
-  ghost; results rank you on a **rival score board** (+YOU).
+  ghost; results rank you on a **rival score board, by score**
+  (+YOU; the ghost race itself is still won on time).
 - **Campaign passport** — 72 missions in 12 chapters (one per
   region, 6 missions each, stamps on the world map); finishing a
   leg stamps its mission and awards a route medal.
 - **Storm fronts on the map** — each day's seeded storm schedule
-  badges the affected regions with severity, hours, wind and the
-  payout multiplier; a front active right now is marked LIVE.
+  badges the affected regions with severity, hours (UTC), wind and
+  the payout multiplier; a front active right now is marked LIVE.
+  Delivering a leg in a region with a LIVE front really pays that
+  multiplier on the whole gross; a storm-weather leg without a live
+  front pays ×1.5.
 - **Payout, achievements, upgrades** — every delivery pays credits
   (gross minus repairs) into your wallet, unlocks achievements
   (43 total) and offers the next aircraft upgrade on the results
@@ -52,12 +58,13 @@ empty fuel, and the leg fails.
   stability divisor for quicker bank response (−5%/tier), and
   De-ice, which cuts drag (−4%/tier).
 - **Fragile cargo**: hitting a shut ring cracks it (−12%); what
-  survives pays a cargo bonus on delivery.
+  survives pays a cargo bonus on delivery — **+5 pts per % of cargo
+  left**, added to your score and to your rival-board entry.
 - **768 seasonal forecast weights** — 4 seasons × 12 regions × 16
   almanac kinds; winter aurora proven stronger than summer
   (`AP_DATA.validate()`).
 - The shipped autopilot **checks every leg's ring line in
-  simulation** (`AP_FLIGHT.proveAll`: 2,880/2,880, 17,460 rings;
+  simulation** (`AP_FLIGHT.proveAll`: 2,880/2,880, 17,485 rings;
   2,879 pass first attempt, 1 on retry, 0 need a fleet fallback),
   and re-runs in the background in the browser. The almanac
   prints **4,096 simulated traffic flights** and **4,096
@@ -71,7 +78,8 @@ Open `game/index.html` in a desktop browser. No network, no build.
   throttle up/down (holds when released) · hold mouse to steer
   (bank/pitch follow the cursor)
 - `Space` boost (full throttle plus extra thrust, burns extra
-  fuel) · `X` level the wings (bank target back to 0)
+  fuel) · `X` level the wings (bank target back to 0). Hands off
+  holds your last bank — nothing auto-matches the ring tilt for you
 - `C` cockpit/chase · `M` world map · `B` almanac · `P` pause ·
   `U` mute · `Esc` back to menu
 - `Enter` launch (menu, or relaunch from results) · `N` next leg

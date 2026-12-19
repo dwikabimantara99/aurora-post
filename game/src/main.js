@@ -1,5 +1,4 @@
-// AURORA POST main.
-var LOOP_INPUT_PROFILE_PAYOUT_UPGRADES=72;
+// AURORA POST main: loop, input, launch/finish.
 (function(){
 "use strict";
 var canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
@@ -15,7 +14,7 @@ regionName:ch.regionName,done:pr.chapters[i].done,of:6,
 unlocked:pr.chapters[i].unlocked}))}}
 var screen="menu",prev="menu",paused=false,tab=0,keys={},mouse={x:W/2,y:H/2,down:false},
 legIndex=0,aircraftIndex=0,proof=null,traffic=null,weatherSim=null,state=null,result=null,
-last=performance.now(),warnUntil=0,bankTgt=0,wasOpen=false,inpObj={},envObj={};
+last=performance.now(),warnUntil=0,bankTgt=0,level=false,wasOpen=false,inpObj={},envObj={};
 function legs(){return world&&world.legs?world.legs:[]}function currentLeg(){var a=legs();return a.length?a[((legIndex%a.length)+a.length)%a.length]:null}
 function aircraft(){var a=data&&data.aircraft;
 return a?a[((aircraftIndex%a.length)+a.length)%a.length]
@@ -29,12 +28,12 @@ leg={...leg,rings};r=rings[0]}
 var r2=(rings&&rings[1])||r,opts={leg,throttle:.75};
 if(r){
 var dx=r.x-r2.x,dz=r.z-r2.z,dl=M.hypot(dx,dz)||1;
-opts.pos={x:r.x+dx/dl*140,y:r.y||220,z:r.z+dz/dl*140};
+opts.pos={x:r.x+dx/dl*400,y:r.y||220,z:r.z+dz/dl*400};
 opts.heading=M.atan2(-dx,-dz);opts.bank=r.tiltRad||0
 }
 state=flight.create(sys&&profile?sys.applyUpgrades(aircraft(),profile.wallet):aircraft(),opts);
 state.leg=leg;state.warning="";state.cargo=100;state.shutHits=0;paused=false;screen="fly";
-bankTgt=opts.bank||0;wasOpen=false;
+bankTgt=opts.bank||0;level=false;wasOpen=false;
 state.rival=sys&&leg?sys.seededRivals(sys.createBoard("aurora"),leg.id,leg.par)
 .sort((a,b)=>a.timeSec-b.timeSec)[0]:null;
 if(audio){audio.unlock&&audio.unlock();audio.ui&&audio.ui()}
@@ -47,9 +46,16 @@ if(profile)profile.xp+=xpGain;
 var board=null,meta=null,mission=null,cv=null;
 var dmg=M.max(0,(aircraft().hull||0)-(state?state.hull:0));
 var beaten=!!(ok&&state&&state.rival&&state.time<state.rival.timeSec);
+/* Cargo +5 pts/% into score/board. LIVE storm front pays its map
+   multiplier; storm-weather leg alone pays x1.5. */
+var bonus=ok&&state?M.round(state.cargo)*5:0,totalScore=(state?state.score:0)+bonus,stormMult=1;
+if(sys&&leg){var nowD=new Date(),hr=nowD.getUTCHours();
+var front=sys.stormSchedule("aurora",nowD.toISOString().slice(0,10))
+.find(f=>f.region===leg.region&&hr>=f.startHour&&hr<f.endHour);
+stormMult=front?front.payoutMultiplier:leg.weather==="storm"?1.5:1}
 if(sys&&profile&&leg){
 board=sys.submitScore(profile.board,{route:leg.id,parSec:leg.par,pilot:"YOU",
-rings:leg.rings.length,timeSec:state?state.time:0,score:state?state.score:0,
+rings:leg.rings.length,timeSec:state?state.time:0,score:totalScore,
 ringsPct:leg.rings.length?M.round(hit/leg.rings.length*100):0}).top;
 if(ok){
 camp.chapters.forEach(ch=>{ch.missions.forEach(m=>{
@@ -63,7 +69,8 @@ aw(6,leg.from+":depart");aw(6,leg.to+":arrive");aw(6,perf&&leg.to+":perfect");
 leg.rings.forEach(r=>aw(4,M.round(r.tilt/10)*10+":"+leg.region));
 if(perf)profile.stats.perfectRoutes++;
 var pay=sys.flightPayout({legs:1,ringsOpened:hit,ringsTotal:leg.rings.length,
-distanceKm:leg.distanceKm||0,cargoKg:aircraft().cargoKg||0,damage:dmg});
+distanceKm:leg.distanceKm||0,cargoKg:aircraft().cargoKg||0,damage:dmg,
+perfect:perf,stormMult});
 sys.earn(profile.wallet,pay.net);
 profile.stats.legs++;profile.stats.rings+=hit;
 profile.stats.routes=Object.keys(profile.medals.earned)
@@ -78,7 +85,7 @@ var ach=sys.evaluateAchievements(profile.stats,profile.achievements),nxt=null;
 sys.UPGRADES.forEach(u=>{var tier=profile.wallet.upgrades[u.id]||0;
 if(tier<u.maxTier&&(!nxt||u.costs[tier]<nxt.cost))
 nxt={id:u.id,name:u.name,tier:tier+1,cost:u.costs[tier]}});
-meta={gross:pay.gross,repairs:pay.repairs,net:pay.net,
+meta={gross:pay.gross,repairs:pay.repairs,net:pay.net,stormMult:pay.stormMult,
 wallet:profile.wallet.credits,achCount:ach.count,achOf:ach.of,
 achNew:ach.newly.map(a=>a.name),
 nextUpgrade:nxt?nxt.name+" tier "+nxt.tier+" · "+nxt.cost+" cr":null,
@@ -95,10 +102,10 @@ if(pd.n>=dc.legs){cv.paid=cv.payout;sys.earn(profile.wallet,cv.paid);
 profile.stats.creditsEarned+=cv.paid;if(cv.passed)profile.stats.contracts++;pd.n=0}
 if(meta){meta.contract=cv;meta.wallet=profile.wallet.credits}}}
 result={ok,leg,aircraft:aircraft(),time:state?state.time:0,contract:cv,
-score:state?state.score:0,rings:state?state.ringIndex:0,
+score:totalScore,rings:state?state.ringIndex:0,
 totalRings:hit+shut,hull:state?state.hull:0,
 fuel:state?state.fuel:0,cargo:state?state.cargo:0,
-rival:state?state.rival:null,bonus:ok&&state?M.round(state.cargo)*5:0,
+rival:state?state.rival:null,bonus,stormMult,
 beaten,board,meta,mission,xpGain,
 medals:profile?profile.medals.count:0,passport:passport(),
 medalCats:profile?sys.medalProgress(profile.medals).byCategory:null,
@@ -113,11 +120,11 @@ var mb=state.aircraft.maxBank;
 var roll=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
 bankTgt+=roll*mb*1.1*dt;
 if(mouse.down)bankTgt=(mouse.x-W/2)/(W/2)*mb;
-else if(!roll)bankTgt*=M.exp(-dt*.8);
+/* Hands off holds last bank; no decay/auto-match. X alone levels. */
 bankTgt=M.max(-mb,M.min(mb,bankTgt));
 inpObj.pitch=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)
 +(mouse.down?(mouse.y-H/2)/(H/2):0);
-inpObj.bank=bankTgt/mb;
+if(roll||mouse.down)level=false;inpObj.level=level;inpObj.bank=bankTgt/mb;
 inpObj.throttleDelta=((keys.ShiftLeft||keys.ShiftRight?1:0)
 -(keys.ControlLeft||keys.ControlRight?1:0))*.6;
 inpObj.boost=!!keys.Space;
@@ -179,12 +186,12 @@ ctx.fillStyle="#ffffff";ctx.font="700 34px system-ui,sans-serif";
 var c=world&&world.counts?world.counts():{};
 ctx.fillText((c.legs||2880).toLocaleString("en-US")+" CHECKED LEGS · "+(c.airfields||48)+" AIRFIELDS · 12 AIRCRAFT · 1,084 MEDALS",W/2,258);
 ctx.font="700 24px system-ui,sans-serif";ctx.fillStyle="#8ff5c8";
-ctx.fillText("AUTOPILOT-CHECKED 2,880/2,880 · 17,460 RINGS · GHOST RIVAL EVERY LEG",W/2,300);
+ctx.fillText("AUTOPILOT-CHECKED 2,880/2,880 · 17,485 RINGS · GHOST RIVAL EVERY LEG",W/2,300);
 ctx.fillStyle="#ffd98a";
 if(dc0)ctx.fillText("DAILY CONTRACT: "+dc0.title+" · "+dc0.legs+" legs · "+dc0.rewardCredits+" cr · RANK "+rankName()+" · PASSPORT "+(passport()||{}).done+"/72",W/2,346);
 ctx.font="500 20px system-ui,sans-serif";ctx.fillStyle="#d7f5e8";
 ctx.fillText("ENTER launch · W/S pitch · A/D bank · Space boost · Shift/Ctrl throttle · X level · C cockpit · M map · B almanac · U mute",W/2,H-118);
-ctx.fillText("Auto-rudder: match ring tilt to fly straight, bank past it to steer · boost burns extra fuel",W/2,H-88);
+ctx.fillText("Hands off holds last bank · X levels · match ring tilt yourself · boost burns fuel",W/2,H-88);
 var leg=currentLeg();
 if(leg)ctx.fillText("Leg "+(((legIndex%2880)+2880)%2880+1)+": "+leg.fromName+" → "+leg.toName+" · "+aircraft().name,W/2,H-52)
 }
@@ -212,7 +219,7 @@ if(e.code==="Enter"&&(screen==="menu"||screen==="results"))launch();
 else if(e.code==="KeyC"&&(screen==="fly"||screen==="cockpit"))
 screen=screen==="cockpit"?"fly":"cockpit";
 else if(e.code==="KeyP"&&(screen==="fly"||screen==="cockpit"))paused=!paused;
-else if(e.code==="KeyX")bankTgt=0;
+else if(e.code==="KeyX")bankTgt=0,level=true;
 else if(e.code==="KeyU"&&audio&&audio.toggleMute)audio.toggleMute();
 else if(e.code==="KeyM"){if(screen==="map")screen=prev;else{prev=screen;screen="map"}}
 else if(e.code==="KeyB"){if(screen==="almanac")screen=prev;else{prev=screen;screen="almanac"}}
