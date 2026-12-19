@@ -86,7 +86,7 @@
   var dist=M.sqrt(dx*dx+dy*dy+dz*dz),r=RR(ring);if (dist>r) return;var err=BE(s,ring);if (err<=RING_TOL){var perfect=err<=RING_PERFECT;
    var gained=M.round(100+60*(1-err/RING_TOL)+(perfect?40:0)+M.min(30,s.speed*.3));s.score += gained;s.ringIndex += 1;
    s.events.push({type: 'ring',index: s.ringIndex-1,gained,perfect,BE: err,tilt: RT(ring),
-    ringsLeft: (s.rings?s.rings.length:0)-s.ringIndex});} else if (s._rc<=0){s._rc=1.4;var impact=5+s.speed*.09;dmg(s,impact,'closedRing');s.speed *= .7;
+    ringsLeft: (s.rings?s.rings.length:0)-s.ringIndex});} else if (s._rc<=0){s._rc=1.5;var impact=5+s.speed*.09;dmg(s,impact,'closedRing');s.speed *= .7;
    if (dist>.001){var push=r*1.08/dist;s.pos.x=ring.x+dx*push;s.pos.y=ry+dy*push;s.pos.z=ring.z+dz*push;}
    s.events.push({type: 'ringClosed',index: s.ringIndex,BE: err,tilt: RT(ring),damage: impact});}}
  function CG(s,env){var groundY=N(env.groundY)?env.groundY:0;if (typeof env.terrainHeight==='function'){

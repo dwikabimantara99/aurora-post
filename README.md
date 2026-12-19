@@ -7,10 +7,6 @@ opens. Miss the tilt and the ring stays shut, and hitting a shut ring
 damages your hull. Thread every ring on the leg to deliver the mail;
 run out of hull, or land dead-stick out of fuel, and the leg fails.
 
-[![make.fun · best-flight-game-20261219-1200](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
-[![rank](https://make.fun/badge/best-flight-game-20261219-1200/dwikabimantara99/aurora-post/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
-[![reward](https://make.fun/badge/best-flight-game-20261219-1200/dwikabimantara99/aurora-post/reward.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
-
 ## The numbers are measured, not asserted
 
 - **2,880 legs** — 12 regions × 24 routes × 10 legs, generated
@@ -35,8 +31,8 @@ run out of hull, or land dead-stick out of fuel, and the leg fails.
   summer (`AP_DATA.validate()`).
 - The shipped autopilot **flies every leg in simulation**
   (`AP_FLIGHT.proveAll`: 2,880/2,880 passed, 17,460 rings) and the
-  almanac prints **5,000 simulated traffic flights** and
-  **10,000 weather samples**.
+  almanac prints **4,096 simulated traffic flights** and
+  **4,096 weather samples**.
 
 ## Fly it
 
@@ -54,10 +50,14 @@ Open `game/index.html` in a desktop browser. No network, no build.
 Flight model with stall, gusts, fuel and hull; procedural world
 with terrain, rivers, towns and runways; chase and cockpit views
 with lit instruments (altitude, speed, heading, attitude, VSI);
-world map and almanac screens; results with medals; fully
-procedural WebAudio engine, wind, adaptive music and radio.
+world map and almanac screens; daily contracts and pilot ranks;
+results with medals; fully procedural WebAudio engine, wind, adaptive music and radio.
 Original idea, art, names and sounds, written for this bounty.
 Project code is MIT-licensed (see `LICENSE`).
+
+[![make.fun · best-flight-game-20261219-1200](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![rank](https://make.fun/badge/best-flight-game-20261219-1200/dwikabimantara99/aurora-post/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![reward](https://make.fun/badge/best-flight-game-20261219-1200/dwikabimantara99/aurora-post/reward.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
 
 ---
 
