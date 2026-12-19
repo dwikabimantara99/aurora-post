@@ -101,6 +101,7 @@ fuel:state?state.fuel:0,cargo:state?state.cargo:0,
 rival:state?state.rival:null,bonus:ok&&state?M.round(state.cargo)*5:0,
 beaten,board,meta,mission,xpGain,
 medals:profile?profile.medals.count:0,passport:passport(),
+medalCats:profile?sys.medalProgress(profile.medals).byCategory:null,
 proof,counts:world&&world.counts?world.counts():null,shutHits:shut,
 accuracy:hit+shut?hit/(hit+shut):0,daily:dc?dc.title:null,pilotRank:rankName()};
 screen="results";paused=false;save();

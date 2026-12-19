@@ -32,7 +32,8 @@ empty fuel, and the leg fails.
   only and earn no medals); the 30 is the tilt-band×region pairs
   present with bands −40°..40° in 10° steps (ring tilt is clamped
   to ±42°, so wider bands never occur). Rank and medal-achievement
-  thresholds top out at 1,084 to match.
+  thresholds top out at 1,084 to match. The results screen draws
+  all 7 categories as earned/total bars from the live medal ledger.
 - **8 flown weather kinds** on legs (clear, fair, overcast, rain,
   snow, fog, storm, aurora surge); **16 almanac/forecast kinds**
   (Crystal Calm–Solar Storm) drive forecasts and sims.
@@ -43,6 +44,9 @@ empty fuel, and the leg fails.
 - **Campaign passport** — 72 missions in 12 chapters (one per
   region, 6 missions each, stamps on the world map); finishing a
   leg stamps its mission and awards a route medal.
+- **Storm fronts on the map** — each day's seeded storm schedule
+  badges the affected regions with severity, hours, wind and the
+  payout multiplier; a front active right now is marked LIVE.
 - **Payout, achievements, upgrades** — every delivery pays credits
   (gross minus repairs) into your wallet, unlocks achievements
   (43 total) and offers the next aircraft upgrade on the results
