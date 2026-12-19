@@ -1,4 +1,4 @@
-// AURORA POST main: bank=current (in tolerance ±22°) rings open; campaign passport, rival score board, payout/achievements/upgrades (G buys next).
+// AURORA POST main: bank=current ±12° rings; passport, ghost board, payout/achievements/upgrades (G buys next).
 (function(){
 "use strict";
 var canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
@@ -7,7 +7,10 @@ var W=canvas.width,H=canvas.height;
 var world=window.AP_WORLD,data=window.AP_DATA;
 var flight=window.AP_FLIGHT,render=window.AP_RENDER,audio=window.AP_AUDIO;
 var sys=window.AP_SYSTEMS;
-var profile=sys?sys.createProfile("aurora"):null;
+var profile=null;
+try{profile=sys?sys.deserializeProfile(localStorage.getItem("aurora-post-v1")):null}catch(e){}
+if(sys&&!profile)profile=sys.createProfile("aurora");
+function save(){try{if(profile)localStorage.setItem("aurora-post-v1",sys.serializeProfile(profile))}catch(e){}}
 var dc0=sys?sys.dailyContracts(new Date().toISOString().slice(0,10),1)[0]:null;
 function rankName(){return profile?sys.rankFor(profile.medals.count,profile.xp).rank.name:null}
 var camp=sys?sys.campaign("aurora"):null;
@@ -49,7 +52,8 @@ function launch(){
 function finish(ok){
   var leg=(state&&state.leg)||currentLeg();
   var hit=state?state.ringIndex:0,shut=state?state.shutHits||0:0,dc=dc0;
-  if(ok&&profile)profile.xp+=sys.xpForFlight({legs:1,ringsOpened:hit,ringsTotal:leg?leg.rings.length:0});
+  var xpGain=ok&&profile?sys.xpForFlight({legs:1,ringsOpened:hit,ringsTotal:leg?leg.rings.length:0}):0;
+  if(profile)profile.xp+=xpGain;
   var board=null,meta=null,mission=null;
   var beaten=!!(ok&&state&&state.rival&&state.time<state.rival.timeSec);
   if(sys&&profile&&leg){
@@ -82,10 +86,11 @@ function finish(ok){
     totalRings:leg&&leg.rings?leg.rings.length:0,hull:state?state.hull:0,
     fuel:state?state.fuel:0,cargo:state?state.cargo:0,
     rival:state?state.rival:null,bonus:ok&&state?M.round(state.cargo)*5:0,
-    beaten:beaten,board:board,meta:meta,mission:mission,passport:passport(),
+    beaten:beaten,board:board,meta:meta,mission:mission,xpGain:xpGain,
+    medals:profile?profile.medals.count:0,passport:passport(),
     proof,counts:world&&world.counts?world.counts():null,shutHits:shut,
     accuracy:hit+shut?hit/(hit+shut):0,daily:dc?dc.title:null,pilotRank:rankName()};
-  screen="results";paused=false;
+  screen="results";paused=false;save();
   if(audio){audio.setEngine&&audio.setEngine(0,0);audio.alarm&&audio.alarm(false);
     if(ok) audio.victory&&audio.victory();else audio.alarm&&audio.alarm()}
 }
@@ -160,7 +165,7 @@ function menu(){
   ctx.fillText("Rings only open when your wings match the aurora current",W/2,196);
   ctx.fillStyle="#ffffff";ctx.font="700 34px system-ui,sans-serif";
   var c=world&&world.counts?world.counts():{};
-  ctx.fillText((c.legs||2880)+" PROVEN LEGS · "+(c.airfields||48)+" AIRFIELDS · 12 AIRCRAFT · 1,440 MEDALS",W/2,258);
+  ctx.fillText((c.legs||2880).toLocaleString("en-US")+" PROVEN LEGS · "+(c.airfields||48)+" AIRFIELDS · 12 AIRCRAFT · 1,440 MEDALS",W/2,258);
   ctx.font="700 24px system-ui,sans-serif";ctx.fillStyle="#8ff5c8";
   ctx.fillText("AUTOPILOT-PROVEN 2,880/2,880 · 17,460 RINGS · GHOST RIVAL EVERY LEG",W/2,300);
   var dc=dc0;ctx.fillStyle="#ffd98a";
@@ -202,7 +207,7 @@ addEventListener("keydown",function(e){
   else if(e.code==="KeyN"&&screen==="results"){legIndex++;launch()}
   else if(e.code==="KeyG"&&sys&&profile&&result&&result.meta&&result.meta.nextId){
   if(sys.buyUpgrade(profile.wallet,result.meta.nextId).ok){
-  result.meta.wallet=profile.wallet.credits;result.meta.nextUpgrade=null;
+  result.meta.wallet=profile.wallet.credits;result.meta.nextUpgrade=null;save();
   result.meta.nextId=null}}
   else if(screen==="almanac"&&e.code==="ArrowRight") tab=(tab+1)%4;
   else if(screen==="almanac"&&e.code==="ArrowLeft") tab=(tab+3)%4;

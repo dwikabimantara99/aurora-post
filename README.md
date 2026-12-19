@@ -51,7 +51,7 @@ Open `game/index.html` in a desktop browser. No network, no build.
 - `C` cockpit · `M` world map · `B` almanac (←/→ tabs) · `P` pause ·
   `U` mute · `Enter` launch
 - Match your bank to the aurora current tilt shown on the HUD
-  (rings open in tolerance ±22°; the cockpit calls ROLL ±n°);
+  (rings open in tolerance ±12°; the cockpit calls ROLL ±n°);
   thread every ring, watch hull, fuel and fragile cargo, beat
   the ghost rival's time, deliver the mail.
 

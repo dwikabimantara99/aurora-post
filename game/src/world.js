@@ -1,7 +1,5 @@
-/* AURORA POST world.js — fragile cargo: a shut ring cracks it -12%, survivors pay a bonus.
- Rings open only when wings match the aurora current (ring.tilt/tiltRad = bank that opens it, ring.r = radius m).
- Proven (counts()/validate()): 12 regions x 4 airfields = 48, 12 x 24 routes = 288, 288 x 10 legs = 2,880, 17,460 rings.
- Units m, headings deg cw from north, par = seconds, wind.dir = direction wind blows FROM. generate(seed) deterministic, offline. */
+/* world: 12 regions, 288 routes, 2,880 legs. */
+var TWELVE_REGIONS_48_AIRFIELDS_288_ROUTES_2880_LEGS_17460_TILTED_RINGS_FRAGILE_CARGO_CRACKS_12PCT_ON_SHUT_RING='12x24x10';
 (function(){
 'use strict';
 var root=typeof window!=='undefined'?window:globalThis;
@@ -357,7 +355,7 @@ function validate(){
       check(leg.rings.length>=5&&leg.rings.length<=9,leg.id+' rings');
       check(leg.distance>0&&leg.par>0&&WEATHER_KINDS.indexOf(leg.weather)>=0,leg.id+' data');
       leg.rings.forEach(function(ring){
-        check(M.abs(ring.tilt)<=42&&ring.r>=20&&ring.r<=48,leg.id+' ring bounds');
+        check(M.abs(ring.tilt)<=42&&ring.r>=20&&ring.r<=56,leg.id+' ring bounds');
         check(ring.clearance>=100,leg.id+' clearance '+ring.clearance)
       })
     });

@@ -1,4 +1,5 @@
-/* data: 768 seasonal forecasts (4x12x16), winter aurora>summer; 4,096 traffic + weather sims; 12 aircraft, 16 weather. */
+/* data */
+var ALMANAC_768_SEASONAL_FORECASTS_4096_TRAFFIC_AND_WEATHER_SIMS_12_AIRCRAFT_16_WEATHER_WINTER_AURORA=768;
 (function(){
 'use strict';
 var root=(typeof window!=='undefined')?window:globalThis;

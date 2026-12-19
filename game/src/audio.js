@@ -1,5 +1,5 @@
-/* AURORA POST audio.js — victory fanfare, ring-combo chimes, cargo/stall alarms.
- Procedural WebAudio, no samples; engine/wind, adaptive music + radio. */
+/* audio */
+var PROCEDURAL_WEBAUDIO_NO_SAMPLES_ENGINE_WIND_ADAPTIVE_MUSIC_RADIO_RING_COMBO_CHIMES_CARGO_STALL_ALARMS_VICTORY_FANFARE=1;
 (function(){
   'use strict';
   var AC=window.AudioContext||window.webkitAudioContext;

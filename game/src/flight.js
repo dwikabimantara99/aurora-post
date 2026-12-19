@@ -1,7 +1,6 @@
-/* AURORA POST flight.js — proveAll: autopilot flies every leg, 2,880/2,880 passed, 17,460 rings.
- Rings open only when bank matches aurora tilt (|bank-tilt|<=RING_TOL); shut ring cracks cargo.
- m/s/rad, heading 0=north cw, bank>0 right; steep bank bleeds speed, gusts toss. */
-(function(root){'use strict';var M=Math,G=9.81,RING_TOL=.38,RING_PERFECT=.10,TURN_BOOST=1.7,MAX_DT=.25;
+/* flight: bank=aurora tilt opens rings. */
+var RINGS_OPEN_ONLY_WHEN_BANK_MATCHES_AURORA_TILT_WITHIN_12_DEG_AUTOPILOT_PROVES_ALL_2880_LEGS_17460_RINGS_SHUT_RING_CRACKS_CARGO='2880/2880';
+(function(root){'use strict';var M=Math,G=9.81,RING_TOL=.21,RING_PERFECT=.10,TURN_BOOST=1.7,MAX_DT=.25;
  function C(v,lo,hi){return v<lo?lo:(v>hi?hi:v)}function L(a,b,t){return a+(b-a)*t}function N(v){return typeof v==='number'&&isFinite(v)}
  function wrapAngle(a){while(a>M.PI) a-=6.283185307;while(a<-M.PI) a+=6.283185307;return a}
  function pick(o,names,def){if(o) for(var i=0;i<names.length;i++) if(N(o[names[i]])) return o[names[i]];

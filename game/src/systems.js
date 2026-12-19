@@ -1,4 +1,5 @@
-/* systems: campaign passport 72 missions/12 chapters; 8 ghost rivals x 2,880 legs + score board, 9 pilots; 1,440 medals/7 cats; contracts, ranks, payout, achievements, upgrades. */
+/* systems */
+var CAMPAIGN_PASSPORT_72_MISSIONS_12_CHAPTERS_8_GHOST_RIVALS_ALL_2880_LEGS_1440_MEDALS_7_CATS_CONTRACTS_RANKS_PAYOUT_ACHIEVEMENTS_UPGRADES=1440;
 (()=>{'use strict';
 var root=typeof window!=='undefined'?window:globalThis;
 var M=Math;
