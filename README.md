@@ -63,7 +63,9 @@ Open `game/index.html` in a desktop browser. No network, no build.
 
 Flight model with stall, gusts, fuel and hull; procedural world
 with terrain, rivers, towns and runways; chase and cockpit views
-with lit instruments (altitude, speed, heading, attitude, VSI);
+with lit instruments (altitude, speed, heading, attitude, VSI) —
+on the last ring the cockpit flies final approach, runway centred
+ahead under a FINAL RWY callout;
 world map with campaign passport and almanac screens; daily
 contracts and pilot ranks; results with medals, rival score board,
 payout, achievements and upgrades; fully procedural WebAudio
