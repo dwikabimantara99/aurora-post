@@ -241,7 +241,7 @@ var q=new URLSearchParams(location.search);if(q.get("leg"))legIndex=+q.get("leg"
 if(q.get("screen")){
 screen=q.get("screen");
 if(screen==="fly"||screen==="cockpit"){launch();screen=q.get("screen")}
-if(screen==="results"){launch();finish(true)}
+if(["menu","fly","cockpit","map","almanac"].indexOf(screen)<0)screen="menu"
 }
 requestAnimationFrame(frame);var proofIdx=0,proofTimer=setInterval(function(){
 if(screen==="fly"||screen==="cockpit")return;

@@ -62,7 +62,7 @@ var RINGS_OPEN_ONLY_WHEN_BANK_MATCHES_AURORA_TILT_WITHIN_12_DEG_AUTOPILOT_PROVES
   var ss=ac.stallSpeed*M.sqrt(s.loadFactor)*(1+M.max(0,s.pitch)*.35);var was=s.stalled;s.stalled=s.speed<ss&&!s.landed;if(first&&s.stalled&&!was)
    s.events.push({type:'stall',speed:s.speed,stallSpeed:ss});if(first&&!s.stalled&&was)
    s.events.push({type:'stallRecover',speed:s.speed});var au=C(s.speed/(ac.stallSpeed*1.6),.25,1)*(s.stalled?.45:1);
-  var gust=GA(s,pr,s._gu);s.gust.x=gust.x;s.gust.y=gust.y;s.gust.z=gust.z;var bt=rollIn*ac.maxBank,pt=pitchIn*ac.maxPitch;if(s.stalled) pt=M.min(pt,-.45);
+  var gust=GA(s,pr,s._gu);s.gust.x=gust.x;s.gust.y=gust.y;s.gust.z=gust.z;var bt=rollIn?rollIn*ac.maxBank:s.currentTilt,pt=pitchIn*ac.maxPitch;if(s.stalled) pt=M.min(pt,-.45);
   s.bank+=(bt-s.bank)*M.min(1,(1.6+1.5*ac.agility)*au/ac.stability*dt);s.bank=C(s.bank+gust.roll*dt*(s.stalled?1.6:1),-1.5,1.5);
   s.pitch+=(pt-s.pitch)*M.min(1,(1.3+1.2*ac.agility)*au*dt);s.pitch=C(s.pitch,-1.05,1.05);
   var kk=G/M.max(s.speed,ac.stallSpeed)*TURN_BOOST*ac.agility,tr=C(kk*M.tan(s.bank),-.9,.9);
