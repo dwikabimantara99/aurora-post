@@ -265,13 +265,14 @@ c.bezierCurveTo(W*.46,H*.26,W*.53,H*.2,W*.52,H*.13);c.stroke()}c.restore();
 var nt=s.nextTilt===null?-s.tilt:s.nextTilt;
 ring(c,W*.525,H*.145,H*.055,-nt,aligned,t,'',.75);
 ring(c,W*.54,H*.225,H*.09,nt,aligned,t,'',.9);
-if(s.rival){for(var gt=0;gt<3;gt++)line(c,W*(.56-gt*.025),H*(.785+gt*.008),
-W*(.63-gt*.01),H*(.74+gt*.01),'rgba(46,230,200,'+(.55-gt*.15)+')',4-gt);
-c.save();c.globalAlpha=.5;var gs={bank:s.tilt,pitch:0};
-plane(c,W*.67,H*.7,W*.17,H*.23,gs,t,1);c.restore();
-var gl='GHOST '+String(s.rival.pilot).toUpperCase();
-panel(c,W*.635,H*.598,W*.17,H*.042,9,'rgba(5,22,34,.82)','rgba(46,230,200,.8)');
-txt(c,gl,W*.72,H*.62,H*.022,C.aqua)}
+if(s.rival){var gd=s.ringIndex-s.ringsTotal*M.min(1,s.time/(s.rival.timeSec||1)),gb=gd>=0,gx=W*(gb?.27:.67),gy=H*(gb?.74:.7);
+for(var gt=0;gt<3;gt++)line(c,gx-W*(.11-gt*.025),gy+H*(.085-gt*.008),
+gx-W*(.04-gt*.01),gy+H*(.04-gt*.01),'rgba(46,230,200,'+(.55-gt*.15)+')',4-gt);
+c.save();c.globalAlpha=.5;
+plane(c,gx,gy,W*(gb?.2:.17),H*(gb?.27:.23),{bank:s.tilt,pitch:0},t,1);c.restore();
+var gl='GHOST '+String(s.rival.pilot).toUpperCase()+(gb?' ▼ BEHIND':' ▲ AHEAD');
+panel(c,gx-W*.105,gy-H*.145,W*.21,H*.042,9,'rgba(5,22,34,.82)','rgba(46,230,200,.8)');
+txt(c,gl,gx,gy-H*.123,fitSize(c,gl,H*.022,W*.2),C.aqua)}
 plane(c,W*.5,H*.665,W*.58,H*.58,s,t);
 ring(c,W*.5,H*.35,H*.185,s.tilt,aligned,t,'',1);
 if(state&&state.demo)return;var px=28;
@@ -289,8 +290,7 @@ if(s.from||s.to)chip.push('MAIL '+String(s.from||'?')+' → '+String(s.to||'?'))
 else if(s.routeName)chip.push(String(s.routeName).toUpperCase());
 var wl=wLabel(s.weather);if(wl)chip.push(wl);
 if(s.windSpeed)chip.push('WIND '+pad(s.windDir,3)+'°/'+fmt(s.windSpeed)+'KT');
-if(s.rival){var gd=s.ringIndex-s.ringsTotal*M.min(1,s.time/(s.rival.timeSec||1));
-chip.push('GHOST '+String(s.rival.pilot).toUpperCase()+' '+M.abs(gd).toFixed(1)+' RINGS '+(gd>=0?'BEHIND':'AHEAD'))}
+if(s.rival){chip.push('GHOST '+String(s.rival.pilot).toUpperCase()+' '+M.abs(gd).toFixed(1)+' RINGS '+(gd>=0?'BEHIND':'AHEAD'))}
 if(chip.length){var ct=chip.join('   •   ');c.font='900 '+(H*.026)+'px '+FONT;
 var cw=c.measureText(ct).width+36;panel(c,W*.5-cw/2,H*.185,cw,H*.045,10,'rgba(5,22,34,.66)');
 txt(c,ct,W*.5,H*.208,H*.026,C.muted)}
@@ -540,7 +540,7 @@ c.quadraticCurveTo((pts[a][0]+pts[b][0])/2,
 (pts[a][1]+pts[b][1])/2-M.hypot(pts[b][0]-pts[a][0],pts[b][1]-pts[a][1])*(bd||.16),
 pts[b][0],pts[b][1]);c.stroke();c.globalAlpha=1}c.lineWidth=1.5;for(var gi=0;gi<48;gi++)for(var gj=gi+1;gj<gi+4-(gi%4);gj++){
 arc(gi,gj,C.g8,.5,.03);arc(gi,gj,'rgba(46,230,200,.85)',.38,.21)}
-if(selF>=0&&selTo>=0){c.lineWidth=4;arc(selF,selTo,C.magenta,.95);c.lineWidth=1.8}
+if(selF>=0&&selTo>=0){c.lineWidth=4;arc(selF,selTo,C.magenta,.95,.02);c.lineWidth=1.8}
 for(var ai=0;ai<48;ai++){var p=pts[ai],f2=v.fields[ai],isSel=ai===selF||ai===selTo;
 if(isSel){c.lineWidth=3.5;ss(c,C.gold);bp(c);c.arc(p[0],p[1],H*.024,0,TAU);c.stroke();
 ss(c,'rgba(255,61,138,.85)');bp(c);c.arc(p[0],p[1],H*.034,0,TAU);c.stroke()}
@@ -549,7 +549,7 @@ c.fillRect(-H*.016,-H*.004,H*.032,H*.008);c.restore();disc(c,p[0],p[1],isSel?6:4
 c.lineWidth=1.6;ss(c,C.ink);c.stroke();
 var code=f2?String(pick(f2,['code','id','name'],'A'+pad(ai+1,2))):'A'+pad(ai+1,2);
 var codeY=p[1]-H*.02,bandY=my+(M.floor((p[1]-my)/(mh/3))+.13)*mh/3;
-if(isSel)codeY=M.abs(p[1]-H*.058-bandY)<H*.02?p[1]+H*.062:p[1]-H*.058;
+if(isSel)codeY=p[1]+H*.028;
 else if(M.abs(codeY-bandY)<H*.02)codeY=p[1]+H*.03;
 txtS(c,code.slice(0,5).toUpperCase(),p[0],codeY,H*.017,
 isSel?C.gold:'rgba(255,243,214,.95)')}c.restore();var crx=W*.408,cry=H*.082,crr=H*.04;// compass rose
@@ -766,7 +766,7 @@ txt(c,b[1],bx,H*.91,H*.02,C.cream)});
 var fleet=root.AP_DATA?root.AP_DATA.aircraft.slice()
 .sort((a,b)=>b.cruiseKmh-a.cruiseKmh).slice(0,3)
 .map(a=>a.name+' '+a.cruiseKmh).join(' · '):'';
-var strip=('TOP FLEET '+fleet+' KM/H · LEG WEATHER '+
+var strip=('TOP FLEET KM/H: '+fleet+' · LEG WEATHER '+
 wLabel(s.weather||legObj.weather)+' · UPGRADES '+
 ((r.meta&&r.meta.upgrades&&r.meta.upgrades.length)?
 r.meta.upgrades.join(' · '):'NONE YET')+' · TRAFFIC 4,096').toUpperCase();
