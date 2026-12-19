@@ -1,6 +1,6 @@
 /* flight: bank=ring tilt opens it; boost=heat+fuel, pulse it. Gust grace: .1s EMA bank, tol fixed. Stall hysteresis+cooldown; prove fallback never counts. */
 (function(root){'use strict';var{max:mx,min:mn,abs:ab,sqrt:sq,atan:at,atan2:at2,sin:sn,cos:cs,PI,round:rd,tan,pow,floor:fl}=Math,IA=Array.isArray,G=9.81,RING_TOL=.21,RING_PERFECT=.10,TURN_BOOST=1.7,MAX_DT=.25;
- var C=(v,lo,hi)=>v<lo?lo:v>hi?hi:v,N=v=>typeof v=='number'&&isFinite(v),
+ var C=(v,lo,hi)=>!(v>=lo)?lo:v>hi?hi:v,N=v=>typeof v=='number'&&isFinite(v),
  wrapAngle=a=>{a%=6.283185307;return a>PI?a-6.283185307:a<-PI?a+6.283185307:a},
  pick=(o,names,def)=>{if(o)for(var n of names)if(N(o[n]))return o[n];return def},
  dist3=(ax,ay,az,bx,by,bz)=>Math.hypot(ax-bx,ay-by,az-bz);function NA(a){if(a&&a._n) return a;
@@ -115,7 +115,7 @@
  s.currentTilt+=(tt-s.currentTilt)*mn(1,1.6*dt);s.alignment=next?C(1-BE(s,next)/RING_TOL,0,1):0;
  s.ringOpen=isRingOpen(s,next);if(next&&!s.crashed) CR(s,next);CG(s,env);s.altitude=s.pos.y;s.headingDeg=((s.heading*180/PI)%360+360)%360}
  function CR(s,ring){var ry=ring.y||0;var dx=s.pos.x-ring.x,dy=s.pos.y-ry,dz=s.pos.z-ring.z;
- var dist=sq(dx*dx+dy*dy+dz*dz),r=RR(ring);s.ringDist=dist;s.ringScale=RS(dist,r);if(dist>r) return;var err=BE(s,ring);if(err<=RING_TOL){var perfect=err<=RING_PERFECT;
+ var dist=sq(dx*dx+dy*dy+dz*dz),r=RR(ring);s.ringDist=dist;s.ringScale=RS(dist,r);if(!(dist<=r)) return;var err=BE(s,ring);if(err<=RING_TOL){var perfect=err<=RING_PERFECT;
    var gained=rd(100+60*(1-err/RING_TOL)+(perfect?40:0)+mn(30,s.speed*.3));s.score+=gained;s.ringIndex+=1;
    s.events.push({type:'ring',index:s.ringIndex-1,gained,perfect,BE:err,tilt:RT(ring),
     ringsLeft:(s.rings?s.rings.length:0)-s.ringIndex})}else{

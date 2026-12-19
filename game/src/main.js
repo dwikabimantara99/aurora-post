@@ -72,7 +72,7 @@ st.rec=sys&&leg?sys.createRecorder(leg.id,5):null;
 if(audio){audio.unlock&&audio.unlock();audio.ui&&audio.ui()}
 return true
 }
-function finish(ok){refreshDaily();
+function finish(ok){ /* no refresh: pre-midnight flight credits launch-day contract */
 if(!st||st._finished)return;st._finished=true;
 var leg=(st&&st.leg)||currentLeg();
 var hit=st?st.ringIndex:0,shut=st?st.shutHits||0:0,dc=dc0;
@@ -242,7 +242,7 @@ speed:64,altitude:460,vspeed:2.1,throttle:.78,currentTilt:tilt,ringIndex:3,
 score:1240,hull:.96,fuel:.82,heat:.38,cargo:88,rival:{pilot:"Sanna Rook",timeSec:329},
 time:t%90,leg:currentLeg(),demo:true}
 }
-function menu(){
+function menu(){refreshDaily();
 render.drawChase(ctx,W,H,{...demoState(),demo:1},world);
 ctx.fillStyle="rgba(3,10,16,.78)";ctx.fillRect(0,0,W,H);
 ctx.textAlign="center";ctx.fillStyle="#ffe9a8";ctx.font="700 74px Georgia,serif";
