@@ -5,7 +5,7 @@ var RINGS_OPEN_ONLY_WHEN_BANK_MATCHES_AURORA_TILT_WITHIN_12_DEG_AUTOPILOT_PROVES
  function wrapAngle(a){while(a>M.PI) a-=6.283185307;while(a<-M.PI) a+=6.283185307;return a}
  function pick(o,names,def){if(o) for(var i=0;i<names.length;i++) if(N(o[names[i]])) return o[names[i]];
   return def}function dist3(ax,ay,az,bx,by,bz){var dx=ax-bx,dy=ay-by,dz=az-bz;
-  return M.sqrt(dx*dx+dy*dy+dz*dz)}var DEF_AC=null;function NA(a){if(a&&a._n) return a;
+  return M.sqrt(dx*dx+dy*dy+dz*dz)}function NA(a){if(a&&a._n) return a;
   a=a||{};var kmh=N(a.cruiseKmh),ms=M.max(30,kmh?(a.maxKmh||a.cruiseKmh*1.25)/3.6:pick(a,['maxSpeed','topSpeed'],104));
   var out={_n:true,name:a.name||a.title||'Aurora Standard',maxSpeed:ms,
    cruiseSpeed:C(kmh?a.cruiseKmh/3.6:pick(a,['cruiseSpeed','cruise'],M.min(70,ms*.67)),18,ms*.95),
@@ -15,7 +15,7 @@ var RINGS_OPEN_ONLY_WHEN_BANK_MATCHES_AURORA_TILT_WITHIN_12_DEG_AUTOPILOT_PROVES
    fuelCapacity:M.max(5,pick(a,['fuelCapacity','fuelL'],100)),
    burn:N(a.burnLph)?a.burnLph/2570:0,ceiling:pick(a,['ceilingM'],6000),hull:M.max(10,pick(a,['hull','armor'],100)),
    drag:C(pick(a,['drag'],1),.5,2),stability:C(N(a.stability)&&a.stability>2?a.stability/7:pick(a,['stability'],1),.4,2)};
-  if(out.stallSpeed>=out.cruiseSpeed) out.stallSpeed=out.cruiseSpeed*.45;return out}DEF_AC=NA(null);var WEATHER_TABLE=[
+  if(out.stallSpeed>=out.cruiseSpeed) out.stallSpeed=out.cruiseSpeed*.45;return out}var WEATHER_TABLE=[
   [/storm|thunder/,5.5,.8,1.12],[/gale|squall|blizzard/,5,.75,1],
   [/rain|snow|drizzle|rime/,2.6,.45,1.06],[/fog|mist|haze/,.8,.12,1],
   [/aurora|current|river/,1.6,.3,1],[/breeze|wind|katabatic|dust|smoke|cirrus/,2,.35,1],
@@ -163,8 +163,8 @@ var RINGS_OPEN_ONLY_WHEN_BANK_MATCHES_AURORA_TILT_WITHIN_12_DEG_AUTOPILOT_PROVES
   var id=typeof obj==='object'?obj.id:obj;if(world&&id!==undefined){if(typeof world.legById==='function'){var l=world.legById(id);if(l) return l}
    var legs=collectLegs(world,true);for(var i=0;i<legs.length;i++) if(legs[i].id===id) return legs[i]}
   return null}function LR(route,world){if(!route) return[];if(Array.isArray(route))
-   return route.map(e=>{return RL(e,world)}).filter(Boolean);if(Array.isArray(route.rings)) return[route];if(Array.isArray(route.legs))
-   return route.legs.map(e=>{return RL(e,world)}).filter(Boolean);
+   return route.map(e=>RL(e,world)).filter(Boolean);if(Array.isArray(route.rings)) return[route];if(Array.isArray(route.legs))
+   return route.legs.map(e=>RL(e,world)).filter(Boolean);
   var single=RL(route,world);if(single) return[single];if(world&&typeof world.routeById==='function'){
    var r=world.routeById(typeof route==='object'?route.id:route);if(r&&r!==route) return LR(r,world)}return[]}
  function autopilot(route,aircraft,world){world=world||root.AP_WORLD||null;var legs=LR(route,world);
@@ -183,5 +183,5 @@ var RINGS_OPEN_ONLY_WHEN_BANK_MATCHES_AURORA_TILT_WITHIN_12_DEG_AUTOPILOT_PROVES
    ms:M.round((now()-t0)*10)/10,rings:totalRings,score:totalScore,flightTime:M.round(totalTime),failures}}
  root.AP_FLIGHT={create,step,autopilot,proveAll,
   flyLeg,proveLeg(leg){return FLP(leg,null,true)},pilotInput,normalizeAircraft:NA,weatherProfile:WP,normalizeWind:NW,
-  bankError:BE,DEFAULT_AIRCRAFT:DEF_AC,RING_TOL};
+  bankError:BE,DEFAULT_AIRCRAFT:NA(null),RING_TOL};
  if(typeof module!=='undefined'&&module.exports) module.exports=root.AP_FLIGHT})(typeof window!=='undefined'?window:globalThis);

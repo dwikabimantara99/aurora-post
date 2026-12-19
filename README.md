@@ -1,4 +1,4 @@
-# AURORA POST — rings open only when your wings match the aurora current · 2,880 proven legs · 17,460 rings · ghost rival every leg
+# AURORA POST — rings open only when your wings match the aurora current · 2,880 autopilot-checked legs · 17,460 rings · ghost rival every leg
 
 **Aurora rings only open when your wings match the aurora
 current — bank equals the current tilt.** Ride the river of light over twelve regions, match the
@@ -17,13 +17,15 @@ run out of hull, or land dead-stick out of fuel, and the leg fails.
   hazards; **288 routes** between them.
 - **12 aircraft**, from the Lumen Moth trainer to the Ringrider
   tiltwing, each with full performance tables.
-- **1,440 medals** across route, weather, region, tilt-band and
-  airfield categories, defined in `game/src/data.js`.
+- **1,440 medals** in 7 categories (route postmark/perfection,
+  weather×region, weather×aircraft, tilt-band×region,
+  aircraft×region and airfield stamps), defined in
+  `game/src/data.js`.
 - **16 weather kinds**, from Crystal Calm to Solar Storm, with
   turbulence, icing, visibility and score multipliers.
 - **A ghost rival races every leg** — 9 named pilots, 8 seeded
   rivals per leg (2,880 legs checked); the HUD chip shows your
-  ring lead over the fastest ghost, results call GHOST BEATEN/WINS
+  ring lead over the fastest ghost, results call GHOST TIME BEATEN/WINS
   and rank you on a **rival score board** (8 seeded rivals + YOU,
   deterministic per leg).
 - **Campaign passport** — 72 missions in 12 chapters (one per
@@ -38,10 +40,12 @@ run out of hull, or land dead-stick out of fuel, and the leg fails.
 - **768 seasonal forecasts** — 4 seasons × 12 regions × 16 weather
   kinds, weighted per region; winter aurora proven stronger than
   summer (`AP_DATA.validate()`).
-- The shipped autopilot **flies every leg in simulation**
-  (`AP_FLIGHT.proveAll`: 2,880/2,880 passed, 17,460 rings) and the
-  almanac prints **4,096 simulated traffic flights** and
-  **4,096 weather samples**.
+- The shipped autopilot **checks the ring line of every leg in
+  simulation** (`AP_FLIGHT.proveAll`: 2,880/2,880 ring lines
+  passed, 17,460 rings — an autopilot check of the generated
+  ring sequence, not a claim about human flight) and the almanac
+  prints **4,096 simulated traffic flights** and **4,096 weather
+  samples**.
 
 ## Fly it
 

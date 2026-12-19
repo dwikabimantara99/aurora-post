@@ -45,9 +45,9 @@ function makeRng(seed){
       return weights.length-1
     },
     sample(arr,n){
-      var idx=arr.map((_,i)=>{return i});this.shuffle(idx);
-      return idx.slice(0,M.min(n,arr.length)).sort((x,y)=>{return x-y})
-        .map(i=>{return arr[i]})
+      var idx=arr.map((_,i)=>i);this.shuffle(idx);
+      return idx.slice(0,M.min(n,arr.length)).sort((x,y)=>x-y)
+        .map(i=>arr[i])
     }
   }
 }
@@ -186,7 +186,7 @@ function buildAirfields(region,seed,usedNames,usedCodes){
     })
   }
   region.terrainHeight=makeTerrainHeight(region,pads);
-  region.airfieldIds=fields.map(f=>{return f.id});region.capital=fields[0].id;
+  region.airfieldIds=fields.map(f=>f.id);region.capital=fields[0].id;
   return fields
 }
 function buildLeg(region,route,index,from,to,rng){
@@ -257,16 +257,16 @@ function circuitStops(rng,start){
     visits[start]=1;
     for(step=1;step<=9;step++){
       var cur=stops[step-1],prevStop=step>1?stops[step-2]:-1;
-      var options=[0,1,2,3].filter(n=>{
-        return n!==cur&&n!==prevStop&&!(step===9&&n===start)});
-      options=options.map(n=>{return[visits[n],rng.next(),n]}).sort((a,b)=>{return a[0]-b[0]||a[1]-b[1]}).map(x=>{return x[2]});
+      var options=[0,1,2,3].filter(n=>
+        n!==cur&&n!==prevStop&&!(step===9&&n===start));
+      options=options.map(n=>[visits[n],rng.next(),n]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).map(x=>x[2]);
       stops.push(options[0]);visits[options[0]]++
     }
     stops.push(start);var ok=true;
     for(v=0;v<4;v++) if(visits[v]===0) ok=false;
     if(ok) return stops
   }
-  return[0,1,2,3,0,2,1,3,2,1,0].map(n=>{return(n+start)%4})
+  return[0,1,2,3,0,2,1,3,2,1,0].map(n=>(n+start)%4)
 }
 function buildRoutes(region,fields,seed){
   var routes=[],r,i;
@@ -278,7 +278,7 @@ function buildRoutes(region,fields,seed){
       distance:0,par:0,difficulty:1,reward:0};
     var start=r%2===0?0:r%4;
     var stops=circuitStops(rng,start),diffSum=0;
-    route.home=fields[start].id;route.stops=stops.map(s=>{return fields[s].id});
+    route.home=fields[start].id;route.stops=stops.map(s=>fields[s].id);
     for(i=0;i<10;i++){
       var leg=buildLeg(region,route,i,fields[stops[i]],fields[stops[i+1]],rng);
       route.legs.push(leg);route.distance+=leg.distance;
@@ -287,7 +287,7 @@ function buildRoutes(region,fields,seed){
     route.distanceKm=round1(route.distance/1000);
     route.difficulty=clamp(M.round(diffSum/10),1,5);routes.push(route)
   }
-  region.routeIds=routes.map(rt=>{return rt.id});
+  region.routeIds=routes.map(rt=>rt.id);
   return routes
 }
 var regions=[],airfields=[],routes=[],legs=[];

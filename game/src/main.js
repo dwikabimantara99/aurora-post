@@ -46,7 +46,7 @@ function launch(){
   state.leg=leg;state.warning="";state.cargo=100;state.shutHits=0;paused=false;screen="fly";
   bankTgt=opts.bank||0;wasOpen=false;
   state.rival=sys&&leg?sys.seededRivals(sys.createBoard("aurora"),leg.id,leg.par)
-    .sort((a,b)=>{return a.timeSec-b.timeSec})[0]:null;
+    .sort((a,b)=>a.timeSec-b.timeSec)[0]:null;
   if(audio){audio.unlock&&audio.unlock();audio.ui&&audio.ui()}
 }
 function finish(ok){
@@ -80,6 +80,8 @@ function finish(ok){
   wallet:profile.wallet.credits,achCount:ach.count,achOf:ach.of,
   achNew:ach.newly.map(a=>a.name),
   nextUpgrade:nxt?nxt.name+" tier "+nxt.tier+" · "+nxt.cost+" cr":null,
+  upgrades:sys.UPGRADES.filter(u=>profile.wallet.upgrades[u.id])
+   .map(u=>u.name+" T"+profile.wallet.upgrades[u.id]),
   nextId:nxt?nxt.id:null}}}
   result={ok,leg,aircraft:aircraft(),time:state?state.time:0,
     score:state?state.score:0,rings:state?state.ringIndex:0,
@@ -165,9 +167,9 @@ function menu(){
   ctx.fillText("Rings only open when your wings match the aurora current",W/2,196);
   ctx.fillStyle="#ffffff";ctx.font="700 34px system-ui,sans-serif";
   var c=world&&world.counts?world.counts():{};
-  ctx.fillText((c.legs||2880).toLocaleString("en-US")+" PROVEN LEGS · "+(c.airfields||48)+" AIRFIELDS · 12 AIRCRAFT · 1,440 MEDALS",W/2,258);
+  ctx.fillText((c.legs||2880).toLocaleString("en-US")+" CHECKED LEGS · "+(c.airfields||48)+" AIRFIELDS · 12 AIRCRAFT · 1,440 MEDALS",W/2,258);
   ctx.font="700 24px system-ui,sans-serif";ctx.fillStyle="#8ff5c8";
-  ctx.fillText("AUTOPILOT-PROVEN 2,880/2,880 · 17,460 RINGS · GHOST RIVAL EVERY LEG",W/2,300);
+  ctx.fillText("AUTOPILOT-CHECKED 2,880/2,880 · 17,460 RINGS · GHOST RIVAL EVERY LEG",W/2,300);
   var dc=dc0;ctx.fillStyle="#ffd98a";
   if(dc)ctx.fillText("DAILY CONTRACT: "+dc.title+" · "+dc.legs+" legs · "+dc.rewardCredits+" cr · RANK "+rankName()+" · PASSPORT "+(passport()||{}).done+"/72",W/2,346);
   ctx.font="500 22px system-ui,sans-serif";ctx.fillStyle="#d7f5e8";

@@ -86,15 +86,15 @@ if(inCategory(ledger,categoryId)>=cat.count)return{awarded:false,reason:'categor
 ledger.earned[id]=1;ledger.count++;ledger.points+=cat.pointsEach;
 return{awarded:true,id,points:cat.pointsEach,total:ledger.count}}
 function medalProgress(ledger){var n=typeof ledger==='number'?ledger:(ledger.count||0),tier=null,next=null;
-MEDAL_TIERS.forEach((t)=>{if(n>=t.medals)tier=t;else if(!next)next=t});
+MEDAL_TIERS.forEach(t=>{if(n>=t.medals)tier=t;else if(!next)next=t});
 return{earned:n,total:MEDAL_TOTAL,pct:r1(n/MEDAL_TOTAL*100),
- byCategory:MEDAL_CATEGORIES.map((c)=>{var got=typeof ledger==='number'?0:inCategory(ledger,c.id);
+ byCategory:MEDAL_CATEGORIES.map(c=>{var got=typeof ledger==='number'?0:inCategory(ledger,c.id);
   return{id:c.id,earned:got,of:c.count,pct:r1(got/c.count*100)}}),
  tier:tier?tier.name:'Unranked',nextTier:next?next.name:null,toNext:next?next.medals-n:0}}
 var RANKS=[['Cadet',0,0],['Post Runner',12,800],['Courier',40,2500],['Navigator',90,6000],['Storm Rider',160,12000],['Aurora Pilot',260,22000],['Route Captain',400,38000],['Circuit Master',580,60000],['Night Postmaster',800,90000],['Grand Courier',1050,130000],['Aurora Legend',1280,180000],['Postmaster General',1440,250000]]
-.map((r,i)=>{return{id:slug(r[0]),name:r[0],medals:r[1],xp:r[2],index:i}});
+.map((r,i)=>({id:slug(r[0]),name:r[0],medals:r[1],xp:r[2],index:i}));
 function rankFor(medals,xp){var cur=RANKS[0],next=null;
-RANKS.forEach((r)=>{if(medals>=r.medals&&xp>=r.xp)cur=r;
+RANKS.forEach(r=>{if(medals>=r.medals&&xp>=r.xp)cur=r;
  else if(!next&&r.index>cur.index)next=r});
 return{rank:cur,next,medalsToNext:next?M.max(0,next.medals-medals):0,
  xpToNext:next?M.max(0,next.xp-xp):0}}
@@ -114,11 +114,11 @@ return{v:1,route:rec.route,pilot:meta.pilot||'You',aircraft:meta.aircraft||null,
  score:meta.score||0,hz:rec.hz,samples:rec.samples.slice()}}
 function encodeGhost(g){var prev=[0,0,0];
 return JSON.stringify({v:1,route:g.route,pilot:g.pilot,aircraft:g.aircraft,timeSec:g.timeSec,
- score:g.score,hz:g.hz,d:g.samples.map((s)=>{
+ score:g.score,hz:g.hz,d:g.samples.map(s=>{
   var d=[s[0],s[1]-prev[0],s[2]-prev[1],s[3]-prev[2],s[4],s[5],s[6],s[7],s[8],s[9]];
   prev=[s[1],s[2],s[3]];return d})})}
 function decodeGhost(str){var g=typeof str==='string'?JSON.parse(str):str,prev=[0,0,0];
-g.samples=(g.d||[]).map((s)=>{prev=[prev[0]+s[1],prev[1]+s[2],prev[2]+s[3]];
+g.samples=(g.d||[]).map(s=>{prev=[prev[0]+s[1],prev[1]+s[2],prev[2]+s[3]];
  return[s[0],prev[0],prev[1],prev[2],s[4],s[5],s[6],s[7],s[8],s[9]]});
 delete g.d;return g}
 function ghostAt(g,t){var s=g.samples;if(!s.length)return null;
@@ -148,16 +148,16 @@ return{rank:rank<0?null:rank+1,of:board.boards[e0.route].length,entry:e,top:boar
 function topScores(board,route,n){
 return(board.boards[route]||seededRivals(board,route,600)).slice().sort(byScore).slice(0,n||10)}
 var ACHIEVEMENTS=[];
-[['legs','Legs',[1,10,100,720,1440,2880]],['routes','Circuits',[1,12,50,144,288]],['rings','Rings',[50,1000,5000,10000]],['perfectRoutes','Perfect',[1,10,25,100,288]],['stormLegs','Storm Legs',[1,10,50]],['nightLegs','Night Legs',[10,50,200]],['contracts','Contracts',[1,10,50,100]],['medals','Medals',[144,432,792,1152,1440]],['creditsEarned','Credits',[1000,10000,100000]],['ghostsBeaten','Ghosts Beaten',[1,10]],['chapters','Chapters',[1,6,12]]].forEach((row)=>{row[2].forEach((at)=>{
+[['legs','Legs',[1,10,100,720,1440,2880]],['routes','Circuits',[1,12,50,144,288]],['rings','Rings',[50,1000,5000,10000]],['perfectRoutes','Perfect',[1,10,25,100,288]],['stormLegs','Storm Legs',[1,10,50]],['nightLegs','Night Legs',[10,50,200]],['contracts','Contracts',[1,10,50,100]],['medals','Medals',[144,432,792,1152,1440]],['creditsEarned','Credits',[1000,10000,100000]],['ghostsBeaten','Ghosts Beaten',[1,10]],['chapters','Chapters',[1,6,12]]].forEach(row=>{row[2].forEach(at=>{
  ACHIEVEMENTS.push({id:row[0]+'-'+at,name:at+' '+row[1],metric:row[0],at})})});
 function evaluateAchievements(stats,unlocked){unlocked=unlocked||{};var fresh=[];
-ACHIEVEMENTS.forEach((a)=>{if(!unlocked[a.id]&&(stats[a.metric]||0)>=a.at){
+ACHIEVEMENTS.forEach(a=>{if(!unlocked[a.id]&&(stats[a.metric]||0)>=a.at){
  unlocked[a.id]=1;fresh.push(a)}});
 return{unlocked,newly:fresh,count:Object.keys(unlocked).length,of:ACHIEVEMENTS.length}}
 var CHATTER={takeoff:['{callsign}, wind {wind} knots, runway yours.',
  '{callsign} airborne over {region}. Boring weather wished.'],
-ring:['Ring open, {callsign}. Wings level, as asked. {rings} rings.'],
-storm:['{callsign}, storm over {region}, gusts {wind}. Mind sink.',
+ring:['Ring open, {callsign}. Bank matched to current. {rings} rings.'],
+storm:['{callsign}, storm on route, wind {wind}. Mind sink.',
  'Tower: we would not fly it, {callsign}. Godspeed.'],
 landing:['{callsign} down at {field}. {cargo} received, kettle on.'],
 contract:['Contract, {callsign}: {cargo} to {region}, pays {credits}.'],
@@ -165,9 +165,9 @@ aurora:['Aurora leaning {tilt} deg, {callsign}. Match it.'],
 idle:['{callsign}, traffic: one opinionated goose. Fuel check.']};
 function chatter(seed,context,vars){vars=vars||{};
 return subRng(seed,'chatter:'+context).pick(CHATTER[context]||CHATTER.idle)
- .replace(/\{(\w+)\}/g,(_,k)=>{return vars[k]!=null?String(vars[k]):
+ .replace(/\{(\w+)\}/g,(_,k)=>vars[k]!=null?String(vars[k]):
   {callsign:'Post One',region:'here',wind:12,rings:0,field:'home',
-   cargo:'letters',credits:500,tilt:10}[k]||k})}
+   cargo:'letters',credits:500,tilt:10}[k]||k)}
 function stormSchedule(seed,dayKey){var out=[],mo=+String(dayKey).slice(5,7)||1,
 cold=[12,1,2].includes(mo)?1:[6,7,8].includes(mo)?-1:0;
 REGIONS.forEach((reg,ri)=>{var rng=subRng(seed,'storm:'+dayKey+':'+ri);
@@ -184,8 +184,8 @@ id=slug(REGIONS[clamp(regionIdx|0,0,11)][0]);
 for(i=0;i<list.length;i++)if(list[i].region===id&&hour>=list[i].startHour&&hour<list[i].endHour)return list[i];
 return null}
 var UPGRADES=[['Engine','cruiseKmh',.04],['Propeller','climbMs',.06],['Fuel Tank','fuelL',.12],['Hull','hull',.10],['Flaps','stallKmh',-.05],['Radio','stormBonus',.08],['Cargo','cargoKg',.15],['De-ice','icingResist',.15]]
-.map((u,i)=>{return{id:slug(u[0]),name:u[0],stat:u[1],perTier:u[2],maxTier:5,
- costs:[0,1,2,3,4].map(t=>round((300+i*90)*M.pow(1.9,t)))}});
+.map((u,i)=>({id:slug(u[0]),name:u[0],stat:u[1],perTier:u[2],maxTier:5,
+ costs:[0,1,2,3,4].map(t=>round((300+i*90)*M.pow(1.9,t)))}));
 var createWallet=start=>({credits:start||250,earned:0,spent:0,upgrades:{}});
 function earn(w,amount){amount=M.max(0,round(amount));w.credits+=amount;w.earned+=amount;
 return{ok:true,credits:w.credits,amount}}
@@ -204,7 +204,7 @@ var tier=w.upgrades[id]||0;if(tier>=up.maxTier)return{ok:false,reason:'max tier'
 var paid=spend(w,up.costs[tier]);if(!paid.ok)return paid;
 w.upgrades[id]=tier+1;return{ok:true,id,tier:tier+1,cost:up.costs[tier],credits:w.credits}}
 function applyUpgrades(base,w){var out=Object.assign({},base);
-UPGRADES.forEach((u)=>{var tier=(w.upgrades&&w.upgrades[u.id])||0;if(!tier)return;
+UPGRADES.forEach(u=>{var tier=(w.upgrades&&w.upgrades[u.id])||0;if(!tier)return;
  out[u.stat]=typeof out[u.stat]==='number'?r1(out[u.stat]*(1+u.perTier*tier)):
   r2(u.perTier*tier)});return out}
 function createProfile(seed,name){return{v:1,seed:String(seed||'aurora-post'),name:name||'Post One',

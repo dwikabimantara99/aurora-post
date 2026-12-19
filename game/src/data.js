@@ -31,7 +31,7 @@ function pickW(r,w){
 function checksum(s){return('0000000'+hashSeed(s).toString(16)).slice(-8)}
 function r1(x){return M.round(x*10)/10}
 function r2(x){return M.round(x*100)/100}
-function sum(arr,f){return arr.reduce((s,x)=>{return s+(f?f(x):x)},0)}
+function sum(arr,f){return arr.reduce((s,x)=>s+(f?f(x):x),0)}
 function zip(fields,rows){
   return rows.map(row=>{
     var o={};fields.forEach((f,i)=>{o[f]=row[i]});return o
@@ -56,8 +56,8 @@ var AIRCRAFT=zip(
   ['vaultwing','Vaultwing Freighter VF-11','Vault & Vine','Heavy freighter',4,18000,4,'turboprop',5600,34,29,21000,38000,430,490,125,4200,9000,10,9,40,45,3,13500,1250,1250,1100,140,4,10,38000,600,'#b08968','A village of post; turns like a cathedral.'],
   ['ringrider','Ringrider RR-12','Northlight Atelier','Experimental tiltwing',2,180,2,'electric tiltwing',840,12.5,10.5,1900,2900,460,560,70,1800,10000,20,24,180,85,8,900,210,120,110,65,10,8,55000,800,'#fee440','Wing tilts with the current.']
   ]);
-var maxCruise=M.max.apply(null,AIRCRAFT.map(a=>{return a.cruiseKmh}));
-var maxCargo=M.max.apply(null,AIRCRAFT.map(a=>{return a.cargoKg}));
+var maxCruise=M.max.apply(null,AIRCRAFT.map(a=>a.cruiseKmh));
+var maxCargo=M.max.apply(null,AIRCRAFT.map(a=>a.cargoKg));
 AIRCRAFT.forEach(a=>{
   a.enduranceH=r2(a.fuelL/a.burnLph);a.fuelPer100Km=r1(a.burnLph/a.cruiseKmh*100);
   a.payloadKg=a.mtowKg-a.emptyKg;a.powerLoadingKgKw=r1(a.mtowKg/a.powerKw);
@@ -89,7 +89,7 @@ var WEATHER=zip(
   ['smoke-drift','Smoke Drift','♨',3,[10,24],[6,24],34,2.5,0,.38,0,.05,.65,6,1.6,.05,'Smoke layers valleys, thermals punch.'],
   ['solar-storm','Solar Storm','☀',6,[-26,-14],[10,30],45,45,0,.3,0,1.0,.5,6,2.0,0,'Aurora boils, ring tilt dances.']
   ]);
-var weatherWeights=WEATHER.map(w=>{return w.freqPct});
+var weatherWeights=WEATHER.map(w=>w.freqPct);
 /* Medals = real combinations = 1440. */
 var TILT_BANDS=[];
 for(var tb=-75;tb<=75;tb+=10) TILT_BANDS.push(tb);
@@ -109,7 +109,7 @@ var MEDAL_POINTS=sum(MEDAL_CATEGORIES,function(c){return c.points});
 var MEDAL_TIERS=[['bronze','Bronze Postmark',.10],['silver','Silver Postmark',.30],
   ['gold','Gold Postmark',.55],['aurora','Aurora Postmark',.80],
   ['postmaster','Postmaster',1.0]
-].map(t=>{return{id:t[0],name:t[1],at:t[2],medals:M.ceil(t[2]*MEDAL_TOTAL)}});
+].map(t=>({id:t[0],name:t[1],at:t[2],medals:M.ceil(t[2]*MEDAL_TOTAL)}));
 var medals=MEDAL_CATEGORIES;
 medals.total=MEDAL_TOTAL;medals.pointsTotal=MEDAL_POINTS;
 medals.categories=MEDAL_CATEGORIES;medals.tiers=MEDAL_TIERS;medals.tiltBands=TILT_BANDS;
@@ -137,9 +137,9 @@ var traffic={
                {name:'aurora night run',fromMin:1140,toMin:1440,weight:3},
                {name:'quiet hours',fromMin:0,toMin:360,weight:1}]
 };
-var fleetWeights=AIRCRAFT.map(a=>{return 1/(1+a.priceCredits/4000)});
+var fleetWeights=AIRCRAFT.map(a=>1/(1+a.priceCredits/4000));
 var fleetSum=sum(fleetWeights);
-traffic.fleetMix=AIRCRAFT.map((a,i)=>{return{aircraft:a.id,sharePct:r1(fleetWeights[i]/fleetSum*100)}});
+traffic.fleetMix=AIRCRAFT.map((a,i)=>({aircraft:a.id,sharePct:r1(fleetWeights[i]/fleetSum*100)}));
 function simulateTraffic(seed,n){
   n=M.max(1,M.floor(n||5000));
   var r=rng('traffic:'+seed),i,a,w,from,to;
@@ -149,8 +149,8 @@ function simulateTraffic(seed,n){
   for(i=0;i<WORLD.airfields;i++){departures.push(0);arrivals.push(0)}
   AIRCRAFT.forEach(x=>{byAircraft[x.id]=0});WEATHER.forEach(x=>{byWeather[x.id]=0});
   CARRIERS.forEach(x=>{byCarrier[x.id]=0});
-  var carrierW=CARRIERS.map(c=>{return c.sharePct});
-  var windowW=traffic.peakWindows.map(p=>{return p.weight});
+  var carrierW=CARRIERS.map(c=>c.sharePct);
+  var windowW=traffic.peakWindows.map(p=>p.weight);
   var tot={distanceKm:0,hours:0,fuelL:0,passengers:0,cargoKg:0,delayMin:0,
               onTime:0,ringsOpened:0,ringsTried:0,score:0,hullWear:0,held:0};
   for(i=0;i<n;i++){
@@ -182,7 +182,7 @@ function simulateTraffic(seed,n){
     tot.ringsTried+=ringsTried;tot.ringsOpened+=ringsOpened;
     tot.score+=M.round(ringsOpened*100*w.scoreMult);tot.hullWear+=w.hullDps*durMin*.6
   }
-  events.sort((x,y)=>{return x[0]-y[0]||y[1]-x[1]});
+  events.sort((x,y)=>x[0]-y[0]||y[1]-x[1]);
   var concurrent=0,peak=0,area=0,lastT=events.length?events[0][0]:0;
   events.forEach(e=>{
     area+=concurrent*(e[0]-lastT);lastT=e[0];
@@ -209,9 +209,9 @@ peakWithinFlights:peak<=n,ringsWithinTried:tot.ringsOpened<=tot.ringsTried};
 result.checksum=checksum([seed,n,result.totalDistanceKm,result.totalFuelL,result.passengers,
 result.cargoKg,result.ringsOpened,result.totalScore,peak,busiest].join('|'));
 return result}
-var transitionRows=WEATHER.map(fromW=>{return WEATHER.map(toW=>{
+var transitionRows=WEATHER.map(fromW=>WEATHER.map(toW=>{
   var w=toW.freqPct*M.exp(-M.abs(toW.hazard-fromW.hazard)/3);
-  return fromW===toW?w*2.2:w})});
+  return fromW===toW?w*2.2:w}));
 function simulateWeather(seed,n){
   n=M.max(1,M.floor(n||10000));
   var r=rng('weather:'+seed),i,idx=pickW(r,weatherWeights),w;
@@ -229,7 +229,7 @@ function simulateWeather(seed,n){
     else stormRun=0
   }
   var pct={};WEATHER.forEach(x=>{pct[x.id]=r1(counts[x.id]/n*100)});
-  var dominant=WEATHER.reduce((m,x)=>{return counts[x.id]>counts[m.id]?x:m},WEATHER[0]);
+  var dominant=WEATHER.reduce((m,x)=>counts[x.id]>counts[m.id]?x:m,WEATHER[0]);
 var result={seed,samples:n,counts,pct,avgWindKmh:r1(s.wind/n),avgTempC:r1(s.temp/n),
 avgVisibilityKm:r1(s.vis/n),avgTurbulence:r2(s.turb/n),avgHazard:r2(s.hazard/n),avgAurora:r2(s.aurora/n),
 flyablePct:r1(s.flyable/n*100),auroraVisiblePct:r1(s.auroraSeen/n*100),transitions,longestStormRun:longestStorm,
@@ -302,7 +302,7 @@ sA=r1(sum(cal.slice(24,36),x=>x.auroraPct)/12),rc=root.AP_SYSTEMS.records();
 data.entries=['Ghost rival on every leg · shut ring cracks cargo -12%',
 L(rc.ghosts)+' ghost times · 12 region champions · '+L(rc.certs)+' leg-season certs',
 L(t.flights)+' simulated flights · '+L(t.totalDistanceKm)+' km · '+t.onTimePct+'% on time',
-'4 seasons x 12 regions = 768 forecasts · 1,440 medals in 7 categories',
+'4x12x16 weather weights = 768 · 1,440 medals in 7 categories',
 L(w.samples)+' weather samples · flyable '+w.flyablePct+'% · winter aurora '+wA+'% vs summer '+sA+'%',
 'Fastest: '+data.summary.fleet.fastest.aircraft+' '+data.summary.fleet.fastest.value+' km/h',
 'A ring opens only when your bank matches the aurora current.'];

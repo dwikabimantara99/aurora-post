@@ -4,7 +4,7 @@ var PROCEDURAL_WEBAUDIO_NO_SAMPLES_ENGINE_WIND_ADAPTIVE_MUSIC_RADIO_RING_COMBO_C
   'use strict';
   var AC=window.AudioContext||window.webkitAudioContext;
   var ctx=null,master,comp,verb,verbIn,noiseBuf,eng=null;
-  var muted=false,unlocked=false,rpmS=0,windS=0,musicLevel=-1,intensity=.25;
+  var muted=false,rpmS=0,windS=0,musicLevel=-1,intensity=.25;
   var schedTimer=null,nextBar=0,barIdx=0,pluckStep=0,BAR=3.6;
   var combo=0,lastRing=0,lastAlarm=0,alarmOsc=null;
   var CHORDS=[[73.42,110,146.83,185,220,277.18],[61.74,92.5,123.47,146.83,185,246.94],
@@ -235,7 +235,6 @@ var PROCEDURAL_WEBAUDIO_NO_SAMPLES_ENGINE_WIND_ADAPTIVE_MUSIC_RADIO_RING_COMBO_C
       buildVerb();buildEngine();startMusic()
     }
     if(ctx.state!=='running') ctx.resume();
-    unlocked=true;
     setEngine(rpmS,windS);
     return true
   }
