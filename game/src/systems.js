@@ -1,4 +1,3 @@
-/* systems: campaign/medals/ghosts/daily. */
 (()=>{var root=typeof window<'u'?window:globalThis,{abs,ceil,cos,floor,imul,max,min,pow,round:rd,sin,sqrt}=Math,WORLD={regions:12,routesPerRegion:24,legsPerRoute:10,airfieldsPerRegion:4,routes:288,legs:2880,airfields:48},clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v,pad2=n=>(n<10?'0':'')+n,r1=x=>rd(x*10)/10,r2=x=>rd(x*100)/100,slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-'),find=(a,id)=>a.find(x=>x.id===id),K=Object.keys,J=JSON.stringify,A=Array.isArray,P=JSON.parse,S=String,D='aurora-post',W=root.AP_WORLD,
 hashSeed=seed=>{var s=S(seed??D),h=2166136261,i;
 for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=imul(h,16777619)}return h>>>0},
@@ -113,7 +112,7 @@ score:rd(rings*(215+100*s+rng.range(-8,8)))})}return out},
 byScore=(a,b)=>b.score-a.score||a.timeSec-b.timeSec,
 submitScore=(board,e0)=>{var B=board.boards,
 list=Object.hasOwn(B,e0.route)&&A(B[e0.route])?B[e0.route]:null;
-if(!list||list.some(e=>e.rival&&e.score>(e0.rings||6)*340))
+if(!list||!list.some(e=>e.rival)||list.some(e=>e.rival&&e.score>(e0.rings||6)*340))
 list=B[e0.route]=seededRivals(board,e0.route,e0.parSec,e0.rings)
 .concat((list||[]).filter(e=>!e.rival));
 var e={pilot:e0.pilot||'You',route:e0.route,rival:false,timeSec:rd(e0.timeSec||0),
@@ -182,7 +181,7 @@ w.credits-=amount;w.spent+=amount;return{ok:true,credits:w.credits,amount}},
 flightPayout=f=>{var ringPct=f.ringsTotal?(f.ringsOpened||0)/f.ringsTotal:0,
 stormMult=f.stormMult||(f.stormSev?1+f.stormSev*.25:1),
 mult=(1+ringPct*.6+(f.perfect?.5:0))*stormMult,
-gross=rd(((f.legs||0)*55+(f.distanceKm||0)*.9+min(f.cargoKg||0,900)*.12)*mult),
+gross=rd(((f.legs||0)*55+(f.distanceKm||0)*.9+min(f.cargoKg||0,900)*.12+sqrt(max(0,(f.cargoKg||0)-900))*2)*mult),
 repairs=rd((f.damage||0)*14);
 return{gross,repairs,net:max(0,gross-repairs),stormMult,
 ringPct:rd(ringPct*100),multiplier:r1(mult*100)/100}},
@@ -201,7 +200,8 @@ contracts:0,medals:0,creditsEarned:0,ghostsBeaten:0,chapters:0}}),
 ghostDelta=(g,t,pos)=>{var p=ghostAt(g,t);if(!p)return null;
 var dx=p.x-(pos.x||0),dy=p.y-(pos.y||0),dz=p.z-(pos.z||0);
 return{ghost:p,distanceM:rd(sqrt(dx*dx+dy*dy+dz*dz)),ringsBehind:p.rings-(pos.rings|0)}},
-serializeProfile=J,
+serializeProfile=p=>J(p,(k,v)=>k=='boards'?Object.fromEntries(K(v).map(r=>[r,
+v[r].filter(e=>!e.rival)])):v), /* rivals re-seed deterministically: never persist them */
 deserializeProfile=str=>{var p=typeof str=='string'?P(str):str,
 O=x=>x&&typeof x=='object'&&!A(x)?x:{},
 N=(x,d)=>typeof x=='number'&&isFinite(x)?max(0,x):d,

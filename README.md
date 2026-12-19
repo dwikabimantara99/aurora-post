@@ -8,7 +8,8 @@ damages your hull and cracks the cargo. **Threading the final ring
 ends the leg in a successful delivery immediately — there is no
 landing or rollout to fly afterwards.** Hull gone, or landed with
 empty fuel, and the leg fails. The first two rings of each leg are
-warm-up: gentler tilt, wider mouth, labelled WARM-UP in flight.
+warm-up: gentler tilt (ring 1 also a wider mouth), labelled
+WARM-UP in flight.
 
 ## The numbers are measured, not asserted
 
@@ -49,7 +50,8 @@ warm-up: gentler tilt, wider mouth, labelled WARM-UP in flight.
   Until then, the fallback is the fastest of
   8 seeded rivals (9 named pilots, **23,040 seeded rival times**
   = 2,880×8; 11,520 leg-season cert slots = 2,880×4), shown as a
-  pace ghost. Results rank you on a **rival score board, by
+  pace ghost whose ring lead is a pace estimate, not a recorded
+  line. Results rank you on a **rival score board, by
   score** (+YOU; the ghost race itself is still won on time).
 - **Campaign passport** — 72 missions in 12 chapters (one per
   region, 6 missions each, stamps on the world map); finishing
@@ -85,9 +87,9 @@ warm-up: gentler tilt, wider mouth, labelled WARM-UP in flight.
   (`AP_DATA.validate()`).
 - The shipped autopilot **checks every leg's ring line in
   simulation** (`AP_FLIGHT.proveAll`: 2,880/2,880 legs pass,
-  25,057 rings) — honestly, with retries in the same aircraft: a
-  leg that fails coarse is re-flown finer and at other speed
-  scales, and the proof path never borrows another aircraft.
+  25,057 rings) — honestly, in a reference aircraft with retries:
+  a leg that fails coarse is re-flown finer and at other speed
+  scales; a pass borrowed from another aircraft never counts.
   Long straight stretches between rings are cruised in chunks;
   every ring approach is stepped through the flight model.
   Per-aircraft variance is measured, not hidden: in a single

@@ -1,4 +1,3 @@
-// main loop/input/finish
 (function(){
 "use strict";
 var canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
@@ -10,7 +9,13 @@ Object.keys(rawAudio).forEach(k=>{var v=rawAudio[k];
 audio[k]=typeof v==="function"?function(){try{return v.apply(rawAudio,arguments)}
 catch(e){return false}}:v})}
 try{pf=sys?sys.deserializeProfile(localStorage.getItem("aurora-post-v1")):null}catch(e){}
-if(sys&&!pf)pf=sys.createProfile("aurora");function save(){try{if(pf)localStorage.setItem("aurora-post-v1",sys.serializeProfile(pf))}catch(e){}}
+if(sys&&!pf)pf=sys.createProfile("aurora");
+function save(){try{if(pf)localStorage.setItem("aurora-post-v1",sys.serializeProfile(pf));return true}catch(e){return false}}
+function saveGhost(key,payload){ /* quota: evict other ghosts, retry once; profile already saved */
+try{localStorage.setItem(key,payload);return true}catch(e){}
+try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);
+if(k&&k.indexOf("ap-g:")===0&&k!==key)localStorage.removeItem(k)}
+localStorage.setItem(key,payload);return true}catch(e){return false}}
 function rankName(){return pf?sys.rankFor(pf.medals.count,pf.xp).rank.name:null}
 function upNext(){var nx=null;sys.UPGRADES.forEach(u=>{var t=pf.wallet.upgrades[u.id]||0;
 if(t<u.maxTier&&(!nx||u.costs[t]<nx.cost))nx={id:u.id,name:u.name,tier:t+1,cost:u.costs[t]}});return nx}
@@ -83,11 +88,10 @@ var bonus=ok&&st?M.round(st.cargo)*5:0,
 heatBonus=ok&&st&&st.boostSec>=3&&st.peakHeat<=.72?
 M.round(M.min(st.boostSec,15)*10):0,
 totalScore=(st?st.score:0)+bonus+heatBonus,stormMult=1;
-var ghostSaved=0;
+var ghostSaved=0,ghostPayload=null;
 if(ok&&st.rec&&st.rec.samples.length>1&&(!st.ghost||st.time<st.ghost.timeSec))
-try{localStorage.setItem("ap-g:"+st.rec.route,sys.encodeGhost(sys.finishGhost(st.rec,
-{pilot:"YOU",timeSec:st.time,score:totalScore})));ghostSaved=st.rec.samples.length}
-catch(e){ghostSaved=-1}
+ghostPayload=["ap-g:"+st.rec.route,sys.encodeGhost(sys.finishGhost(st.rec,
+{pilot:"YOU",timeSec:st.time,score:totalScore})),st.rec.samples.length]
 if(sys&&leg){var nowD=new Date(),hr=nowD.getUTCHours();
 var front=sys.stormSchedule("aurora",nowD.toISOString().slice(0,10))
 .find(f=>f.region===leg.region&&hr>=f.startHour&&hr<f.endHour);
@@ -160,7 +164,8 @@ daily:dc?dc.title.split(" — ")[0]+" · "+dc.route+" "+di.progress+"/"+dc.legs+
 (cv&&cv.paid?" · +"+cv.paid+" CR PAID"+(cv.passed?"":" (15%: "+cv.fails.join(", ")+")"):
 cv&&cv.repeat?" · DONE TODAY +0 CR":""):null,
 pilotRank:rankName()};
-sc="results";paused=false;save();
+sc="results";paused=false;save(); /* profile first: ghost must never eat its quota */
+if(ghostPayload)result.ghostSaved=saveGhost(ghostPayload[0],ghostPayload[1])?ghostPayload[2]:-1;
 if(audio){audio.setEngine&&audio.setEngine(0,0);audio.alarm&&audio.alarm(false);
 if(ok)audio.victory&&audio.victory();else audio.alarm&&audio.alarm()}
 }
@@ -245,49 +250,43 @@ time:t%90,leg:currentLeg(),demo:true}
 function menu(){refreshDaily();
 render.drawChase(ctx,W,H,{...demoState(),demo:1},world);
 ctx.fillStyle="rgba(3,10,16,.78)";ctx.fillRect(0,0,W,H);
-ctx.textAlign="center";ctx.fillStyle="#ffe9a8";ctx.font="700 74px Georgia,serif";
+ctx.textAlign="center";
+var F="px system-ui,sans-serif",mt=(t,y,s,f)=>{ctx.fillStyle=f;
+ctx.font="700 "+s+F;ctx.fillText(t,W/2,y)},c=world&&world.counts?world.counts():{};
+ctx.fillStyle="#ffe9a8";ctx.font="700 74px Georgia,serif";
 ctx.fillText("AURORA POST",W/2,150);
-ctx.fillStyle="#b8ffe0";ctx.font="600 25px system-ui,sans-serif";
-ctx.fillText("Rings open when your wings match the current",W/2,196);
-ctx.fillStyle="#ffffff";ctx.font="700 34px system-ui,sans-serif";
-var c=world&&world.counts?world.counts():{};
-ctx.fillText((c.legs||2880).toLocaleString("en-US")+" LEGS · "+(c.airfields||48)+" AIRFIELDS · 12 AIRCRAFT · 1,121 MEDALS",W/2,258);
-ctx.font="700 24px system-ui,sans-serif";ctx.fillStyle="#8ff5c8";
-ctx.fillText((proof&&proof.passed>=2880?
-"AUTOPILOT-CHECKED 2,880/2,880":
+mt("Rings open when your wings match the current",196,25,"#b8ffe0");
+mt((c.legs||2880).toLocaleString("en-US")+" LEGS · "+(c.airfields||48)+" AIRFIELDS · 12 AIRCRAFT · 1,121 MEDALS",258,34,"#fff");
+mt((proof&&proof.passed>=2880?"AUTOPILOT-CHECKED 2,880/2,880":
 "AUTOPILOT CHECKING LEGS "+(proof?proof.passed+proof.failed:0)+"/2,880")+
-" · 25,057 RINGS · GHOST RIVAL EVERY LEG",W/2,300);
+" · 25,057 RINGS · GHOST RIVAL EVERY LEG",300,24,"#8ff5c8");
 ctx.fillStyle="#ffd98a";
 if(dc0){var dn=sys.dailyPaid[dc0.id],dp=dn?dc0.legs:pf&&pf.dc&&pf.dc.id===dc0.id?pf.dc.n:0,
 dct="DAILY CONTRACT: "+dc0.title+" · "+dp+"/"+dc0.legs+" legs · "+
 (dn?"DONE TODAY · +0 CR REPEAT":dc0.rewardCredits+" cr ("+M.round(dc0.rewardCredits*.15)+" if terms missed)")+
 " · RANK "+rankName()+" · PASSPORT "+(passport()||{}).done+"/72";
-ctx.font="700 "+render.fitSize(ctx,dct,24,W*.94)+"px system-ui,sans-serif";
-ctx.fillText(dct,W/2,346)}
+mt(dct,346,render.fitSize(ctx,dct,24,W*.94),"#ffd98a")}
 ctx.fillStyle="rgba(5,22,34,.85)";ctx.fillRect(W*.14,376,W*.72,64);
 ctx.strokeStyle="#ffc94d";ctx.strokeRect(W*.14,376,W*.72,64);
 ctx.fillStyle="#b8ffe0";
 var a1="ALMANAC [B] · "+(data&&data.aircraft?data.aircraft.length:12)+" AIRCRAFT · 16 WEATHER · 7 MEDAL CATS · RECORDS",
 a2="23,040 RIVAL TIMES · 4,096 TRAFFIC SIM · 768 FORECAST WEIGHTS · 43 ACHIEVEMENTS";
-ctx.font="700 "+M.min(render.fitSize(ctx,a1,21,W*.68),
-render.fitSize(ctx,a2,21,W*.68))+"px system-ui,sans-serif";
-ctx.fillText(a1,W/2,400);ctx.fillText(a2,W/2,428);
-ctx.font="500 20px system-ui,sans-serif";ctx.fillStyle="#d7f5e8";
-ctx.fillText("ENTER launch · W/S pitch · A/D bank · Space boost · Shift/Ctrl throttle · X level · C cockpit · M map · B almanac · U mute",W/2,H-118);
-ctx.fillText("Hands off holds bank · boost burns 3.2x fuel + heats engine — pulse it",W/2,H-88);
+var as=M.min(render.fitSize(ctx,a1,21,W*.68),render.fitSize(ctx,a2,21,W*.68));
+mt(a1,400,as,"#b8ffe0");mt(a2,428,as,"#b8ffe0");
+mt("ENTER launch · W/S pitch · A/D bank · Space boost · Shift/Ctrl throttle · X level · C cockpit · M map · B almanac · U mute",H-118,20,"#d7f5e8");
+mt("Hands off holds bank · boost burns 3.2x fuel + heats engine — pulse it",H-88,20,"#d7f5e8");
 var leg=currentLeg(),lk=leg?legLock():null;
 if(leg){var lt2="Leg "+(((legIndex%2880)+2880)%2880+1)+": "+leg.fromName+" → "+leg.toName+" · "+aircraft().name+
 (pf&&aircraft().unlockMedals>pf.medals.count?
 " · LOCKED — needs "+aircraft().unlockMedals+" medals (←/→ change)":"")+
 (lk?" · CHAPTER LOCKED — "+lk:"")+
 (sys?" · "+sys.windReadout(leg.wind).label:"");
-ctx.font="500 "+render.fitSize(ctx,lt2,20,W*.94)+"px system-ui,sans-serif";
-ctx.fillText(lt2,W/2,H-52)}
+mt(lt2,H-52,render.fitSize(ctx,lt2,20,W*.94),"#d7f5e8")}
 }
-var acc=0;
+var acc=0,frameDt=16;
 function frame(now){
 requestAnimationFrame(frame);
-var dt=M.min(.1,M.max(0,(now-last)/1000));last=now;
+var dt=M.min(.1,M.max(0,(now-last)/1000));last=now;frameDt=dt*1000;
 if((sc==="fly"||sc==="cockpit")&&!paused){ /* fixed 60Hz sim: same flight at 30/60/120Hz */
 acc+=dt;var n=0;while(acc>=1/60&&n<4){step(1/60);acc-=1/60;n++}
 if(n===4)acc=0}else acc=0;
@@ -304,37 +303,38 @@ ctx.textAlign="center";ctx.fillStyle="#ffe9a8";
 ctx.font="700 54px system-ui,sans-serif";ctx.fillText("PAUSED — P resume · input cleared",W/2,H/2)
 }
 }
-addEventListener("keydown",e=>{
-if(paused&&e.code!=="KeyP"&&e.code!=="Escape")return;
-keys[e.code]=true;if(e.repeat)return;if(audio)audio.unlock();
-if(/^(Space|Arrow|Page)/.test(e.code))e.preventDefault();
-if(e.code==="Enter"&&(sc==="menu"||sc==="results"))launch();
-else if(e.code==="KeyC"&&(sc==="fly"||sc==="cockpit"))
-sc=sc==="cockpit"?"fly":"cockpit";
-else if(e.code==="KeyP"&&(sc==="fly"||sc==="cockpit"))paused=!paused,keys={},mouse.down=false;
-else if(e.code==="KeyX")bankTgt=0,level=true;
-else if(e.code==="KeyU"&&audio&&audio.toggleMute)audio.toggleMute();
-else if(e.code==="KeyM"||e.code==="KeyB"){var tg=e.code==="KeyM"?"map":"almanac";
-if(sc===tg){sc=prev.pop()||"menu";keys={};mouse.down=false}
-else{if(sc!=="map"&&sc!=="almanac")prev=[sc];sc=tg;keys={};mouse.down=false}}
-else if(e.code==="Escape"){if(sc==="map"||sc==="almanac")sc=prev.pop()||"menu";
+addEventListener("keydown",e=>{var C=e.code,inF=sc==="fly"||sc==="cockpit";
+if(paused&&C!=="KeyP"&&C!=="Escape")return;
+keys[C]=true;if(e.repeat)return;if(audio)audio.unlock();
+if(/^(Space|Arrow|Page)/.test(C))e.preventDefault();
+if(C==="Enter"&&(sc==="menu"||sc==="results"))launch();
+else if(C==="KeyC"&&inF)sc=sc==="cockpit"?"fly":"cockpit";
+else if(C==="KeyP"&&inF)paused=!paused,keys={},mouse.down=false;
+else if(C==="KeyX")bankTgt=0,level=true;
+else if(C==="KeyU"&&audio&&audio.toggleMute)audio.toggleMute();
+else if(C==="KeyM"||C==="KeyB"){var tg=C==="KeyM"?"map":"almanac";
+if(sc===tg)sc=prev.pop()||"menu";
+else{if(sc!=="map"&&sc!=="almanac")prev=[sc];sc=tg}
+keys={};mouse.down=false}
+else if(C==="Escape"){if(sc==="map"||sc==="almanac")
+sc=prev.pop()||"menu",paused=sc==="fly"||sc==="cockpit"?paused:false;
 else{sc="menu";paused=false;prev=[]}}
-else if(e.code==="KeyN"&&sc==="results"){legIndex++;
+else if(C==="KeyN"&&sc==="results"){legIndex++;
 if(!launch())legIndex--,sc="results"}
-else if(e.code==="KeyG"&&sc==="results"&&sys&&pf&&result&&result.meta&&result.meta.nextId){
+else if(C==="KeyG"&&sc==="results"&&sys&&pf&&result&&result.meta&&result.meta.nextId){
 if(sys.buyUpgrade(pf.wallet,result.meta.nextId).ok){
 var nx=upNext();result.meta.wallet=pf.wallet.credits;save();
 result.meta.upgrades=upList();
 result.meta.nextUpgrade=nx?nx.name+" tier "+nx.tier+" · "+nx.cost+" cr":null;
 result.meta.nextId=nx?nx.id:null}}
-else if(e.code==="ArrowRight"||e.code==="ArrowLeft"){var d=e.code==="ArrowRight"?1:-1;
+else if(C==="ArrowRight"||C==="ArrowLeft"){var d=C==="ArrowRight"?1:-1;
 if(sc==="almanac")tab=(tab+d+4)%4;else if(sc==="menu")aircraftIndex+=d}
-else if((sc==="menu"||sc==="map")&&/^(Page|ArrowDown|ArrowUp)/.test(e.code))
-legIndex+=e.code==="PageDown"?100:e.code==="PageUp"?-100:e.code==="ArrowDown"?1:-1
+else if((sc==="menu"||sc==="map")&&/^(Page|ArrowDown|ArrowUp)/.test(C))
+legIndex+=C==="PageDown"?100:C==="PageUp"?-100:C==="ArrowDown"?1:-1
 });
 addEventListener("keyup",e=>keys[e.code]=false);
 addEventListener("blur",()=>{keys={};mouse.down=false;
-if(st&&sc!=="menu"&&sc!=="results")paused=true});
+if(sc==="fly"||sc==="cockpit")paused=true});
 var trackMouse=e=>{var r=canvas.getBoundingClientRect();
 mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height};
 canvas.addEventListener("mousemove",trackMouse);
@@ -354,7 +354,7 @@ if(qs){sc=qs;
 if(sc==="fly"||sc==="cockpit"){if(launch())sc=qs}
 if(["menu","fly","cockpit","map","almanac"].indexOf(sc)<0)sc="menu"}
 requestAnimationFrame(frame);var proofIdx=0,proofTry=0,proofTimer=setInterval(()=>{
-if(sc==="fly"||sc==="cockpit"||sc==="results"||document.hidden)return;
+if(sc==="fly"||sc==="cockpit"||sc==="results"||document.hidden||frameDt>34)return;
 if(!proof)proof={legs:2880,passed:0,failed:0,rings:0,score:0,flightTime:0,failures:[],worstMs:0,slow:0};
 var legs=world.legs||[],t0=performance.now();
 while(proofIdx<legs.length&&performance.now()<t0+3){
