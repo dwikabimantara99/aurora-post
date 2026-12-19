@@ -153,10 +153,13 @@ if(audio&&state.ringOpen&&!wasOpen&&rd<800)audio.ui&&audio.ui("hover");
 wasOpen=!!state.ringOpen;
 var rel=ring?M.atan2(ring.x-state.pos.x,ring.z-state.pos.z)-state.heading:0;
 rel=M.atan2(M.sin(rel),M.cos(rel));
+if(sys&&leg)state.windReadout=sys.windReadout(leg.wind,state.heading*57.3);
 if(state.stalled)state.warning="STALL";
 else if(state.fuel<=0)state.warning="FUEL EMPTY — GLIDE";
 else if(ring&&M.abs(rel)>1.9)
 state.warning="RING BEHIND — TURN "+(rel>0?"RIGHT":"LEFT");
+else if(rd>=800&&state.time>warnUntil&&state.windReadout&&state.windReadout.warning)
+state.warning=state.windReadout.warning;
 else if(ring&&rd<800&&!state.ringOpen&&state.time>warnUntil){
 var err=M.round((ring.tiltRad-state.bank)*57.3);
 state.warning="BANK "+(err>0?"RIGHT ":"LEFT ")+M.abs(err)+"°"
@@ -193,7 +196,7 @@ ctx.font="500 20px system-ui,sans-serif";ctx.fillStyle="#d7f5e8";
 ctx.fillText("ENTER launch · W/S pitch · A/D bank · Space boost · Shift/Ctrl throttle · X level · C cockpit · M map · B almanac · U mute",W/2,H-118);
 ctx.fillText("Hands off holds last bank · X levels · match ring tilt yourself · boost burns fuel",W/2,H-88);
 var leg=currentLeg();
-if(leg)ctx.fillText("Leg "+(((legIndex%2880)+2880)%2880+1)+": "+leg.fromName+" → "+leg.toName+" · "+aircraft().name,W/2,H-52)
+if(leg)ctx.fillText("Leg "+(((legIndex%2880)+2880)%2880+1)+": "+leg.fromName+" → "+leg.toName+" · "+aircraft().name+(sys?" · "+sys.windReadout(leg.wind).label:""),W/2,H-52)
 }
 function frame(now){
 var dt=M.min(.05,(now-last)/1000);last=now;

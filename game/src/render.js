@@ -78,7 +78,12 @@ cargo:fr01(st.cargo===undefined?1:st.cargo/100,1),rival:st.rival||null,
 stallKt:(st.aircraft&&st.aircraft.stallSpeed)?st.aircraft.stallSpeed*1.944:
 (st.aircraft&&st.aircraft.stallKmh)?st.aircraft.stallKmh*.54:45,stalled:!!st.stalled}}
 function alignedOf(s){return s.aligned!==undefined?!!s.aligned:
-abs(s.bank-s.tilt)<=11.8}function wLabel(w){if(!w)return'';
+abs(s.bank-s.tilt)<=11.8}
+// Ring offset by bearing error: drift slides it off centre, clamped on-screen.
+function ringOff(s,W){if(!s.nav)return 0;
+var e=((s.nav.b-s.heading+540)%360)-180;
+return clamp(M.tan(e*PI/180),-.42,.42)*W*.72}
+function wLabel(w){if(!w)return'';
 return(typeof w=='string'?w:ST(pick(w,['name','kind','label','id'],''))).replace(/[-_]/g,' ').toUpperCase()}
 function aurora(c,W,H,t,wx){
 var bands=[[.05,.045,.16,'46,230,200',.5,.24,0],[.13,.055,.2,'82,255,170',.42,.17,2.1],
@@ -251,14 +256,15 @@ txt(c,unit,x+22+w9(c,h*.52,value),y+h*.72,h*.26,accent,LF)}
 function drawChase(c,W,H,state,world){var s=sView(state),t=s.time,hor=H*.545,aligned=alignedOf(s);
 sky(c,W,H,t,hor,s.weather);SV(c);TR(c,clamp(s.bank,-50,50)*W*.0016,clamp(s.pitch,-20,20)*H*.0022);
 terrain(c,W,H,t,hor,s.heading,s.ringsTotal>0&&s.ringIndex>=s.ringsTotal-1?0:-1);RS(c);for(var ti=0;ti<3;ti++){SV(c);GA(c,.55);plane(c,W*((hash(ti*7+1)+t*.008*(ti+1))%1),H*(.3+ti*.07),W*.07,H*.09,{bank:ti*9-9,pitch:0},t,1);RS(c)}SV(c);GC(c,'lighter');c.lineCap='round';
+var ro=ringOff(s,W);
 for(var p=0;p<3;p++){
 ss(c,A(aligned?'82,255,170':'46,230,200',.16-p*.045));
 LW(c,H*(.075-p*.02));bp(c);MT(c,W/2,H*.86);
-BZ(c,W*.47,H*.62,W*.55,H*.48,W/2,H*.345);
-BZ(c,W*.46,H*.26,W*.53,H*.2,W*.52,H*.13);SK(c)}RS(c);
+BZ(c,W*.47+ro*.3,H*.62,W*.55+ro*.6,H*.48,W/2+ro,H*.345);
+BZ(c,W*.46+ro*.8,H*.26,W*.53+ro*.6,H*.2,W*.52+ro*.45,H*.13);SK(c)}RS(c);
 var nt=s.nextTilt===null?-s.tilt:s.nextTilt,rs=s.ringScale||.056;
-ring(c,W*.525,H*.145,min(H*.03,H*rs*.35),s.tilts[2]!==undefined?s.tilts[2]:nt,aligned,t,'',.75);
-ring(c,W*.54,H*.225,min(H*.045,H*rs*.55),s.tilts[1]!==undefined?s.tilts[1]:nt,aligned,t,'',.9);
+ring(c,W*.525+ro*.45,H*.145,min(H*.03,H*rs*.35),s.tilts[2]!==undefined?s.tilts[2]:nt,aligned,t,'',.75);
+ring(c,W*.54+ro*.65,H*.225,min(H*.045,H*rs*.55),s.tilts[1]!==undefined?s.tilts[1]:nt,aligned,t,'',.9);
 if(s.rival){var gd=s.ringIndex-s.ringsTotal*min(1,s.time/(s.rival.timeSec||1)),gb=gd>=0,gx=W*(gb?.3:.67),gy=H*(gb?.705:.7);
 for(var gt=0;gt<3;gt++)line(c,gx-W*(.11-gt*.025),gy+H*(.085-gt*.008),
 gx-W*(.04-gt*.01),gy+H*(.04-gt*.01),aq(.55-gt*.15),4-gt);
@@ -268,7 +274,7 @@ var gl='GHOST '+ST(s.rival.pilot).toUpperCase()+(gb?' ▼ BEHIND':' ▲ AHEAD');
 panel(c,gx-W*.105,gy-H*.145,W*.21,H*.042,9,A('5,22,34',.82),aq(.8));
 txt(c,gl,gx,gy-H*.123,fitSize(c,gl,H*.022,W*.2),aqua)}
 plane(c,W/2,H*.682,W*.46,H*.44,s,t);
-ring(c,W/2,H*.378,H*(s.ringScale||.056),s.tilt,aligned,t,aligned?'RING OPEN':'RING SHUT',1);
+ring(c,W/2+ro,H*.378,H*(s.ringScale||.056),s.tilt,aligned,t,aligned?'RING OPEN':'RING SHUT',1);
 if(state&&state.demo)return;var px=28;
 readout(c,px,22,W*.205,H*.118,'ALTITUDE',fmt(s.altitude),'FT',aqua);
 readout(c,W-px-W*.205,22,W*.205,H*.118,'AIRSPEED',fmt(s.speed),'KT',gold);
@@ -360,7 +366,7 @@ line(c,x+cos(a)*r*.8,y+sin(a)*r*.8,x+cos(a)*r*.92,
 y+sin(a)*r*.92,maj?cream:A('255,243,214',.5),maj?3:1.6);
 if(maj&&labelFn)txt(c,labelFn(i/n),x+cos(a)*r*.63,
 y+sin(a)*r*.63,r*.2,cream)}}function drawCockpit(c,W,H,state){
-var s=sView(state),t=s.time,hor=H/2,aligned=alignedOf(s);SV(c);bp(c);c.rect(0,0,W,H*.65);c.clip();TR(c,W/2,H*.42);RO(c,-clamp(s.bank,-50,50)*.0114);c.scale(1.16,1.16);TR(c,-W/2,-H*.42);sky(c,W,H,t,hor,s.weather);TR(c,clamp(s.bank,-50,50)*W*.0016,clamp(s.pitch,-20,20)*H*.0022);terrain(c,W,H,t,hor,s.heading,s.ringsTotal>1?min(1,s.ringIndex/(s.ringsTotal-1)):0);RS(c);ring(c,W/2,H*.3,H*(s.ringScale||.056)*.85,s.tilt,aligned,t,
+var s=sView(state),t=s.time,hor=H/2,aligned=alignedOf(s);SV(c);bp(c);c.rect(0,0,W,H*.65);c.clip();TR(c,W/2,H*.42);RO(c,-clamp(s.bank,-50,50)*.0114);c.scale(1.16,1.16);TR(c,-W/2,-H*.42);sky(c,W,H,t,hor,s.weather);TR(c,clamp(s.bank,-50,50)*W*.0016,clamp(s.pitch,-20,20)*H*.0022);terrain(c,W,H,t,hor,s.heading,s.ringsTotal>1?min(1,s.ringIndex/(s.ringsTotal-1)):0);RS(c);ring(c,W/2+ringOff(s,W),H*.3,H*(s.ringScale||.056)*.85,s.tilt,aligned,t,
 s.ringsTotal>0?'NEXT RING '+min(s.ringIndex+1,s.ringsTotal)+'/'+s.ringsTotal+
 (s.nav?' '+(s.nav.d>=1000?(s.nav.d/1000).toFixed(1)+'KM':R(s.nav.d)+'M')+
 ' @'+pad(s.nav.b,3)+'°':'')+(s.ringIndex>=s.ringsTotal-1?' · LAST RING '+pad((R(s.heading/10)%36)||36,2):'')
