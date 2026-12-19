@@ -9,7 +9,9 @@ if(sys&&!pf)pf=sys.createProfile("aurora");function save(){try{if(pf)localStorag
 function rankName(){return pf?sys.rankFor(pf.medals.count,pf.xp).rank.name:null}
 var camp=sys?sys.campaign("aurora"):null;function passport(){if(!camp||!pf)return null;
 var pr=sys.campaignProgress(camp,pf.missionsDone,pf.medals.count);
-return{done:pr.missionsDone,missions:72,md:pf.medals.count,chapters:camp.chapters.map((ch,i)=>({
+return{done:pr.missionsDone,missions:72,md:pf.medals.count,
+up:pf.wallet.upgrades,cr:pf.wallet.credits,
+ach:Object.keys(pf.achievements).length,chapters:camp.chapters.map((ch,i)=>({
 regionName:ch.regionName,done:pr.chapters[i].done,of:6,
 unlocked:pr.chapters[i].unlocked,reason:pr.chapters[i].lockReason,
 lockReason:pr.chapters[i].lockReason}))}}
