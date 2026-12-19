@@ -1,4 +1,4 @@
-/* systems: 8 ghost rivals x 2,880 legs, 9 pilots, GHOST BEATEN/WINS; 1,440 medals/7 cats; region ghost records + 11,520 leg-season certs. */
+/* systems: 8 ghost rivals x 2,880 legs, 9 pilots, GHOST BEATEN/WINS; 1,440 medals/7 cats; daily contracts + pilot ranks. */
 (()=>{'use strict';
 var root=typeof window!=='undefined'?window:globalThis;
 var WORLD={regions:12,routesPerRegion:24,legsPerRoute:10,airfieldsPerRegion:4};

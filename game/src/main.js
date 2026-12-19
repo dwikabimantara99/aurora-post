@@ -61,7 +61,7 @@ function input(dt){
   var roll=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
   bankTgt += roll*mb*1.1*dt;
   if(mouse.down) bankTgt = (mouse.x - W/2)/(W/2)*mb;
-  else if(!roll) bankTgt*=Math.exp(-dt*.1);
+  else if(!roll) bankTgt*=Math.exp(-dt*.8);
   bankTgt = Math.max(-mb,Math.min(mb,bankTgt));
   inpObj.pitch = (keys.KeyW||keys.ArrowUp?1:0) - (keys.KeyS||keys.ArrowDown?1:0)
     + (mouse.down?(mouse.y - H/2)/(H/2):0);
@@ -97,7 +97,7 @@ function step(dt){
   rel=Math.atan2(Math.sin(rel),Math.cos(rel));
   if(state.stalled) state.warning = "STALL";
   else if(state.fuel <= 0) state.warning = "FUEL EMPTY — GLIDE";
-  else if(ring&&Math.abs(rel)>1.9&&state.time>warnUntil)
+  else if(ring&&Math.abs(rel)>1.9)
     state.warning="RING BEHIND — TURN "+(rel>0?"RIGHT":"LEFT");
   else if(ring&&rd < 800&&!state.ringOpen&&state.time > warnUntil){
     var err = Math.round((ring.tiltRad - state.bank)*57.3);
