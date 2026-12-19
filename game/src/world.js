@@ -1,4 +1,3 @@
-/* world: seeded tilted-ring routes. */
 (function(){
 'use strict';
 var root=typeof window<'u'?window:globalThis,

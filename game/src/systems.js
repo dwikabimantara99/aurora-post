@@ -194,7 +194,7 @@ applyUpgrades=(base,w)=>{var out={...base};
 UG.forEach(u=>{var tier=(w.upgrades&&w.upgrades[u.id])||0;if(!tier)return;
 var b=typeof out[u.stat]=='number'?out[u.stat]:1;
 out[u.stat]=(u.stat==='drag'?r2:r1)(b*(1+u.perTier*tier));
-if(u.id==='engine'){ /* max speed + drag too: cruise alone is capped/placebo */
+if(u.id==='engine'){
 if(typeof out.maxKmh=='number')out.maxKmh=r1(out.maxKmh*(1+.04*tier));
 out.drag=r2((typeof out.drag=='number'?out.drag:1)*(1-.02*tier))}});return out},
 createProfile=(seed,name)=>({v:1,seed:S(seed||D),name:name||'Post One',

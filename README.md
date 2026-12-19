@@ -25,8 +25,9 @@ WARM-UP in flight.
   services and hazards.
 - **12 aircraft**, from the Lumen Moth trainer to the Ringrider
   tiltwing; map strip and almanac print flown cruise (spec
-  cruise scaled ×1.35 and capped at 403 km/h, so the jets do not
-  fly their brochure speed) and cargo, from the data the flight
+  cruise scaled ×1.35 with sqrt compression past 403 km/h, so
+  all 12 airframes keep distinct flown cruise, 196–461 km/h)
+  and cargo, from the data the flight
   model reads. Each of the 12
   regions renders in its own palette (sky, terrain, map cell),
   rain/snow/fog/overcast are visible in flight, and the ring

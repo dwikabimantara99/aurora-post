@@ -4,9 +4,10 @@
  wrapAngle=a=>{a%=6.283185307;return a>PI?a-6.283185307:a<-PI?a+6.283185307:a},
  pick=(o,names,def)=>{if(o)for(var n of names)if(N(o[n]))return o[n];return def},
  dist3=(ax,ay,az,bx,by,bz)=>Math.hypot(ax-bx,ay-by,az-bz);function NA(a){if(a&&a._n) return a;
- a=a||{};var kmh=N(a.cruiseKmh),ms=C((kmh?(a.maxKmh||a.cruiseKmh*1.25)/3.6:pick(a,['maxSpeed','topSpeed'],104))*1.32,68,132);
+ a=a||{};var kmh=N(a.cruiseKmh),ms=C((kmh?(a.maxKmh||a.cruiseKmh*1.25)/3.6:pick(a,['maxSpeed','topSpeed'],104))*1.32,68,132),
+ raw=(kmh?a.cruiseKmh/3.6:pick(a,['cruiseSpeed','cruise'],70))*1.35;
  var out={_n:true,name:a.name||a.title||'Aurora Standard',maxSpeed:ms,
-   cruiseSpeed:C((kmh?a.cruiseKmh/3.6:pick(a,['cruiseSpeed','cruise'],70))*1.35,54,mn(112,ms*.95)),
+   cruiseSpeed:C(raw<=112?raw:112+sq(raw-112)*1.2,54,145),
    stallSpeed:C(N(a.stallKmh)?a.stallKmh/3.6:pick(a,['stallSpeed','stall'],23),8,60),accel:C(pick(a,['accel','thrust'],7.5),2,20),
    climbRate:C(pick(a,['climbRate','climbMs'],16),4,40),agility:C(N(a.handling)?a.handling/6.5:pick(a,['agility'],1),.4,2.2),
    maxBank:C(N(a.bankLimitDeg)?a.bankLimitDeg*PI/180:pick(a,['maxBank'],1.05),.5,1.45),maxPitch:C(pick(a,['maxPitch','pitchLimit'],.62),.3,1.1),
@@ -163,7 +164,7 @@ inp.roll=C((bd-s.bank)*gain,-1,1);inp.yaw=C(he*.3*(1-blend),-.6,.6);var pd=C(at2
     fuel:ac.fuelCapacity,reason:'no-rings',legId:leg&&leg.id};var first=rings[0],second=rings[1]||first;
  var dx=first.x-second.x,dz=first.z-second.z,dl=sq(dx*dx+dz*dz);if(dl<1){dx=0;dz=-1;dl=1}var startDist=mx(340,RR(first)*10);
  var start={x:first.x+dx/dl*startDist,y:first.y||220,z:first.z+dz/dl*startDist};
- var s=create(ac,{pos:start,heading:at2(-dx,-dz),speed:ac.cruiseSpeed,rings,wind:leg.wind,weather:leg.weather});
+ var s=create(ac,{pos:start,heading:at2(-dx,-dz),speed:mn(ac.cruiseSpeed,112),rings,wind:leg.wind,weather:leg.weather});
  var env={rings,wind:leg.wind,weather:leg.weather,groundY:0,terrainHeight:root.AP_WORLD?.heightAt};var pathLen=startDist;
  for(var i=1;i<rings.length;i++) pathLen+=dist3(rings[i].x,rings[i].y||0,rings[i].z,
     rings[i-1].x,rings[i-1].y||0,rings[i-1].z);var maxTime=pathLen/mx(13,mn(ac.cruiseSpeed,78)*.34)+150;

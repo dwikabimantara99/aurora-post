@@ -1,4 +1,3 @@
-/* data: aircraft/weather/medals/sims. */
 (()=>{var root=typeof window<'u'?window:globalThis,{abs,ceil,exp,floor,imul,max,min,pow,round,sqrt}=Math,WORLD={regions:12,airfields:48,routesPerRegion:24,legsPerRoute:10,routes:288,legs:2880},
 hashSeed=seed=>{var s=String(seed==null?'aurora-post':seed),h=2166136261>>>0,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=imul(h,16777619)}return h>>>0},rng=seed=>{var a=hashSeed(seed);return()=>{a|=0;a=(a+0x6D2B79F5)|0;var t=imul(a^(a>>>15),1|a);t=(t+imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}},pickW=(r,w)=>{var total=0,i,x;for(i=0;i<w.length;i++)total+=w[i];x=r()*total;for(i=0;i<w.length;i++){x-=w[i];if(x<0)return i}return w.length-1},checksum=s=>('0000000'+hashSeed(s).toString(16)).slice(-8),r1=x=>round(x*10)/10,r2=x=>round(x*100)/100,sum=(arr,f)=>arr.reduce((s,x)=>s+(f?f(x):x),0),zip=(f,rows)=>{f=f.split(' ');return rows.map(row=>{var o={};f.forEach((k,i)=>o[k]=row[i]);return o})};
 var AIRCRAFT=zip('id name maker role seats cargoKg engines engineType powerKw wingspanM lengthM emptyKg mtowKg cruiseKmh maxKmh stallKmh rangeKm ceilingM climbMs turnRateDegS rollRateDegS bankLimitDeg gLimit fuelL burnLph takeoffM landingM hull handling stability priceCredits unlockMedals color desc',[
@@ -14,16 +13,10 @@ var AIRCRAFT=zip('id name maker role seats cargoKg engines engineType powerKw wi
  ['aurora-lance','Aurora Lance AL-10','Northlight Atelier','Fast courier jet',2,250,2,'turbofan',2200,11,14,5200,8600,780,920,165,3100,13500,26,22,160,80,7,3400,760,1050,940,70,10,6,24000,450,'#00f5d4','Chases the aurora current itself.'],
  ['vaultwing','Vaultwing Freighter VF-11','Vault & Vine','Heavy freighter',4,18000,4,'turboprop',5600,34,29,21000,38000,430,490,125,4200,9000,10,9,40,45,3,13500,1250,1250,1100,140,4,10,38000,600,'#b08968','A village of post; turns like a cathedral.'],
 ['ringrider','Ringrider RR-12','Northlight Atelier','Experimental tiltwing',2,180,2,'electric tiltwing',840,12.5,10.5,1900,2900,460,560,70,1800,10000,20,24,180,85,8,900,210,120,110,65,10,8,55000,800,'#fee440','Wing tilts with the current.']]);
-var maxCruise=max(...AIRCRAFT.map(a=>a.cruiseKmh)),maxCargo=max(...AIRCRAFT.map(a=>a.cargoKg));
-AIRCRAFT.forEach(a=>{a.enduranceH=r2(a.fuelL/a.burnLph);a.fuelPer100Km=r1(a.burnLph/a.cruiseKmh*100);
-a.payloadKg=a.mtowKg-a.emptyKg;a.powerLoadingKgKw=r1(a.mtowKg/a.powerKw);
-a.wingLoadingKgM=r1(a.mtowKg/a.wingspanM);a.speedRating=round(a.cruiseKmh/maxCruise*100);
-a.cargoRating=round(sqrt(a.cargoKg/maxCargo)*100);
-a.agilityRating=round((a.turnRateDegS/24+a.rollRateDegS/180)*50);
-a.economyRating=max(1,round(100-a.fuelPer100Km*.55));
-var ms=min(132,max(68,a.maxKmh/3.6*1.32));a.flownMaxKmh=round(ms*3.6);
-a.flownCruiseKmh=round(min(112,max(54,min(a.cruiseKmh/3.6*1.35,ms*.95)))*3.6);
-a.speed=a.cruise=a.flownCruiseKmh;a.range=a.rangeKm;a.cargo=a.cargoKg;a.payload=a.payloadKg});
+AIRCRAFT.forEach(a=>{var ms=min(132,max(68,a.maxKmh/3.6*1.32)),raw=a.cruiseKmh/3.6*1.35;
+a.flownMaxKmh=round(ms*3.6);
+/* sqrt compression past 112 m/s: every airframe keeps its own flown cruise */
+a.flownCruiseKmh=round(min(145,max(54,raw<=112?raw:112+sqrt(raw-112)*1.2))*3.6)});
 var WEATHER=zip('id name glyph freqPct tempC windKmh gustKmh visibilityKm precipMmH turbulence icing aurora ringStability hazard scoreMult hullDps desc',[
  ['crystal-calm','Crystal Calm','○',8,[-14,-2],[0,8],12,60,0,.05,0,.9,.98,0,1,0,'Still and perfect; rings hang like coins.'],
  ['aurora-clear','Aurora Clear','✦',14,[-18,-6],[5,18],24,50,0,.12,0,1,.95,1,1.1,0,'Strong aurora, tilt easy to read.'],
