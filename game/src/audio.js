@@ -13,6 +13,7 @@ var PROCEDURAL_WEBAUDIO_NO_SAMPLES_ENGINE_WIND_ADAPTIVE_MUSIC_RADIO_RING_COMBO_C
   var rnd=1234567;
   function rand(){rnd=(rnd*1103515245+12345)&0x7fffffff;return rnd/0x7fffffff}
   function clamp(v,a,b){return v<a?a:v>b?b:v}
+  function cn(a,b){a.connect(b)}
   function now(){return ctx?ctx.currentTime:0}
   function makeNoise(){
     var len=ctx.sampleRate*2,buf=ctx.createBuffer(1,len,ctx.sampleRate);
@@ -38,34 +39,34 @@ var PROCEDURAL_WEBAUDIO_NO_SAMPLES_ENGINE_WIND_ADAPTIVE_MUSIC_RADIO_RING_COMBO_C
     var d1=ctx.createDelay(1);d1.delayTime.value=.31;
     var d2=ctx.createDelay(1);d2.delayTime.value=.47;
     var fb=gain(.42),wet=gain(.5),dark=filt('lowpass',2400);
-    verbIn.connect(d1);verbIn.connect(d2);
-    d1.connect(dark);d2.connect(dark);
-    dark.connect(fb);fb.connect(d1);fb.connect(d2);
-    dark.connect(wet);wet.connect(master);
+    cn(verbIn,d1);cn(verbIn,d2);
+    cn(d1,dark);cn(d2,dark);
+    cn(dark,fb);cn(fb,d1);cn(fb,d2);
+    cn(dark,wet);cn(wet,master);
     verb=verbIn
   }
-  function send(node,amt){var g=gain(amt);node.connect(g);g.connect(verb)}
+  function send(node,amt){var g=gain(amt);cn(node,g);cn(g,verb)}
   function buildEngine(){
-    var out=gain(0);out.connect(master);
-    var lp=filt('lowpass',320,1.1);lp.connect(out);
+    var out=gain(0);cn(out,master);
+    var lp=filt('lowpass',320,1.1);cn(lp,out);
     var droneA=osc('sawtooth',55),droneB=osc('sawtooth',55.4);
     var sub=osc('sine',27.5),fifth=osc('triangle',82.5);
     var gA=gain(.16),gB=gain(.13),gSub=gain(.5),gF=gain(.1);
     var chop=gain(.72),chopLfo=osc('sine',22),chopDepth=gain(.28);
-    chopLfo.connect(chopDepth);chopDepth.connect(chop.gain);
-    droneA.connect(gA);droneB.connect(gB);sub.connect(gSub);fifth.connect(gF);
-    gA.connect(chop);gB.connect(chop);gSub.connect(chop);gF.connect(chop);
-    chop.connect(lp);
-    var wash=noiseSrc(),washBp=filt('bandpass',700,.6),washG=gain(.0);
-    wash.connect(washBp);washBp.connect(washG);washG.connect(out);
-    var wind=noiseSrc(),windLp=filt('lowpass',500,.4),windG=gain(.0);
+    cn(chopLfo,chopDepth);cn(chopDepth,chop.gain);
+    cn(droneA,gA);cn(droneB,gB);cn(sub,gSub);cn(fifth,gF);
+    cn(gA,chop);cn(gB,chop);cn(gSub,chop);cn(gF,chop);
+    cn(chop,lp);
+    var wash=noiseSrc(),washBp=filt('bandpass',700,.6),washG=gain(0);
+    cn(wash,washBp);cn(washBp,washG);cn(washG,out);
+    var wind=noiseSrc(),windLp=filt('lowpass',500,.4),windG=gain(0);
     var gust=osc('sine',.13),gustDepth=gain(160);
-    gust.connect(gustDepth);gustDepth.connect(windLp.frequency);
-    wind.connect(windLp);windLp.connect(windG);windG.connect(master);
-    var whistle=noiseSrc(),whBp=filt('bandpass',1400,9),whG=gain(.0);
-    whistle.connect(whBp);whBp.connect(whG);whG.connect(master);
+    cn(gust,gustDepth);cn(gustDepth,windLp.frequency);
+    cn(wind,windLp);cn(windLp,windG);cn(windG,master);
+    var whistle=noiseSrc(),whBp=filt('bandpass',1400,9),whG=gain(0);
+    cn(whistle,whBp);cn(whBp,whG);cn(whG,master);
     [droneA,droneB,sub,fifth,chopLfo,wash,wind,whistle,gust]
-      .forEach(n=>{n.start()});
+      .forEach(n=>n.start());
     eng={out,lp,droneA,droneB,sub,fifth,chopLfo,
       chopDepth,washBp,washG,windLp,windG,whBp,whG}
   }
@@ -88,7 +89,7 @@ var PROCEDURAL_WEBAUDIO_NO_SAMPLES_ENGINE_WIND_ADAPTIVE_MUSIC_RADIO_RING_COMBO_C
   }
   function padChord(freqs,t,dur,bright){
     var lp=filt('lowpass',500+bright*1600,.4);
-    var g=gain(0);lp.connect(g);g.connect(master);send(g,.7);
+    var g=gain(0);cn(lp,g);cn(g,master);send(g,.7);
     g.gain.setValueAtTime(0,t);
     g.gain.linearRampToValueAtTime(.055+bright*.03,t+dur*.35);
     g.gain.setValueAtTime(.055+bright*.03,t+dur*.7);
@@ -98,7 +99,7 @@ var PROCEDURAL_WEBAUDIO_NO_SAMPLES_ENGINE_WIND_ADAPTIVE_MUSIC_RADIO_RING_COMBO_C
         var o=osc(i<2?'sine':'triangle',f);
         o.detune.value=cents+(rand()*4-2);
         var og=gain(i<2? .5:.22);
-        o.connect(og);og.connect(lp);
+        cn(o,og);cn(og,lp);
         o.start(t);o.stop(t+dur*1.3)
       })
     })
@@ -106,8 +107,8 @@ var PROCEDURAL_WEBAUDIO_NO_SAMPLES_ENGINE_WIND_ADAPTIVE_MUSIC_RADIO_RING_COMBO_C
   function pluck(freq,t,vol,decay){
     var o=osc('triangle',freq),o2=osc('sine',freq*2);
     var g=gain(0),g2=gain(vol*.25);
-    o.connect(g);o2.connect(g2);g2.connect(g);
-    g.connect(master);send(g,.9);
+    cn(o,g);cn(o2,g2);cn(g2,g);
+    cn(g,master);send(g,.9);
     g.gain.setValueAtTime(0,t);
     g.gain.linearRampToValueAtTime(vol,t+.008);
     g.gain.exponentialRampToValueAtTime(.0001,t+(decay||1.6));
@@ -145,7 +146,7 @@ var PROCEDURAL_WEBAUDIO_NO_SAMPLES_ENGINE_WIND_ADAPTIVE_MUSIC_RADIO_RING_COMBO_C
   }
   function tone(freq,t,dur,vol,type,slideTo){
     var o=osc(type||'sine',freq),g=gain(0);
-    o.connect(g);g.connect(master);send(g,.55);
+    cn(o,g);cn(g,master);send(g,.55);
     if(slideTo) o.frequency.exponentialRampToValueAtTime(slideTo,t+dur);
     g.gain.setValueAtTime(0,t);
     g.gain.linearRampToValueAtTime(vol,t+.01);
@@ -174,10 +175,10 @@ var PROCEDURAL_WEBAUDIO_NO_SAMPLES_ENGINE_WIND_ADAPTIVE_MUSIC_RADIO_RING_COMBO_C
     }
     if(active===true){
       if(alarmOsc) return;
-      var o=osc('square',880),g=gain(.0),lfo=osc('square',4.5);
+      var o=osc('square',880),g=gain(0),lfo=osc('square',4.5);
       var lg=gain(.045);
-      lfo.connect(lg);lg.connect(g.gain);
-      var lp=filt('lowpass',2600);o.connect(lp);lp.connect(g);g.connect(master);
+      cn(lfo,lg);cn(lg,g.gain);
+      var lp=filt('lowpass',2600);cn(o,lp);cn(lp,g);cn(g,master);
       g.gain.setTargetAtTime(.05,t,.03);
       o.start();lfo.start();alarmOsc=o;
       o.onended=function(){try{lfo.stop()}catch(e){}};
@@ -188,7 +189,7 @@ var PROCEDURAL_WEBAUDIO_NO_SAMPLES_ENGINE_WIND_ADAPTIVE_MUSIC_RADIO_RING_COMBO_C
     for(var i=0;i<3;i++)
       tone(i%2?740:988,t+i*.16,.13,.11,'square')
   }
-  function ui(kind){// 'select' default, 'back', 'hover', 'error'
+  function ui(kind){
     if(!ctx) return;
     var t=now();
     if(kind==='back') tone(660,t,.14,.09,'triangle',440);
@@ -199,7 +200,7 @@ var PROCEDURAL_WEBAUDIO_NO_SAMPLES_ENGINE_WIND_ADAPTIVE_MUSIC_RADIO_RING_COMBO_C
   function radio(){
     if(!ctx) return;
     var t=now(),s=noiseSrc(),bp=filt('bandpass',1800,.8),g=gain(0);
-    s.connect(bp);bp.connect(g);g.connect(master);
+    cn(s,bp);cn(bp,g);cn(g,master);
     g.gain.setValueAtTime(0,t);
     g.gain.linearRampToValueAtTime(.14,t+.015);
     g.gain.setValueAtTime(.07,t+.09);
@@ -212,12 +213,12 @@ var PROCEDURAL_WEBAUDIO_NO_SAMPLES_ENGINE_WIND_ADAPTIVE_MUSIC_RADIO_RING_COMBO_C
     if(!ctx) return;
     var t=now()+.03;
     alarm(false);
-    [293.66,369.99,440.0,587.33,739.99,880.0].forEach((f,i)=>{
+    [293.66,369.99,440,587.33,739.99,880].forEach((f,i)=>{
       tone(f,t+i*.13,1.5,.15,'triangle');
       tone(f/2,t+i*.13,1.2,.07,'sine')
     });
-    padChord([73.42,110.0,146.83,185.0,220.0,293.66],t+.78,3.4,1);
-    [587.33,739.99,880.0,1174.66].forEach(f=>{
+    padChord([73.42,110,146.83,185,220,293.66],t+.78,3.4,1);
+    [587.33,739.99,880,1174.66].forEach(f=>{
       tone(f,t+.82,2.6,.1,'triangle')
     });
     for(var i=0;i<6;i++)
@@ -229,8 +230,8 @@ var PROCEDURAL_WEBAUDIO_NO_SAMPLES_ENGINE_WIND_ADAPTIVE_MUSIC_RADIO_RING_COMBO_C
       ctx=new AC();
       comp=ctx.createDynamicsCompressor();
       comp.threshold.value=-16;comp.ratio.value=6;
-      comp.connect(ctx.destination);
-      master=gain(muted?0:.9);master.connect(comp);
+      cn(comp,ctx.destination);
+      master=gain(muted?0:.9);cn(master,comp);
       noiseBuf=makeNoise();
       buildVerb();buildEngine();startMusic()
     }

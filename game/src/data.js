@@ -1,5 +1,5 @@
 /* data */
-var ALMANAC_768_SEASONAL_FORECASTS_4096_TRAFFIC_AND_WEATHER_SIMS_12_AIRCRAFT_16_WEATHER_WINTER_AURORA=768;
+var ALMANAC_768_WEIGHTS_4096_TRAFFIC_SIMS_8_FLOWN_16_ALMANAC_WEATHER=768;
 (function(){
 'use strict';
 var root=(typeof window!=='undefined')?window:globalThis;
@@ -90,16 +90,16 @@ var WEATHER=zip(
   ['solar-storm','Solar Storm','☀',6,[-26,-14],[10,30],45,45,0,.3,0,1.0,.5,6,2.0,0,'Aurora boils, ring tilt dances.']
   ]);
 var weatherWeights=WEATHER.map(w=>w.freqPct);
-/* Medals = real combinations = 1440. */
+/* Medals: 1440 combinations. */
 var TILT_BANDS=[];
 for(var tb=-75;tb<=75;tb+=10) TILT_BANDS.push(tb);
 var MEDAL_CATEGORIES=zip(['id','name','factors','pointsEach','basis','desc'],[
   ['route-postmark','Route Postmark',[WORLD.routes,1],10,WORLD.routes+' routes × 1 completion','Complete a route.'],
-  ['route-perfect','Route Perfection',[WORLD.routes,1],25,WORLD.routes+' routes × 1 flawless run','Route with every ring opened.'],
-  ['weather-region','Weather over Regions',[WEATHER.length,WORLD.regions],15,WEATHER.length+' weather kinds × '+WORLD.regions+' regions','Each weather, each region.'],
-  ['weather-aircraft','Weather over Aircraft',[WEATHER.length,AIRCRAFT.length],15,WEATHER.length+' weather kinds × '+AIRCRAFT.length+' aircraft','Each weather, each aircraft.'],
-  ['tilt-region','Tilt Bands',[TILT_BANDS.length,WORLD.regions],20,TILT_BANDS.length+' ring-tilt bands × '+WORLD.regions+' regions','Every tilt band, per region.'],
-  ['aircraft-region','Fleet over Regions',[AIRCRAFT.length,WORLD.regions],12,AIRCRAFT.length+' aircraft × '+WORLD.regions+' regions','Every aircraft, every region.'],
+  ['route-perfect','Route Perfection',[WORLD.routes,1],25,WORLD.routes+' routes × 1 flawless run','Every ring opened.'],
+  ['weather-region','Weather over Regions',[WEATHER.length,WORLD.regions],15,WEATHER.length+' almanac kinds × '+WORLD.regions+' regions','Almanac weather, each region.'],
+  ['weather-aircraft','Weather over Aircraft',[WEATHER.length,AIRCRAFT.length],15,WEATHER.length+' almanac kinds × '+AIRCRAFT.length+' aircraft','Almanac weather, each aircraft.'],
+  ['tilt-region','Tilt Bands',[TILT_BANDS.length,WORLD.regions],20,TILT_BANDS.length+' ring-tilt bands × '+WORLD.regions+' regions','Each tilt band/region.'],
+  ['aircraft-region','Fleet over Regions',[AIRCRAFT.length,WORLD.regions],12,AIRCRAFT.length+' aircraft × '+WORLD.regions+' regions','Each aircraft/region.'],
   ['airfield-stamps','Airfield Stamps',[WORLD.airfields,3],8,WORLD.airfields+' airfields × 3 stamps (arrive/depart/perfect)','Three stamps everywhere.']
 ]);
 MEDAL_CATEGORIES.forEach((c,i)=>{c.count=c.factors[0]*c.factors[1];c.points=c.count*c.pointsEach;
@@ -239,7 +239,7 @@ result.checksum=checksum([seed,n,result.avgWindKmh,result.avgTempC,result.flyabl
 transitions,longestStorm,dominant.id].join('|'));
 return result}
 var SEASONS=[['Deep Winter',-16,1.6],['Thaw Spring',-2,1],['High Summer',14,.35],['Ember Autumn',2,.8]];
-/* Seasons reweight 16 weather kinds: 4x12 distributions, 768 forecasts. */
+/* 4x12 distributions over 16 almanac kinds = 768 forecast weights. */
 function seasonalCalendar(){var out=[];
 SEASONS.forEach(s=>{for(var ri=0;ri<12;ri++){var tg=s[1]+(ri*5)%9-4,tot=0,T=0,A=0,dom,dp=0;
 WEATHER.forEach(w=>{var m=(w.tempC[0]+w.tempC[1])/2,x=w.freqPct*M.exp(-M.abs(m-tg)/10)*(1+s[2]*w.aurora);
@@ -248,10 +248,10 @@ out.push({season:s[0],region:ri,avgTempC:r1(T/tot),auroraPct:r1(A/tot*100),domin
 return out}
 function validate(){var ids={},cal=seasonalCalendar();
 var checks=[['aircraft count',AIRCRAFT.length===12,AIRCRAFT.length+' aircraft'],
-['weather kinds',WEATHER.length===16,WEATHER.length+' kinds'],
-['weather frequency sums to 100',sum(WEATHER,w=>w.freqPct)===100,'sum=100'],
-['carrier share sums to 100',sum(CARRIERS,c=>c.sharePct)===100,'sum=100'],
-['medal total from combinations',MEDAL_TOTAL===1440,
+['almanac weather',WEATHER.length===16,WEATHER.length+' almanac kinds'],
+['weather freq = 100',sum(WEATHER,w=>w.freqPct)===100,'sum=100'],
+['carrier share = 100',sum(CARRIERS,c=>c.sharePct)===100,'sum=100'],
+['medal combinations',MEDAL_TOTAL===1440,
 MEDAL_CATEGORIES.map(c=>c.basis+' = '+c.count).join('; ')+' → '+MEDAL_TOTAL],
 ['tilt bands',TILT_BANDS.length===16,TILT_BANDS[0]+'°..'+TILT_BANDS[15]+'° step 10°'],
 ['world legs',WORLD.legs===2880,WORLD.regions+'×'+WORLD.routesPerRegion+' routes ×'+WORLD.legsPerRoute+' legs'],
@@ -261,7 +261,7 @@ a.emptyKg<a.mtowKg&&a.rangeKm<=a.cruiseKmh*a.fuelL/a.burnLph&&a.unlockMedals<MED
 ['unique ids',AIRCRAFT.concat(WEATHER).every(x=>{if(ids[x.id])return false;ids[x.id]=1;return true}),'ids unique'],
 ['seasonal calendar',cal.length===48&&cal.slice(0,12).every((x,i)=>
 x.auroraPct>cal[i+24].auroraPct&&x.avgTempC<cal[i+24].avgTempC),
-'768 forecasts; winter aurora>summer, colder']]
+'768 weights; winter aurora>summer, colder']]
 .map(c=>({name:c[0],ok:!!c[1],detail:c[2]}));
 return{ok:checks.every(c=>c.ok),checks}}
 var _alm=null;
@@ -275,7 +275,8 @@ function L(x){return x.toLocaleString('en-US')}
 var t=simulateTraffic('almanac',4096),w=simulateWeather('almanac',4096);
 world.counts=()=>({regions:world.regions,airfields:world.airfields,routes:world.routes,legs:world.legs});
 var data={title:'Aurora Post Almanac',world,aircraft:AIRCRAFT,medals,weatherKinds:WEATHER,traffic,
-counts:{aircraft:AIRCRAFT.length,weatherKinds:WEATHER.length,medals:MEDAL_TOTAL,medalPoints:MEDAL_POINTS,
+counts:{aircraft:AIRCRAFT.length,weatherKinds:WEATHER.length,
+flownWeatherKinds:(root.AP_WORLD||{}).weatherKinds?.length||8,medals:MEDAL_TOTAL,medalPoints:MEDAL_POINTS,
 carriers:CARRIERS.length,regions:world.regions,airfields:world.airfields,routes:world.routes,legs:world.legs,
 seasonalForecasts:SEASONS.length*WORLD.regions*WEATHER.length},
 summary:{fleet:{count:AIRCRAFT.length,
@@ -299,13 +300,13 @@ ringOpenPct:t.ringOpenPct,busiestAirfield:t.busiestAirfield,checksum:t.checksum}
 validation:validate()};
 var cal=seasonalCalendar(),wA=r1(sum(cal.slice(0,12),x=>x.auroraPct)/12),
 sA=r1(sum(cal.slice(24,36),x=>x.auroraPct)/12),rc=root.AP_SYSTEMS.records();
-data.entries=['Ghost rival on every leg · shut ring cracks cargo -12%',
-L(rc.ghosts)+' ghost times · 12 region champions · '+L(rc.certs)+' leg-season certs',
-L(t.flights)+' simulated flights · '+L(t.totalDistanceKm)+' km · '+t.onTimePct+'% on time',
-'4x12x16 weather weights = 768 · 1,440 medals in 7 categories',
-L(w.samples)+' weather samples · flyable '+w.flyablePct+'% · winter aurora '+wA+'% vs summer '+sA+'%',
+data.entries=['Ghost on every leg · shut ring cracks cargo -12%',
+L(rc.ghosts)+' seeded ghosts (2,880x8) · 12 champions · '+L(rc.certs)+' cert slots (2,880x4)',
+L(t.flights)+' simulated traffic flights · '+L(t.totalDistanceKm)+' km · '+t.onTimePct+'% on time',
+'8 flown, 16 almanac weather kinds · 768 weights · 1,440 medals',
+L(w.samples)+' simulated weather samples · flyable '+w.flyablePct+'% · winter aurora '+wA+'% vs '+sA+'%',
 'Fastest: '+data.summary.fleet.fastest.aircraft+' '+data.summary.fleet.fastest.value+' km/h',
-'A ring opens only when your bank matches the aurora current.'];
+'A ring opens only when bank matches the aurora current.'];
 return _alm=data}
 function byId(list,id){for(var i=0;i<list.length;i++) if(list[i].id===id) return list[i];return null}
 root.AP_DATA={

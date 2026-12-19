@@ -1,4 +1,4 @@
-/* flight: bank=aurora tilt opens rings. */
+/* flight: bank=tilt opens rings; auto-rudder straight at tilt, excess steers; Space boost. */
 var RINGS_OPEN_ONLY_WHEN_BANK_MATCHES_AURORA_TILT_WITHIN_12_DEG_AUTOPILOT_PROVES_ALL_2880_LEGS_17460_RINGS_SHUT_RING_CRACKS_CARGO='2880/2880';
 (function(root){'use strict';var M=Math,G=9.81,RING_TOL=.21,RING_PERFECT=.10,TURN_BOOST=1.7,MAX_DT=.25;
  function C(v,lo,hi){return v<lo?lo:(v>hi?hi:v)}function L(a,b,t){return a+(b-a)*t}function N(v){return typeof v==='number'&&isFinite(v)}
@@ -65,13 +65,16 @@ var RINGS_OPEN_ONLY_WHEN_BANK_MATCHES_AURORA_TILT_WITHIN_12_DEG_AUTOPILOT_PROVES
   var gust=GA(s,pr,s._gu);s.gust.x=gust.x;s.gust.y=gust.y;s.gust.z=gust.z;var bt=rollIn*ac.maxBank,pt=pitchIn*ac.maxPitch;if(s.stalled) pt=M.min(pt,-.45);
   s.bank+=(bt-s.bank)*M.min(1,(1.6+1.5*ac.agility)*au/ac.stability*dt);s.bank=C(s.bank+gust.roll*dt*(s.stalled?1.6:1),-1.5,1.5);
   s.pitch+=(pt-s.pitch)*M.min(1,(1.3+1.2*ac.agility)*au*dt);s.pitch=C(s.pitch,-1.05,1.05);
-  var tr=C(G*M.tan(s.bank)/M.max(s.speed,ac.stallSpeed)*TURN_BOOST*ac.agility,-.9,.9);if(s.stalled) tr*=.55;s.heading=wrapAngle(s.heading+(tr+yawIn*.22*au)*dt);
-  var hf=s.fuel>0;var thrust=hf?ac.accel*s.throttle*(inp.boost?1.25:1):0;var dragK=ac.accel/(ac.maxSpeed*ac.maxSpeed)*ac.drag*pr.dragMul;
+  var kk=G/M.max(s.speed,ac.stallSpeed)*TURN_BOOST*ac.agility,tr=C(kk*M.tan(s.bank),-.9,.9);
+  if(!N(inp.yaw)&&!N(inp.rudder)&&s.rings&&s.ringIndex<s.rings.length){var ex=s.bank-s.currentTilt,
+   w=C(1.35-M.abs(ex)/.45,0,1)*C(M.abs(s.currentTilt)*12-.2,0,1);tr=C((1-w)*tr+w*kk*M.tan(ex*.18),-.9,.9)}
+  if(s.stalled) tr*=.55;s.heading=wrapAngle(s.heading+(tr+yawIn*.22*au)*dt);
+  var hf=s.fuel>0;var thrust=hf?ac.accel*s.throttle*(inp.boost?1.75:1):0;var dragK=ac.accel/(ac.maxSpeed*ac.maxSpeed)*ac.drag*pr.dragMul;
   var accel=thrust-dragK*s.speed*s.speed*(.8+.2*s.loadFactor)-G*M.sin(s.pitch)*.62;if(inp.brake) accel-=4.5;
   if(s.landed) accel-=s.speed*.9;s.speed=C(s.speed+accel*dt,0,ac.maxSpeed*1.35);
   s.rpm=hf?.18+s.throttle*.82:M.max(0,s.rpm-dt*.4);if(hf&&!s.landed){s.fuel=M.max(0,s.fuel-(ac.burn||ac.fuelCapacity/840)*
-    (.22+s.throttle*M.sqrt(s.throttle))*dt);if(s.fuel===0&&!s._fw){
-    s._fw=true;s.events.push({type:'fuelEmpty'})}}if(s.speed>ac.maxSpeed*1.12){s._ot+=dt;if(s._ot>1.2){dmg(s,22*dt,'overspeed');
+    (.22+s.throttle*M.sqrt(s.throttle))*(inp.boost?2.2:1)*dt);if(s.fuel===0&&!s._fw){
+    s._fw=true;s.events.push({type:'fuelEmpty'})}}if(s.speed>ac.maxSpeed*1.12&&!inp.boost){s._ot+=dt;if(s._ot>1.2){dmg(s,22*dt,'overspeed');
     if(first) s.events.push({type:'overspeed',speed:s.speed})}}else s._ot=0;var horiz=s.speed*M.cos(s.pitch);var sink=s.stalled?(ss-s.speed)*.55+5:
    M.max(0,ac.stallSpeed*1.15-s.speed)*.22;var cc=ac.climbRate*(.35+s.throttle)*(hf?1:.25);
   s.vspeed=C(s.speed*M.sin(s.pitch)-sink,-42,M.max(6,cc))+gust.y*.3;var vx=M.sin(s.heading)*horiz+wind.x+gust.x*.75;var vz=M.cos(s.heading)*horiz+wind.z+gust.z*.75;

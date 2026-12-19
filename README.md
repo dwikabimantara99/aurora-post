@@ -4,30 +4,30 @@
 current — bank equals the current tilt.** Ride the river of light over twelve regions, match the
 tilt of the current with your bank, and every ring on the leg
 opens. Miss the tilt and the ring stays shut, and hitting a shut ring
-damages your hull. Thread every ring on the leg to deliver the mail;
-run out of hull, or land dead-stick out of fuel, and the leg fails.
+damages your hull. Thread every ring to deliver the mail; hull or fuel gone,
+the leg fails.
 
 ## The numbers are measured, not asserted
 
-- **2,880 legs** — 12 regions × 24 routes × 10 legs, generated
-  from one seed by `game/src/world.js`.
+- **2,880 legs** — **288 ten-leg circuits** (12 regions × 24),
+  over 144 directed airfield pairs (72 unordered), one seed.
 - **17,460 aurora rings** across those legs, each with its own
   current tilt, wind and weather.
-- **48 airfields** with runway heading, elevation, services and
-  hazards; **288 routes** between them.
+- **48 airfields** (4 per region) with runway heading, elevation,
+  services and hazards.
 - **12 aircraft**, from the Lumen Moth trainer to the Ringrider
   tiltwing, each with full performance tables.
 - **1,440 medals** in 7 categories (route postmark/perfection,
   weather×region, weather×aircraft, tilt-band×region,
   aircraft×region and airfield stamps), defined in
-  `game/src/data.js`.
-- **16 weather kinds**, from Crystal Calm to Solar Storm, with
-  turbulence, icing, visibility and score multipliers.
+  `game/src/data.js` (weather rows count almanac kinds, below).
+- **8 flown weather kinds** on legs (clear, fair, overcast, rain,
+  snow, fog, storm, aurora surge); **16 almanac/forecast kinds**
+  (Crystal Calm–Solar Storm) drive forecasts and sims.
 - **A ghost rival races every leg** — 9 named pilots, 8 seeded
-  rivals per leg (2,880 legs checked); the HUD chip shows your
-  ring lead over the fastest ghost, results call GHOST TIME BEATEN/WINS
-  and rank you on a **rival score board** (8 seeded rivals + YOU,
-  deterministic per leg).
+  rivals per leg (**23,040 ghost times**; 11,520 leg-season cert
+  slots = 2,880×4); HUD shows your ring lead over the fastest
+  ghost; results rank you on a **rival score board** (+YOU).
 - **Campaign passport** — 72 missions in 12 chapters (one per
   region, 6 missions each, stamps on the world map); finishing a
   leg stamps its mission and awards a route medal.
@@ -37,15 +37,14 @@ run out of hull, or land dead-stick out of fuel, and the leg fails.
   screen; press `G` to buy it and it applies to your next launch.
 - **Fragile cargo**: hitting a shut ring cracks it (−12%); what
   survives pays a cargo bonus on delivery.
-- **768 seasonal forecasts** — 4 seasons × 12 regions × 16 weather
-  kinds, weighted per region; winter aurora proven stronger than
-  summer (`AP_DATA.validate()`).
-- The shipped autopilot **checks the ring line of every leg in
-  simulation** (`AP_FLIGHT.proveAll`: 2,880/2,880 ring lines
-  passed, 17,460 rings — an autopilot check of the generated
-  ring sequence, not a claim about human flight) and the almanac
-  prints **4,096 simulated traffic flights** and **4,096 weather
-  samples**.
+- **768 seasonal forecast weights** — 4 seasons × 12 regions × 16
+  almanac kinds; winter aurora proven stronger than summer
+  (`AP_DATA.validate()`).
+- The shipped autopilot **checks every leg's ring line in
+  simulation** (`AP_FLIGHT.proveAll`: 2,880/2,880, 17,460 rings;
+  a ring-sequence check, not human flight) and the almanac prints
+  **4,096 simulated traffic flights** and **4,096 simulated
+  weather samples** (seeded sim runs, not constants).
 
 ## Fly it
 
