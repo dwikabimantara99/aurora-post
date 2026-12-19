@@ -1,4 +1,6 @@
-// AURORA POST main: loop, input, launch/finish.
+// AURORA POST main: loop, input, launch/finish; campaign chapter locks
+// (240 legs/chapter), daily contract, passport, ghost rival, medals/payout,
+// proof sweep — 2,880 legs · 25,057 rings · 1,121 medals on menu/results.
 (function(){
 "use strict";
 var canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
@@ -6,12 +8,22 @@ var M=Math,W=canvas.width,H=canvas.height,world=window.AP_WORLD,data=window.AP_D
 flight=window.AP_FLIGHT,render=window.AP_RENDER,audio=window.AP_AUDIO,sys=window.AP_SYSTEMS,profile=null;
 try{profile=sys?sys.deserializeProfile(localStorage.getItem("aurora-post-v1")):null}catch(e){}
 if(sys&&!profile)profile=sys.createProfile("aurora");function save(){try{if(profile)localStorage.setItem("aurora-post-v1",sys.serializeProfile(profile))}catch(e){}}
-var dc0=sys?sys.dailyContracts(new Date().toISOString().slice(0,10),1)[0]:null;function rankName(){return profile?sys.rankFor(profile.medals.count,profile.xp).rank.name:null}
+function rankName(){return profile?sys.rankFor(profile.medals.count,profile.xp).rank.name:null}
 var camp=sys?sys.campaign("aurora"):null;function passport(){if(!camp||!profile)return null;
 var pr=sys.campaignProgress(camp,profile.missionsDone,profile.medals.count);
 return{done:pr.missionsDone,missions:72,chapters:camp.chapters.map((ch,i)=>({
 regionName:ch.regionName,done:pr.chapters[i].done,of:6,
-unlocked:pr.chapters[i].unlocked}))}}
+unlocked:pr.chapters[i].unlocked,reason:pr.chapters[i].lockReason,
+lockReason:pr.chapters[i].lockReason}))}}
+/* Legs are region-major: 240 legs per chapter, in campaign order. */
+function legLock(){var p=passport();if(!p)return null;
+var total=legs().length||2880,idx=((legIndex%total)+total)%total,
+ch=p.chapters[M.min(11,M.floor(idx/240))];
+return ch&&!ch.unlocked?(ch.reason||"chapter locked"):null}
+/* Daily contract after camp: cap region at highest unlocked chapter. */
+var maxRi=0,pp0=passport();
+if(pp0)pp0.chapters.forEach((ch,i)=>{if(ch.unlocked)maxRi=i});
+var dc0=sys?sys.dailyContracts(new Date().toISOString().slice(0,10),1,maxRi)[0]:null;
 var screen="menu",prev="menu",paused=false,tab=0,keys={},mouse={x:W/2,y:H/2,down:false},
 legIndex=0,aircraftIndex=0,proof=null,traffic=null,weatherSim=null,state=null,result=null,
 last=performance.now(),warnUntil=0,bankTgt=0,level=false,wasOpen=false,inpObj={},envObj={};
@@ -22,13 +34,15 @@ return a?a[((aircraftIndex%a.length)+a.length)%a.length]
 function launch(){
 /* Locked aircraft stay locked until their medal gate is met. */
 if(profile&&aircraft().unlockMedals>profile.medals.count){
-screen="menu";return}
+screen="menu";return false}
+/* Locked chapters stay locked until medal/prev-mission gate is met. */
+if(legLock()){screen="menu";return false}
 var leg=currentLeg(),rings=leg&&leg.rings,r=rings&&rings[0];
 if(rings){rings=rings.map((q,i)=>{var f=i?.75:.5;
 return i<2?{...q,tilt:q.tilt*f,tiltRad:q.tiltRad*f,
 r:q.r*(i?1:1.15)}:q});
 leg={...leg,rings};r=rings[0]}
-var r2=(rings&&rings[1])||r,opts={leg,throttle:.85};
+var r2=(rings&&rings[1])||r,opts={leg,throttle:1.0};
 if(r){
 var dx=r.x-r2.x,dz=r.z-r2.z,dl=M.hypot(dx,dz)||1;
 opts.pos={x:r.x+dx/dl*400,y:r.y||220,z:r.z+dz/dl*400};
@@ -41,6 +55,7 @@ bankTgt=opts.bank||0;level=false;wasOpen=false;
 state.rival=sys&&leg?sys.seededRivals(sys.createBoard("aurora"),leg.id,leg.par)
 .sort((a,b)=>a.timeSec-b.timeSec)[0]:null;
 if(audio){audio.unlock&&audio.unlock();audio.ui&&audio.ui()}
+return true
 }
 function finish(ok){
 var leg=(state&&state.leg)||currentLeg();
@@ -200,22 +215,23 @@ ctx.fillStyle="#b8ffe0";ctx.font="600 25px system-ui,sans-serif";
 ctx.fillText("Rings only open when your wings match the aurora current",W/2,196);
 ctx.fillStyle="#ffffff";ctx.font="700 34px system-ui,sans-serif";
 var c=world&&world.counts?world.counts():{};
-ctx.fillText((c.legs||2880).toLocaleString("en-US")+" CHECKED LEGS · "+(c.airfields||48)+" AIRFIELDS · 12 AIRCRAFT · 1,122 MEDALS",W/2,258);
+ctx.fillText((c.legs||2880).toLocaleString("en-US")+" CHECKED LEGS · "+(c.airfields||48)+" AIRFIELDS · 12 AIRCRAFT · 1,121 MEDALS",W/2,258);
 ctx.font="700 24px system-ui,sans-serif";ctx.fillStyle="#8ff5c8";
 /* 2,880/2,880 claimed only after proof finishes. */
 ctx.fillText(proof&&proof.passed>=2880?
-"AUTOPILOT-CHECKED 2,880/2,880 · 17,485 RINGS · GHOST RIVAL EVERY LEG":
+"AUTOPILOT-CHECKED 2,880/2,880 · 25,057 RINGS · GHOST RIVAL EVERY LEG":
 "AUTOPILOT CHECKING LEGS "+(proof?proof.passed+proof.failed:0)+
-"/2,880 · 17,485 RINGS · GHOST RIVAL EVERY LEG",W/2,300);
+"/2,880 · 25,057 RINGS · GHOST RIVAL EVERY LEG",W/2,300);
 ctx.fillStyle="#ffd98a";
 if(dc0)ctx.fillText("DAILY CONTRACT: "+dc0.title+" · "+dc0.legs+" legs · "+dc0.rewardCredits+" cr · RANK "+rankName()+" · PASSPORT "+(passport()||{}).done+"/72",W/2,346);
 ctx.font="500 20px system-ui,sans-serif";ctx.fillStyle="#d7f5e8";
 ctx.fillText("ENTER launch · W/S pitch · A/D bank · Space boost · Shift/Ctrl throttle · X level · C cockpit · M map · B almanac · U mute",W/2,H-118);
 ctx.fillText("Hands off holds last bank · X levels · match ring tilt yourself · boost burns fuel",W/2,H-88);
-var leg=currentLeg();
+var leg=currentLeg(),lk=leg?legLock():null;
 if(leg)ctx.fillText("Leg "+(((legIndex%2880)+2880)%2880+1)+": "+leg.fromName+" → "+leg.toName+" · "+aircraft().name+
 (profile&&aircraft().unlockMedals>profile.medals.count?
 " · LOCKED — needs "+aircraft().unlockMedals+" medals (←/→ change)":"")+
+(lk?" · CHAPTER LOCKED — "+lk:"")+
 (sys?" · "+sys.windReadout(leg.wind).label:""),W/2,H-52)
 }
 function frame(now){
@@ -268,13 +284,15 @@ if(screen==="fly"||screen==="cockpit")paused=true});canvas.addEventListener("mou
 mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height});
 canvas.addEventListener("pointerdown",function(){mouse.down=true;if(audio)audio.unlock&&audio.unlock();
 if(screen==="menu"||screen==="results")launch()});
-addEventListener("mouseup",function(){mouse.down=false});window.AP_GAME={launch,finish,passport,setScreen(s){screen=s},screen(){return screen},
+addEventListener("mouseup",function(){mouse.down=false});window.AP_GAME={launch,finish,passport,legLock,setScreen(s){screen=s},screen(){return screen},
 state(){return state||demoState()},result(){return result},proof(){return proof},
 traffic(){return traffic},weatherSim(){return weatherSim},legIndex(i){if(i!=null)legIndex=i;return legIndex}};
 var q=new URLSearchParams(location.search);if(q.get("leg"))legIndex=+q.get("leg")||0;
 if(q.get("screen")){
 screen=q.get("screen");
-if(screen==="fly"||screen==="cockpit"){launch();screen=q.get("screen")}
+/* A rejected launch (locked aircraft/chapter) stays on menu:
+   the query must not overwrite the refusal with fly/cockpit. */
+if(screen==="fly"||screen==="cockpit"){if(launch())screen=q.get("screen")}
 if(["menu","fly","cockpit","map","almanac"].indexOf(screen)<0)screen="menu"
 }
 requestAnimationFrame(frame);var proofIdx=0,proofTimer=setInterval(function(){

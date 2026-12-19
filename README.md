@@ -1,4 +1,4 @@
-# AURORA POST — rings open only when your wings match the aurora current · 2,880 autopilot-checked legs · 17,485 rings · ghost rival every leg
+# AURORA POST — rings open only when your wings match the aurora current · 2,880 autopilot-checked legs · 25,057 rings · 1,121 medals · ghost rival every leg
 
 **Aurora rings only open when your wings match the aurora
 current — bank equals the current tilt.** Ride the river of light over twelve regions, match the
@@ -15,25 +15,30 @@ empty fuel, and the leg fails.
   over 144 directed airfield pairs (72 unordered), one seed:
   **20 leg variants per directed pair on average** (measured
   range 11–32 per pair, not exactly 20 each).
-- **17,485 aurora rings** across those legs, each with its own
-  current tilt, wind and weather.
+- **25,057 aurora rings** across those legs, each with its own
+  current tilt, wind and weather. Each leg carries 5–13 rings,
+  paced along the route so every tilt change arrives as its own
+  beat between departure and the final ring.
 - **48 airfields** (4 per region) with runway heading, elevation,
   services and hazards.
 - **12 aircraft**, from the Lumen Moth trainer to the Ringrider
   tiltwing, each with full performance tables. The almanac prints
   flown cruise (the flight model's normalised speed, not the spec
   sheet): the starter Lumen Moth flies **196 km/h cruise, 245 max**.
-- **1,122 medals** in 7 categories, counted as combinations that
+- **1,121 medals** in 7 categories, counted as combinations that
   actually occur in the 2,880 legs (measured, not factorised):
-  route postmark 288 + route perfection 288 + weather×region 94
+  route postmark 288 + route perfection 288 + weather×region 93
   + weather×aircraft 96 + tilt-band×region 68 (award key
-  `round(tilt/10)*10` + region over all 17,485 rings) +
-  aircraft×region 144 + airfield stamps 144 = **1,122**, drawn
+  `round(tilt/10)*10` + region over all 25,057 rings) +
+  aircraft×region 144 + airfield stamps 144 = **1,121**, drawn
   as earned/total
   bars on the results screen from the live medal ledger.
 - **8 flown weather kinds** on legs (clear, fair, overcast, rain,
-  snow, fog, storm, aurora surge); **16 almanac/forecast kinds**
-  (Crystal Calm–Solar Storm) drive forecasts and sims.
+  snow, fog, storm, aurora); **16 almanac/forecast kinds**
+  (Crystal Calm–Solar Storm) drive forecasts and sims. Where the
+  game names weather systems such as breeze or thermal, that is a
+  separate vocabulary from weather kinds: 8 kinds are flown on
+  legs and 16 kinds appear in the almanac/forecast.
 - **A ghost rival races every leg** — 9 named pilots, 8 seeded
   rivals per leg (**23,040 ghost times**; 11,520 leg-season cert
   slots = 2,880×4); HUD shows your ring lead over the fastest
@@ -54,7 +59,7 @@ empty fuel, and the leg fails.
   screen; press `G` to buy it and it applies to your next launch.
   Achievement stats are fed by each successful delivery: distinct
   routes completed (route postmarks), storm-weather legs, night
-  legs (aurora-surge weather or Nocturne Highlands), and chapters
+  legs (aurora weather or Nocturne Highlands), and chapters
   with all 6 missions stamped. Every upgrade changes a number the
   flight model integrates — including Radio, which lowers the
   stability divisor for quicker bank response (−5%/tier), and
@@ -71,8 +76,8 @@ empty fuel, and the leg fails.
   almanac kinds; winter aurora proven stronger than summer
   (`AP_DATA.validate()`).
 - The shipped autopilot **checks every leg's ring line in
-  simulation** (`AP_FLIGHT.proveAll`: 2,880/2,880, 17,485 rings;
-  2,879 pass first attempt, 1 on retry, 0 need a fleet fallback),
+  simulation** (`AP_FLIGHT.proveAll`: 2,880/2,880 legs pass,
+  25,057 rings),
   and re-runs in the background in the browser (paused while you
   fly and on the results screen; the menu shows the running count
   and only claims 2,880/2,880 once the check has finished). The
@@ -108,7 +113,7 @@ Flight model with stall, gusts, fuel and hull; procedural world
 with terrain, rivers, towns and runways; chase and cockpit views
 with lit instruments (altitude, speed, heading, attitude, VSI) —
 on the last ring the cockpit flies final approach, runway centred
-ahead under a FINAL RWY callout;
+ahead under a LAST RING callout;
 world map with campaign passport and almanac screens; daily
 contracts and pilot ranks; results with medals, rival score board,
 payout, achievements and upgrades; fully procedural WebAudio

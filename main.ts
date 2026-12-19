@@ -14,10 +14,10 @@
 // competition's own: at most 163840 bytes of readable source text,
 // at most four screenshots of 262144 bytes each, at most 993 staged
 // files and 50331648 staged bytes in total. The game packs in
-// the systems its screenshots show: 2880 autopilot-checked legs, 17485
+// the systems its screenshots show: 2880 autopilot-checked legs, 25057
 // aurora rings that only open when the wings match the current, a
 // ghost rival on every leg, fragile cargo, seasonal forecasts,
-// traffic and weather simulations, and 1122 medals.
+// traffic and weather simulations, and 1121 medals.
 //
 // Staging is a plain recursive copy. Symbolic links and anything
 // that is neither a file nor a directory abort the build, because

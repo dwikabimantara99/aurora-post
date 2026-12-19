@@ -2,38 +2,36 @@
    2,880 legs of tilted rings; counts() and validate() check the totals. */
 (function(){
 'use strict';
-var root=typeof window!=='undefined'?window:globalThis;
-var M=Math;
-var DEG=M.PI/180;
-function clamp(v,lo,hi){return v<lo?lo:v>hi?hi:v}
-function round1(v){return M.round(v*10)/10}
-function pad2(n){return(n<10?'0':'')+n}
-function slug(s){return s.toLowerCase().replace(/[^a-z0-9]+/g,'-')}
-function headingVec(deg){var r=deg*DEG;return{x:M.sin(r),z:M.cos(r)}}
-function bearingOf(dx,dz){return(M.atan2(dx,dz)/DEG+360)%360}
+var root=typeof window!='undefined'?window:globalThis;
+var{round:rd,imul:im,abs:ab,sin:sn,floor:fl,max:mx,sqrt:sq,cos,PI,min}=Math;
+var DEG=PI/180;
+var clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v,round1=v=>rd(v*10)/10,
+pad2=n=>(n<10?'0':'')+n,slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-'),
+headingVec=deg=>{var r=deg*DEG;return{x:sn(r),z:cos(r)}},
+bearingOf=(dx,dz)=>(Math.atan2(dx,dz)/DEG+360)%360;
 function hashSeed(str){
  var h=1779033703^str.length,i;
  for(i=0;i<str.length;i++){
-    h=M.imul(h^str.charCodeAt(i),3432918353);h=(h<<13)|(h >>> 19)
+    h=im(h^str.charCodeAt(i),3432918353);h=(h<<13)|(h>>>19)
  }
- h=M.imul(h^(h >>> 16),2246822507);h=M.imul(h^(h >>> 13),3266489909);
- return(h^(h >>> 16)) >>> 0
+ h=im(h^(h>>>16),2246822507);h=im(h^(h>>>13),3266489909);
+ return(h^(h>>>16))>>>0
 }
 function makeRng(seed){
- var a=(typeof seed==='number'?seed >>> 0:hashSeed(String(seed)))||1;
+ var a=(typeof seed=='number'?seed>>>0:hashSeed(String(seed)))||1;
  function next(){
-    a=(a+0x6D2B79F5) >>> 0;
-    var t=M.imul(a^(a >>> 15),a|1);t^=t+M.imul(t^(t >>> 7),t|61);
-    return((t^(t >>> 14)) >>> 0)/4294967296
+    a=(a+0x6D2B79F5)>>>0;
+    var t=im(a^(a>>>15),a|1);t^=t+im(t^(t>>>7),t|61);
+    return((t^(t>>>14))>>>0)/4294967296
  }
  return{next,
-    range(lo,hi){return lo+next()*(hi-lo)},
-    int(lo,hi){return lo+M.floor(next()*(hi-lo+1))},
-    pick(arr){return arr[M.floor(next()*arr.length)]},
-    chance(p){return next()<p},
+    range:(lo,hi)=>lo+next()*(hi-lo),
+    int:(lo,hi)=>lo+fl(next()*(hi-lo+1)),
+    pick:arr=>arr[fl(next()*arr.length)],
+    chance:p=>next()<p,
     shuffle(arr){
       for(var i=arr.length-1;i>0;i--){
-        var j=M.floor(next()*(i+1)),t=arr[i];arr[i]=arr[j];arr[j]=t
+        var j=fl(next()*(i+1)),t=arr[i];arr[i]=arr[j];arr[j]=t
       }
       return arr
     },
@@ -46,20 +44,20 @@ function makeRng(seed){
     },
     sample(arr,n){
       var idx=arr.map((_,i)=>i);this.shuffle(idx);
-      return idx.slice(0,M.min(n,arr.length)).sort((x,y)=>x-y)
+      return idx.slice(0,min(n,arr.length)).sort((x,y)=>x-y)
         .map(i=>arr[i])
     }
  }
 }
-function subRng(seed,tag){return makeRng(hashSeed(String(seed)+':'+tag))}
+var subRng=(seed,tag)=>makeRng(hashSeed(String(seed)+':'+tag));
 function lattice(ix,iz,seed){
- var h=M.imul(ix,374761393)^M.imul(iz,668265263)^seed;
- h=M.imul(h^(h >>> 13),1274126177);
- return((h^(h >>> 16)) >>> 0)/4294967295
+ var h=im(ix,374761393)^im(iz,668265263)^seed;
+ h=im(h^(h>>>13),1274126177);
+ return((h^(h>>>16))>>>0)/4294967295
 }
-function smooth(t){return t*t*(3-2*t)}
+var smooth=t=>t*t*(3-2*t);
 function valueNoise(x,z,seed){
- var ix=M.floor(x),iz=M.floor(z),fx=x-ix,fz=z-iz;
+ var ix=fl(x),iz=fl(z),fx=x-ix,fz=z-iz;
  var a=lattice(ix,iz,seed),b=lattice(ix+1,iz,seed);
  var c=lattice(ix,iz+1,seed),d=lattice(ix+1,iz+1,seed),u=smooth(fx),v=smooth(fz);
  return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v
@@ -82,10 +80,8 @@ var WEATHER={};
  ['fog','Fog',2.2,.10,.2,.15,1.15,90,260],
  ['storm','Storm',5,.85,1,.25,1.18,300,600],
  ['aurora','Aurora surge',38,.15,0,0,1.22,2600,3400]
-].forEach(w=>{
- WEATHER[w[0]]={label:w[1],visKm:w[2],turbulence:w[3],precip:w[4],
-    icing:w[5],ringFactor:w[6],cloudBase:[w[7],w[8]]}
-});
+].forEach(w=>WEATHER[w[0]]={label:w[1],visKm:w[2],turbulence:w[3],precip:w[4],
+    icing:w[5],ringFactor:w[6],cloudBase:[w[7],w[8]]});
 var REGION_DEFS=[
  ['Vesperine Tundra','tundra','subpolar',180,260,.15,.10,30000,-20,-14,315,14,-6,'packed gravel',[18,22,20,6,18,10,3,3],['#8fa3a8','#7ef0c9','#16283d'],['whiteout drift','caribou on strip','frost heave'],'Fly when light leans.'],
  ['Kallovar Fjords','fjord coast','maritime',60,780,.75,0,22000,0,10,250,18,3,'shore gravel',[10,18,24,22,8,12,5,1],['#4d6b74','#ffd479','#101f2e'],['fjord downdraft','sea fog bank','gull flock'],'Letters cross cold water.'],
@@ -99,11 +95,9 @@ var REGION_DEFS=[
  ['Cindermere Canyon','canyon','arid high',760,860,.85,.15,21000,-50,-16,160,13,19,'red gravel',[40,30,12,6,2,3,5,2],['#8a5a44','#ffc46b','#261826'],['rotor turbulence','rockfall','thermal sink'],'Canyon reads mail first.'],
  ['Lumenlake Basin','lake country','boreal wet',210,340,.25,0,25000,150,4,300,10,4,'gravel',[16,24,22,12,12,10,2,2],['#46655e','#b8f2c9','#122636'],['lake fog','loon flock','rime icing'],'Thousand mirrors, one route.'],
  ['Nocturne Highlands','high moor','alpine',980,920,.80,.05,23000,-35,26,320,19,-4,'stone slabs',[12,20,22,10,18,10,4,4],['#5d5a72','#c9a8ff','#141126'],['mountain wave','rime icing','sudden fog'],'Night sorts the mail.']
-].map(d=>{
- return{name:d[0],biome:d[1],climate:d[2],base:d[3],relief:d[4],ridge:d[5],
+].map(d=>({name:d[0],biome:d[1],climate:d[2],base:d[3],relief:d[4],ridge:d[5],
     dune:d[6],scale:d[7],water:d[8],tiltBias:d[9],windDir:d[10],windKt:d[11],
-    temp:d[12],surface:d[13],wx:d[14],palette:d[15],hazards:d[16],motto:d[17]}
-});
+    temp:d[12],surface:d[13],wx:d[14],palette:d[15],hazards:d[16],motto:d[17]}));
 var SERVICES=['fuel','hangar','repair shop','mail depot','weather station',
  'beacon','lodging','cargo crane','de-icing rig','radio room'];
 var CARGO=['letters','medicine','film reels','seed grain','machine parts',
@@ -115,16 +109,16 @@ var NAME_CODA=['brook','crest','dale','fell','gard','haven','holm','kirk',
 var FIELD_SUFFIX=['Field','Strip','Landing','Post','Haven','Aerodrome'];
 var ROUTE_WORD=['Aurora','Lantern','Post','Meridian','Comet','Solstice'];
 var ROUTE_KIND=['Circuit','Run','Loop','Line'];
-var REGION_RADIUS=46000,GRID_DX=98000,GRID_DZ=92000,PAR_CRUISE_MS=88;
+var REGION_RADIUS=46000,GRID_DX=98000,GRID_DZ=92000,PAR_CRUISE_MS=100;
 function rawHeight(region,x,z){
  var d=region.def,s=region.terrainSeed,nx=x/d.scale,nz=z/d.scale;
  var rolling=fbm(nx,nz,s,4);
- var ridgeN=1-M.abs(2*fbm(nx*.7+13.1,nz*.7-7.3,s^0x9e3779b9,3)-1);
- var dune=M.sin((x*.62+z*.78)/(d.scale*.16)+rolling*5);
+ var ridgeN=1-ab(2*fbm(nx*.7+13.1,nz*.7-7.3,s^0x9e3779b9,3)-1);
+ var dune=sn((x*.62+z*.78)/(d.scale*.16)+rolling*5);
  var h=d.base+(rolling-.5)*d.relief*1.1
     +d.ridge*d.relief*.85*ridgeN*ridgeN+d.dune*d.relief*.22*dune;
  var dx=x-region.center.x,dz=z-region.center.z;
- var edge=clamp((M.sqrt(dx*dx+dz*dz)-REGION_RADIUS*.82)/(REGION_RADIUS*.55),0,1);
+ var edge=clamp((sq(dx*dx+dz*dz)-REGION_RADIUS*.82)/(REGION_RADIUS*.55),0,1);
  var rim=d.water>-15?d.water-28:d.base*.45;
  return clamp(h+(rim-h)*smooth(edge),-80,2800)
 }
@@ -132,7 +126,7 @@ function makeTerrainHeight(region,pads){
  return function(x,z){
     var h=rawHeight(region,x,z),i,dx,dz,dist;
     for(i=0;i<pads.length;i++){
-      dx=x-pads[i].x;dz=z-pads[i].z;dist=M.sqrt(dx*dx+dz*dz);
+      dx=x-pads[i].x;dz=z-pads[i].z;dist=sq(dx*dx+dz*dz);
       if(dist<1500) h+=(pads[i].elevation-h)*smooth(clamp((1500-dist)/1150,0,1))
     }
     return h
@@ -140,8 +134,8 @@ function makeTerrainHeight(region,pads){
 }
 function auroraTiltAt(region,x,z){
  var p=region.auroraPhase;
- return clamp(region.def.tiltBias+12*M.sin(x/1500+p)
-    +8*M.cos(z/1200-p*1.7)+5*M.sin((x+z)/700+p*.6),-40,40)
+ return clamp(region.def.tiltBias+12*sn(x/1500+p)
+    +8*cos(z/1200-p*1.7)+5*sn((x+z)/700+p*.6),-40,40)
 }
 function placeName(rng){
  var name=rng.pick(NAME_ONSET)+rng.pick(['a','e','i','o','u']);
@@ -160,15 +154,15 @@ function buildAirfields(region,seed,usedNames,usedCodes){
  var rng=subRng(seed,'fields:'+region.id),fields=[],pads=[],slotAngle=rng.range(0,360),k;
  for(k=0;k<4;k++){
     var ang=(slotAngle+k*90+rng.range(-20,20))*DEG,dist=rng.range(5100,9900);
-    var x=M.round(region.center.x+M.sin(ang)*dist);
-    var z=M.round(region.center.z+M.cos(ang)*dist);
+    var x=rd(region.center.x+sn(ang)*dist);
+    var z=rd(region.center.z+cos(ang)*dist);
     var place=placeName(rng),guard=0;
     while(usedNames[place]&&guard++<80) place=placeName(rng);
     usedNames[place]=true;var code=airfieldCode(rng,place,region,usedCodes);
     var tier=k===0?'hub':(k===3?'strip':'field');
-    var elevation=M.round(M.max(rawHeight(region,x,z),region.def.water+16,10));
+    var elevation=rd(mx(rawHeight(region,x,z),region.def.water+16,10));
     pads.push({x,z,elevation});
-    var rwy=((M.round((region.def.windDir+rng.range(-25,25))/10)*10)%360+360)%360;
+    var rwy=((rd((region.def.windDir+rng.range(-25,25))/10)*10)%360+360)%360;
     var services=rng.sample(SERVICES,tier==='hub'?9:tier==='field'?6:3);
     if(services.indexOf('mail depot')<0) services.push('mail depot');
     if(tier!=='strip'&&services.indexOf('fuel')<0) services.push('fuel');
@@ -178,10 +172,10 @@ function buildAirfields(region,seed,usedNames,usedCodes){
       x,z,y:elevation,elevation,
       runway:{heading:rwy,width:tier==='hub'?30:22,surface:region.def.surface,
         length:tier==='hub'?rng.int(1150,1500):tier==='field'?rng.int(800,1150):rng.int(520,800),
-        designation:pad2(M.round(rwy/10)%36||36)+'/'+pad2((M.round(rwy/10)+18)%36||36)},
+        designation:pad2(rd(rwy/10)%36||36)+'/'+pad2((rd(rwy/10)+18)%36||36)},
       services,hazards:rng.sample(region.def.hazards,rng.int(1,2)),
       population:tier==='hub'?rng.int(900,4200):tier==='field'?rng.int(180,900):rng.int(25,180),
-      towerFreq:M.round((118+rng.int(0,72)*.25)*100)/100,
+      towerFreq:rd((118+rng.int(0,72)*.25)*100)/100,
       mailPerDay:tier==='hub'?rng.int(140,420):rng.int(15,140)
     })
  }
@@ -191,7 +185,7 @@ function buildAirfields(region,seed,usedNames,usedCodes){
 }
 function buildLeg(region,route,index,from,to,rng){
  var dx=to.x-from.x,dz=to.z-from.z;
- var straight=M.sqrt(dx*dx+dz*dz),heading=bearingOf(dx,dz);
+ var straight=sq(dx*dx+dz*dz),heading=bearingOf(dx,dz);
  var perp=headingVec(heading+90),bow=rng.range(-.20,.20)*straight;
  var ctrl={x:(from.x+to.x)/2+perp.x*bow,z:(from.z+to.z)/2+perp.z*bow};
  function pathAt(t){
@@ -201,53 +195,53 @@ function buildLeg(region,route,index,from,to,rng){
  }
  var pathLength=0,prev=pathAt(0),i,p;
  for(i=1;i<=24;i++){p=pathAt(i/24);
-    pathLength+=M.sqrt((p.x-prev.x)*(p.x-prev.x)+(p.z-prev.z)*(p.z-prev.z));prev=p}
+    pathLength+=sq((p.x-prev.x)*(p.x-prev.x)+(p.z-prev.z)*(p.z-prev.z));prev=p}
  var weatherKind=WEATHER_KINDS[rng.weighted(region.def.wx)],wx=WEATHER[weatherKind];
  var windDir=((region.def.windDir+rng.range(-38,38))%360+360)%360;
- var windKt=M.max(2,region.def.windKt*rng.range(.45,1.65)*(weatherKind==='storm'?1.7:1));
+ var windKt=mx(2,region.def.windKt*rng.range(.45,1.65)*(weatherKind==='storm'?1.7:1));
  var windMs=windKt*.514444,toward=headingVec(windDir+180);
  var windVec={x:toward.x*windMs,z:toward.z*windMs},along=headingVec(heading);
  var headwind=-(windVec.x*along.x+windVec.z*along.z);
  var crosswind=windVec.x*perp.x+windVec.z*perp.z;
- var ringCount=clamp(M.round(pathLength/2100),5,9);
+ var ringCount=clamp(rd(pathLength/1400),5,13);
  var cruise=rng.range(240,440),rings=[],tiltSum=0,tiltSwing=0,lastTilt=null;
  for(i=0;i<ringCount;i++){
     var t=(i+1)/(ringCount+1);p=pathAt(t);
-    var ground=M.max(region.terrainHeight(p.x,p.z),region.def.water);
-    var profile=from.elevation+(to.elevation-from.elevation)*t+M.sin(M.PI*t)*cruise;
-    var y=M.round(clamp(M.max(profile,ground+160),60,3400));
+    var ground=mx(region.terrainHeight(p.x,p.z),region.def.water);
+    var profile=from.elevation+(to.elevation-from.elevation)*t+sn(PI*t)*cruise;
+    var y=rd(clamp(mx(profile,ground+160),60,3400));
     var tilt=round1(clamp(auroraTiltAt(region,p.x,p.z)*(weatherKind==='aurora'?1.15:1),-42,42));
-    if(lastTilt!==null) tiltSwing+=M.abs(tilt-lastTilt);
-    lastTilt=tilt;tiltSum+=M.abs(tilt);
-    var ahead=pathAt(M.min(1,t+.02));
-    rings.push({x:M.round(p.x),y,z:M.round(p.z),
-      r:M.round(clamp(rng.range(48,64)*wx.ringFactor,40,78)),
-      tilt,tiltRad:M.round(tilt*DEG*10000)/10000,
-      heading:M.round(bearingOf(ahead.x-p.x,ahead.z-p.z)),clearance:y-M.round(ground)})
+    if(lastTilt!==null) tiltSwing+=ab(tilt-lastTilt);
+    lastTilt=tilt;tiltSum+=ab(tilt);
+    var ahead=pathAt(min(1,t+.02));
+    rings.push({x:rd(p.x),y,z:rd(p.z),
+      r:rd(clamp(rng.range(48,64)*wx.ringFactor,40,78)),
+      tilt,tiltRad:rd(tilt*DEG*10000)/10000,
+      heading:rd(bearingOf(ahead.x-p.x,ahead.z-p.z)),clearance:y-rd(ground)})
  }
  // Par: headwind-corrected cruise + allowances.
- var par=M.round(pathLength/clamp(PAR_CRUISE_MS-headwind,52,118)
+ var par=rd(pathLength/clamp(PAR_CRUISE_MS-headwind,52,130)
     *(1+wx.turbulence*.10+wx.precip*.05)+ringCount*6
-    +M.abs(to.elevation-from.elevation)/9);
- var difficulty=clamp(M.round(1+(tiltSum/ringCount)/22+tiltSwing/80
+    +ab(to.elevation-from.elevation)/9);
+ var difficulty=clamp(rd(1+(tiltSum/ringCount)/22+tiltSwing/80
     +windKt/30+wx.turbulence*1.2+region.def.ridge*.5),1,5);
  var hazards=rng.sample(region.def.hazards,rng.int(1,2));
  if(wx.icing>.2&&hazards.indexOf('rime icing')<0) hazards.push('rime icing');
- if(M.abs(crosswind)>7) hazards.push('strong crosswind');
+ if(ab(crosswind)>7) hazards.push('strong crosswind');
  return{
     id:route.id+'-l'+pad2(index+1),route:route.id,index,region:region.id,
     from:from.id,to:to.id,fromName:from.name,toName:to.name,
-    rings,heading:M.round(heading),
-    distance:M.round(pathLength),distanceKm:round1(pathLength/1000),
-    wind:{dir:M.round(windDir),speed:round1(windMs),kt:round1(windKt),
+    rings,heading:rd(heading),
+    distance:rd(pathLength),distanceKm:round1(pathLength/1000),
+    wind:{dir:rd(windDir),speed:round1(windMs),kt:round1(windKt),
       gustKt:round1(windKt*rng.range(1.25,1.7)),x:round1(windVec.x),z:round1(windVec.z),
       headwind:round1(headwind),crosswind:round1(crosswind)},weather:weatherKind,
     weatherDetail:{label:wx.label,visibilityKm:wx.visKm,
       turbulence:wx.turbulence,precip:wx.precip,icing:wx.icing,
-      cloudBase:M.round(rng.range(wx.cloudBase[0],wx.cloudBase[1])),
-      tempC:M.round(region.def.temp+rng.range(-5,5)-M.max(from.elevation,to.elevation)/220)},
+      cloudBase:rd(rng.range(wx.cloudBase[0],wx.cloudBase[1])),
+      tempC:rd(region.def.temp+rng.range(-5,5)-mx(from.elevation,to.elevation)/220)},
     par,difficulty,hazards,
-    reward:M.round(60+difficulty*45+ringCount*12+pathLength/270)
+    reward:rd(60+difficulty*45+ringCount*12+pathLength/270)
  }
 }
 function circuitStops(rng,start){
@@ -285,7 +279,7 @@ function buildRoutes(region,fields,seed){
       route.par+=leg.par;route.reward+=leg.reward;diffSum+=leg.difficulty
     }
     route.distanceKm=round1(route.distance/1000);
-    route.difficulty=clamp(M.round(diffSum/10),1,5);routes.push(route)
+    route.difficulty=clamp(rd(diffSum/10),1,5);routes.push(route)
  }
  region.routeIds=routes.map(rt=>rt.id);
  return routes
@@ -302,9 +296,9 @@ function generate(seed){
     var rng=subRng(seed,'region:'+i);
     var region={id:slug(def.name),name:def.name,biome:def.biome,motto:def.motto,palette:def.palette,hazards:def.hazards,
       tiltBias:def.tiltBias,prevailingWind:{dir:def.windDir,kt:def.windKt},
-      center:{x:(i%4-1.5)*GRID_DX,z:(M.floor(i/4)-1)*GRID_DZ},
+      center:{x:(i%4-1.5)*GRID_DX,z:(fl(i/4)-1)*GRID_DZ},
       radius:REGION_RADIUS,def,terrainSeed:hashSeed(String(seed)+':terrain:'+i),
-      auroraPhase:rng.range(0,M.PI*2),airfieldIds:[],routeIds:[],
+      auroraPhase:rng.range(0,PI*2),airfieldIds:[],routeIds:[],
       capital:null,terrainHeight:null};
     regions.push(region);regionMap[region.id]=region;
     var fields=buildAirfields(region,seed,usedNames,usedCodes);
@@ -319,12 +313,10 @@ function generate(seed){
     minZ:-GRID_DZ-REGION_RADIUS,maxZ:GRID_DZ+REGION_RADIUS};
  return AP_WORLD
 }
-function resolveRegion(ref){
- if(ref&&typeof ref==='object') return ref;
- return typeof ref==='number'?regions[ref]||null:regionMap[ref]||null
-}
+var resolveRegion=ref=>ref&&typeof ref=='object'?ref:
+ typeof ref=='number'?regions[ref]||null:regionMap[ref]||null;
 function counts(){
- var rings=0;legs.forEach(leg=>{rings+=leg.rings.length});
+ var rings=0;legs.forEach(leg=>rings+=leg.rings.length);
  return{regions:regions.length,airfields:airfields.length,routes:routes.length,
     legs:legs.length,rings,routesPerRegion:24,
     legsPerRoute:10,structure:'12x24 routes x10 legs = 2880 legs',seed:AP_WORLD.seed}
@@ -336,12 +328,12 @@ function validate(){
  check(routes.length===288&&legs.length===2880,'routes/legs');
  regions.forEach(region=>{
     check(region.airfieldIds.length===4&&region.routeIds.length===24,region.id+' counts');
-    check(typeof region.terrainHeight==='function',region.id+' terrain')
+    check(typeof region.terrainHeight=='function',region.id+' terrain')
  });
  airfields.forEach(f=>{
     check(!seen[f.id]&&!seen['c:'+f.code]&&!seen['n:'+f.name],'dup '+f.id);
     seen[f.id]=seen['c:'+f.code]=seen['n:'+f.name]=true;
-    check(M.abs(regionMap[f.region].terrainHeight(f.x,f.z)-f.elevation)<1,f.id+' pad');
+    check(ab(regionMap[f.region].terrainHeight(f.x,f.z)-f.elevation)<1,f.id+' pad');
     check(f.runway.heading>=0&&f.runway.heading<360,f.id+' rwy')
  });
  routes.forEach(route=>{
@@ -352,10 +344,10 @@ function validate(){
       visited[leg.from]=true;
       check(leg.region===route.region&&leg.from!==leg.to,leg.id+' endpoints');
       if(i>0) check(route.legs[i-1].to===leg.from,leg.id+' continuity');
-      check(leg.rings.length>=5&&leg.rings.length<=9,leg.id+' rings');
+      check(leg.rings.length>=5&&leg.rings.length<=13,leg.id+' rings');
       check(leg.distance>0&&leg.par>0&&WEATHER_KINDS.indexOf(leg.weather)>=0,leg.id+' data');
       leg.rings.forEach(ring=>{
-        check(M.abs(ring.tilt)<=42&&ring.r>=40&&ring.r<=80,leg.id+' ring bounds');
+        check(ab(ring.tilt)<=42&&ring.r>=40&&ring.r<=80,leg.id+' ring bounds');
         check(ring.clearance>=100,leg.id+' clearance '+ring.clearance)
       })
     });
@@ -367,10 +359,10 @@ var AP_WORLD={
  regions,airfields,routes,legs,
  seed:DEFAULT_SEED,bounds:null,parCruiseMs:PAR_CRUISE_MS,
  weatherKinds:WEATHER_KINDS.slice(),generate,counts,validate,
- routeById(id){return routeMap[id]||legMap[id]||null},
- legById(id){return legMap[id]||null},
- airfieldById(id){return fieldMap[id]||null},
- regionById(id){return resolveRegion(id)},
+ routeById:id=>routeMap[id]||legMap[id]||null,
+ legById:id=>legMap[id]||null,
+ airfieldById:id=>fieldMap[id]||null,
+ regionById:id=>resolveRegion(id),
  regionAt(x,z){
     var best=null,bestD=Infinity;
     regions.forEach(region=>{
