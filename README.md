@@ -7,7 +7,8 @@ opens. Miss the tilt and the ring stays shut: hitting a shut ring
 damages your hull and cracks the cargo. **Threading the final ring
 ends the leg in a successful delivery immediately — there is no
 landing or rollout to fly afterwards.** Hull gone, or landed with
-empty fuel, and the leg fails.
+empty fuel, and the leg fails. The first two rings of each leg are
+warm-up: gentler tilt, wider mouth, labelled WARM-UP in flight.
 
 ## The numbers are measured, not asserted
 
