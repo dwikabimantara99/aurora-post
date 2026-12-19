@@ -1,4 +1,4 @@
-// AURORA POST main: bank=current ±12° rings; passport, ghost board, payout/achievements/upgrades (G buys next).
+// AURORA POST main: bank=current ±12° rings, passport, board, payout/upgrades, persistent profile.
 (function(){
 "use strict";
 var canvas=document.getElementById("game"),ctx=canvas.getContext("2d");

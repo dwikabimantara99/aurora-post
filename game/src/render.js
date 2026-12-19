@@ -1,4 +1,4 @@
-// AURORA POST: chase/cockpit/map/results, bank=current ±12° rings, ghost board, cargo, passport 72/12, payout/achievements/upgrades, 2,880 legs.
+// AURORA POST renderer: bank=current ±12°, passport, board, 2,880 legs.
 (function(){'use strict';var root=typeof window!=='undefined'?window:globalThis;
 var C={ink:'#07131f',teal:'#0e4d5c',teal2:'#12707e',aqua:'#2ee6c8',gold:'#ffc94d',
 gold2:'#ff9d2e',cream:'#fff3d6',magenta:'#ff3d8a',magenta2:'#c2187a',red:'#ff4b4b',
@@ -293,7 +293,12 @@ if(s.rival){var gd=s.ringIndex-s.ringsTotal*M.min(1,s.time/(s.rival.timeSec||1))
 chip.push('GHOST '+String(s.rival.pilot).toUpperCase()+' '+M.abs(gd).toFixed(1)+' RINGS '+(gd>=0?'BEHIND':'AHEAD'))}
 if(chip.length){var ct=chip.join('   •   ');c.font='900 '+(H*.026)+'px '+FONT;
 var cw=c.measureText(ct).width+36;panel(c,W*.5-cw/2,H*.185,cw,H*.045,10,'rgba(5,22,34,.66)');
-txt(c,ct,W*.5,H*.208,H*.026,C.muted)}var bw=W*.205,by=H*.79;panel(c,px,by,bw,H*.185,14);
+txt(c,ct,W*.5,H*.208,H*.026,C.muted)}
+var sys=root.AP_SYSTEMS;
+if(sys&&!s.demo){var msg='📻 '+sys.chatter('aurora',s.weather==='storm'?'storm':aligned?'ring':'aurora',{wind:s.windSpeed|0,rings:s.ringIndex,tilt:s.tilt|0});
+c.font='900 '+(H*.022)+'px '+FONT;var mw=c.measureText(msg).width+32;
+panel(c,W*.5-mw/2,H*.238,mw,H*.038,9);txt(c,msg,W*.5,H*.258,H*.022,C.cream)}
+var bw=W*.205,by=H*.79;panel(c,px,by,bw,H*.185,14);
 [['FUEL',s.fuel,s.fuel<.22?C.red:C.aqua],['HULL',s.hull,s.hull<.35?C.red:C.green],
 ['CARGO',s.cargo,s.cargo<.5?C.red:C.magenta],['THROTTLE',s.throttle,C.gold]]
 .forEach((row,i)=>{var ry=by+H*(.026+i*.043);
@@ -330,8 +335,8 @@ poly(c,[[txp,ty-gh*.2],[txp+9,ty],[txp,ty+gh*.2],[txp-9,ty]],C.magenta);
 c.save();c.translate(toX(s.bank),ty);c.rotate(clamp(s.bank,-45,45)*M.PI/180);
 poly(c,[[-gw*.055,0],[0,-gh*.1],[gw*.055,0],[0,gh*.07]],
 aligned?C.green:C.gold);c.restore();if(s.warning&&M.sin(t*7)>-.95){
-panel(c,W*.5-W*.14,H*.245,W*.28,H*.055,10,'rgba(120,10,20,.88)',C.red);
-txt(c,'⚠ '+String(s.warning).toUpperCase(),W*.5,H*.273,H*.034,'#fff')}
+panel(c,W*.5-W*.14,H*.288,W*.28,H*.055,10,'rgba(120,10,20,.88)',C.red);
+txt(c,"⚠ "+String(s.warning).toUpperCase(),W*.5,H*.316,H*.034,'#fff')}
 if(state&&state.cover){panel(c,W*.29,H*.808,W*.42,H*.04,10,'rgba(5,22,34,.82)','rgba(255,201,77,.85)');
 txt(c,'AURORA POST · A/D BANK · W/S PITCH · SHIFT THROTTLE · C COCKPIT',W*.5,H*.828,H*.024,C.cream)}}function dial(c,x,y,r,title){
 var g=c.createRadialGradient(x-r*.3,y-r*.35,r*.1,x,y,r*1.12);
