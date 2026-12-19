@@ -368,7 +368,7 @@ y+sin(a)*r*.63,r*.2,cr)}}function dialBase(c,W,H,gx,r,gy){gx.forEach(x=>dial(c,x
 [[0,.28,red],[.28,.42,cr],[.42,.78,green],[.78,.9,gold],
 [.9,1,red]].forEach(b=>{bp(c);c.arc(gx[0],gy,r*.86,2.356+b[0]*4.712,2.356+b[1]*4.712);
 LW(c,r*.09);ss(c,b[2]);SK(c)});ticks(c,gx[0],gy,r,2.356,2.356+4.712,20,
-function(f){return ST(R(f*260))},2);
+function(f){return ST(R(f*260))},4);
 ticks(c,gx[2],gy,r,-1.5708,4.7124,10,function(f){return ST(R(f*10)%10)},1);
 ticks(c,gx[4],gy,r,2.356,2.356+4.712,16,function(f){
 var v=R((f*4000-2000)/1000);return(v>0?'+':'')+v},4);
@@ -410,8 +410,8 @@ if(s.rival){var gn2=s.ghostNow,gd2=gn2?s.ringIndex-gn2.rings:
 s.ringIndex-s.ringsTotal*min(1,s.time/(s.rival.timeSec||1));
 txtS(c,'● REC · GHOST '+UC(s.rival.pilot)+' '+fTime(s.rival.timeSec)+
 (gn2?' · '+R(M.hypot(gn2.x-s.pos.x,gn2.y-s.pos.y,gn2.z-s.pos.z))+'M':'')+
-' · '+abs(gd2).toFixed(gn2?0:1)+' RING'+(abs(gd2)>.95&&abs(gd2)<1.05?'':'S')+
-' '+(gd2>=0?'BEHIND':'AHEAD'),W/2,H*.29,H*.024,aqua)}
+' · '+(gn2?'':'~')+abs(gd2).toFixed(gn2?0:1)+' RING'+(abs(gd2)>.95&&abs(gd2)<1.05?'':'S')+
+' '+(gd2>=0?'BEHIND':'AHEAD'),W/2,H*.365,H*.024,aqua)}
 poly(c,[[W*.44,H*.63],[W*.475,H*.535],[W/2,H*.512],[W*.525,H*.535],[W*.56,H*.63]],
 '#0d2836',au(.8),2.5);SV(c);GA(c,.5);
 ss(c,cr);LW(c,3);bp(c);
@@ -506,7 +506,7 @@ function drawMap(c,W,H,world,sel,passport){var v=wView(world),
 pp=passport||{done:0,chapters:[]};
 fs(c,grad(c,0,0,0,H,[[0,'#06202f'],[.55,'#0a3542'],[1,'#071826']]));
 fr(c,0,0,W,H);aurora(c,W,H*.55,2.4);txtS(c,'AURORA POST',W*.035,H*.062,H*.052,gold,LF);
-txt(c,'16 FORECAST · 8 FLOWN WX',W*.037,H*.112,H*.024,mu,LF);
+txt(c,'16 FORECAST · 8 FLOWN WX · '+pad(new Date().getUTCHours(),2)+'H UTC',W*.037,H*.112,H*.024,mu,LF);
 [[fmt(v.nR),'REGIONS',aqua],[fmt(v.nF),'AIRFIELDS',gold],
 [fmt(v.nL),'LEGS',mg]].forEach((st,i)=>{
 var x=W*(.47+i*.175);pn(c,x,H*.018,W*.16,H*.115,14,a4(.88));
@@ -591,8 +591,8 @@ lx=clamp(L[1][0]+(li?-W*.02:W*.07),mx+lw/2+4,mx+mw-lw/2-4),
 ly=clamp(L[1][1]+(li?-H*.01:H*.02),my+H*.032,my+mh-H*.032);
 pn(c,lx-lw/2,ly-H*.02,lw,H*.04,8,a5(.92),g8);txt(c,nm,lx,ly,H*.022,L[2])});
 var chOpen=!pp.chapters[floor(selI/240)]||pp.chapters[floor(selI/240)].unlocked;
-pn(c,selLab[0]-W*.045,selLab[1]-H*.066,W*.09,H*.042,9,a5(.95),chOpen?n9:m9);
-txt(c,chOpen?'✈ OPEN':'🔒 LOCKED',selLab[0],selLab[1]-H*.045,H*.026,chOpen?green:mg)}RS(c);var crx=W*.408,cry=H*.082,crr=H*.04;
+pn(c,selLab[0]-W*.045,selLab[1]-H*.082,W*.09,H*.042,9,a5(.95),chOpen?n9:m9);
+txt(c,chOpen?'✈ OPEN':'🔒 LOCKED',selLab[0],selLab[1]-H*.061,H*.026,chOpen?green:mg)}RS(c);var crx=W*.408,cry=H*.082,crr=H*.04;
 ss(c,gold);LW(c,2.2);AR(c,crx,cry,crr);SK(c);
 for(var ci=0;ci<8;ci++){var ca=ci*PI/4,cl=ci%2?crr*.55:crr*.95;
 poly(c,[[crx+sin(ca)*cl,cry-cos(ca)*cl],
@@ -678,7 +678,7 @@ var x=bx+W*.035,y=by+H*.045,w=bw-W*.07,h=bh-H*.08;function card(cx,cy,cw,ch){rr(
 fs(c,A('20,96,110',.12));FL(c);ss(c,A('90,60,30',.45));LW(c,1.6);SK(c)}
 function hd(a,b){ink(c,a,x,y,H*.036);ink(c,b,x,y+H*.045,H*.022,LF,sl)}
 if(ti===0){hd('THE FLEET — '+fmt(d.aircraft.length||12)+' MAIL PLANES',
-'Flown cruise (capped), range, cargo decide provable legs.');
+'Flown cruise (sqrt-compressed), cargo and handling decide legs.');
 var list=d.aircraft,capK=k=>max(1,...list.map(a=>a[k]||0)),
 cSp=capK('flownCruiseKmh'),cRg=capK('rangeKm'),cCg=capK('cargoKg');
 list.slice(0,12).forEach((ac,i)=>{
@@ -776,11 +776,10 @@ if(gs)txt(c,gs,W/2,H*.188,fitSize(c,gs,H*.027,W*.94),r.ghostSaved>0?gold:mu)}
 var ms=[r.mission&&'MISSION '+UC(r.mission.title||r.mission)+
 (r.mission.isNew?' STAMPED +'+r.mission.reward+' CR +'+r.mission.xp+' XP'+
 (r.mission.terms?'':' (TERMS MISSED 15%)'):' ALREADY STAMPED'),
-r.xpGain&&'+'+r.xpGain+' XP TOTAL',
-r.bestStreak>1&&'★ BEST STREAK x'+r.bestStreak+' +'+(r.streakBonus||0)+' PTS',
-r.medals!=null&&'MEDALS TOTAL '+r.medals].filter(Boolean).join(' · ');
+r.xpGain&&'+'+r.xpGain+' XP GAIN',
+r.bestStreak>1&&'★ BEST STREAK x'+r.bestStreak+' +'+(r.streakBonus||0)+' PTS'].filter(Boolean).join(' · ');
 if(ms)txt(c,ms,W/2,gs?H*.222:H*.21,fitSize(c,ms,H*.024,W*.9),aqua);
-if(passed)medalD(c,W*.36,H*.36,H*.095,
+if(passed)medalD(c,W*.36,H*.36,H*.082,
 typeof medal=='object'?pick(medal,['tier','kind','metal'],'gold'):medal,
 UC(medalName),'GRADE '+grade);else{txt(c,'✕',W*.36,H*.36,H*.16,red);
 txt(c,'NO MEDAL · GRADE —',W*.36,H*.49,H*.032,cr)}var stars=passed?(acc>=.9?3:acc>=.65?2:1):0;

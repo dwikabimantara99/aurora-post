@@ -51,8 +51,8 @@ WARM-UP in flight.
   ghost (slower finishes keep the previous best). Next run it
   replays your line; HUD shows real distance and ring lead.
   Until then, the fallback is the fastest of
-  8 seeded rivals (9 named pilots, **23,040 seeded rival times**
-  = 2,880×8; 11,520 leg-season cert slots = 2,880×4), shown as a
+  8 seeded rivals drawn per leg from 9 named pilots
+  (**23,040 seeded rival times** = 2,880×8), shown as a
   pace ghost whose ring lead is a pace estimate, not a recorded
   line. Results rank you on a **rival score board, by
   score** (+YOU; the ghost race itself is still won on time).
@@ -105,9 +105,8 @@ WARM-UP in flight.
   autopilot attempt per leg-aircraft (dtFar .13/dtNear 1/18,
   no retries, base aircraft, completion not cleanliness —
   20 passes still clip a shut ring) over all 2,880 legs fails
-  just 2 of 34,560 leg-flights (the heavy Vaultwing freighter,
-  once 25.8% failing, now fails none after the bank-controller
-  gain was compensated for low max-bank across the fleet).
+  just 2 of 34,560 leg-flights fleet-wide, none of them the
+  heavy Vaultwing freighter.
   The reference-aircraft proof re-runs in the
   background in the browser on menu, map and almanac (paused
   while you fly and on results; the menu only claims
