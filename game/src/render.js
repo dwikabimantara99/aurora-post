@@ -81,6 +81,7 @@ plane:P(['aircraftName'],st.aircraft&&st.aircraft.name||''),
 rpm:Q(['rpm']),warning:P(['warning','alarm'],''),
 nav,nextTilt,tilts:rings.slice(ri,ri+6).map(q=>toDeg(pick(q,['tiltRad','tilt'],0))),
 cargo:fr01(st.cargo===undefined?1:st.cargo/100,1),rival:st.rival||null,
+ghostNow:st.ghostNow||null,pos,
 stallKt:(st.aircraft&&st.aircraft.stallSpeed)?st.aircraft.stallSpeed*1.944:
 (st.aircraft&&st.aircraft.stallKmh)?st.aircraft.stallKmh*.54:45,stalled:!!st.stalled}}
 function alignedOf(s){return s.aligned!==undefined?!!s.aligned:
@@ -270,11 +271,16 @@ BZ(c,W*.46+ro*.8,H*.26,W*.53+ro*.6,H*.2,W*.52+ro*.45,H*.13);SK(c)}RS(c);
 var nt=s.nextTilt===null?-s.tilt:s.nextTilt,rs=s.ringScale||.056;
 ring(c,W*.525+ro*.45,H*.145,min(H*.03,H*rs*.35),s.tilts[2]!==undefined?s.tilts[2]:nt,al,t,'',.75);
 ring(c,W*.54+ro*.65,H*.225,min(H*.045,H*rs*.55),s.tilts[1]!==undefined?s.tilts[1]:nt,al,t,'',.9);
-if(s.rival){var gd=s.ringIndex-s.ringsTotal*min(1,s.time/(s.rival.timeSec||1)),gb=gd>=0,gx=W*(gb?.3:.7),gy=H*(gb?.705:.7);
+if(s.rival){var gn=s.ghostNow,gd=gn?s.ringIndex-gn.rings:
+s.ringIndex-s.ringsTotal*min(1,s.time/(s.rival.timeSec||1)),gb=gd>=0,gx=W*(gb?.3:.7),gy=H*(gb?.705:.7);
+if(gn){var dx=gn.x-s.pos.x,dz=gn.z-s.pos.z,hd=s.heading*PI/180,
+fw=dx*sin(hd)+dz*cos(hd);
+gx=W/2+clamp(dx*cos(hd)-dz*sin(hd),-500,500)*W*.00064;
+gy=H*.6-clamp(fw,-500,500)*H*.0005-clamp(gn.y-s.pos.y,-120,120)*H*.0006}
 for(var gt=0;gt<3;gt++)line(c,gx-W*(.11-gt*.025),gy+H*(.085-gt*.008),
 gx-W*(.04-gt*.01),gy+H*(.04-gt*.01),aq(.55-gt*.15),4-gt);
 SV(c);GA(c,.5);
-plane(c,gx,gy,W*.17,H*.23,{bank:s.tilt,pitch:0},t,1);RS(c);
+plane(c,gx,gy,W*.17,H*.23,{bank:gn?gn.roll:s.tilt,pitch:gn?gn.pitch:0},t,1);RS(c);
 var gl='GHOST '+UC(s.rival.pilot)+(gb?' ▼ BEHIND':' ▲ AHEAD'),glx=gx+(gb?-1:1)*W*.07;
 pn(c,glx-W*.105,gy-H*.16,W*.21,H*.042,9,a5(.82),aq(.8));
 txt(c,gl,glx,gy-H*.138,fitSize(c,gl,H*.022,W*.2),aqua)}
@@ -296,7 +302,9 @@ if(s.from||s.to)chip.push('MAIL '+ST(s.from||'?')+' → '+ST(s.to||'?'));
 else if(s.routeName)chip.push(UC(s.routeName));
 var wl=wLabel(s.weather);if(wl)chip.push(wl);
 if(s.windSpeed)chip.push('WIND '+pad(s.windDir,3)+'°/'+fmt(s.windSpeed)+'KT');
-if(s.rival){chip.push('GHOST '+UC(s.rival.pilot)+' '+abs(gd).toFixed(1)+' RINGS '+(gd>=0?'BEHIND':'AHEAD'))}
+if(s.rival){chip.push('● REC · GHOST '+UC(s.rival.pilot)+(gn?
+' '+R(M.hypot(gn.x-s.pos.x,gn.y-s.pos.y,gn.z-s.pos.z))+'M':'')+
+' '+abs(gd).toFixed(gn?0:1)+' RINGS '+(gd>=0?'BEHIND':'AHEAD'))}
 if(chip.length){var ct=chip.join('   •   ');var cw=min(w9(c,H*.026,ct)+36,W-56);pn(c,W/2-cw/2,H*.185,cw,H*.045,10,a5(.66));
 txt(c,ct,W/2,H*.208,fitSize(c,ct,H*.026,cw-36),mu)}
 var sys=root.AP_SYSTEMS;
@@ -397,6 +405,8 @@ al?n9:m9);
 txt(c,guide,W/2,H*.158,H*.03,al?green:gold);
 pn(c,W*.39,H*.198,W*.22,H*.056,14,a5(.9),al?n9:m9);
 txt(c,al?'✓ RING OPEN':'✕ RING SHUT',W/2,H*.227,H*.037,al?green:mg);
+if(s.rival)txtS(c,'● REC · GHOST '+UC(s.rival.pilot)+' '+fTime(s.rival.timeSec),
+W/2,H*.29,H*.024,aqua);
 poly(c,[[W*.44,H*.63],[W*.475,H*.535],[W/2,H*.512],[W*.525,H*.535],[W*.56,H*.63]],
 '#0d2836',au(.8),2.5);SV(c);GA(c,.5);
 ss(c,cr);LW(c,3);bp(c);
@@ -719,7 +729,7 @@ e:ST(pick(e,['text','title','name','line'],'')||''))
 :['Every leg is autopilot-checked before it is offered to you.',
 'A ring opens only when your bank matches the aurora current.',
 'Watch the magenta diamond: that is the tilt to match.',
-'A ghost rival races every leg; shut rings crack the fragile cargo.',
+'Your best run per leg is recorded and races you as ghost.',
 'The river of light marks the current. Ride it.'];lines.slice(0,7).forEach((ln,i)=>{var ly=y+h*(.36+i*.105);
 disc(c,x+10,ly,4.5,mg);ink(c,ln,x+28,ly,min(H*.03,w*.036));
 line(c,x,ly+H*.032,x+w,ly+H*.032,A('120,85,40',.3),1.4)})}
@@ -752,7 +762,10 @@ passed?gold:red);var bd=(r.board&&r.board.top)||r.board||[];
 if(!bd.some(e=>e.pilot==='YOU'))bd=bd.concat({pilot:'YOU',score}).sort((a,b)=>b.score-a.score);
 var rk=bd.findIndex(e=>e.pilot==='YOU')+1;
 txt(c,UC(legName)+'  •  '+(passed?'MAIL DELIVERED':'MAIL LOST')+(rk>0?'  •  BOARD #'+rk:''),W/2,H*.142,H*.028,cr);
-if(r.rival){var gt2=(r.beaten?'FASTEST GHOST BEATEN':'GHOST TIME WINS')+' — '+UC(r.rival.pilot)+' '+fTime(r.rival.timeSec)+'  •  CARGO '+R(s.cargo*100)+'%';
+if(r.rival){var gt2=(r.beaten?'GHOST BEATEN':'GHOST TIME WINS')+' — '+UC(r.rival.pilot)+' '+fTime(r.rival.timeSec)+'  •  CARGO '+R(s.cargo*100)+'%'+
+(r.ghostSaved>0?'  •  ● GHOST SAVED '+r.ghostSaved+' SAMPLES — RACE IT NEXT RUN':
+r.ghostSaved<0?'  •  GHOST SAVE FAILED (STORAGE)':
+r.rival.recorded&&r.ok?'  •  YOUR BEST GHOST KEPT':'');
 var gtw=w9(c,H*.03,gt2)+40;
 pn(c,W/2-gtw/2,H*.152,gtw,H*.052,10,a5(.88),r.beaten?n9:m9);
 txt(c,gt2,W/2,H*.179,H*.03,r.beaten?green:mg)}

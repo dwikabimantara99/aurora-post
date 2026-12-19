@@ -37,11 +37,20 @@ empty fuel, and the leg fails.
   contracts draw from the same 8, so their weather can match a
   leg's; **16 almanac/forecast kinds** (Crystal Calm–Solar Storm)
   drive forecasts and sims.
-- **A ghost rival races every leg** — 9 named pilots, 8 seeded
-  rivals per leg (**23,040 ghost times**; 11,520 leg-season cert
-  slots = 2,880×4); HUD shows your ring lead over the fastest
-  ghost; results rank you on a **rival score board, by score**
-  (+YOU; the ghost race itself is still won on time).
+- **A ghost rival races every leg, and it becomes you** — the HUD
+  shows **● REC** while your flight is recorded at 5 samples/sec
+  (position, heading, pitch, roll, speed, throttle, rings).
+  Finish a leg and that trace is saved in `localStorage` per leg
+  as **YOUR BEST** ghost (a slower finish keeps the previous
+  best; results say which happened and how many samples were
+  saved). Next run on that leg, the translucent ghost plane
+  replays your recorded line around you — HUD shows its real
+  distance in metres and ring lead, not a linear pace. Until you
+  have a saved ghost on a leg, the fallback is the fastest of
+  8 seeded rivals (9 named pilots, **23,040 seeded rival times**
+  = 2,880×8; 11,520 leg-season cert slots = 2,880×4), shown as a
+  pace ghost. Results rank you on a **rival score board, by
+  score** (+YOU; the ghost race itself is still won on time).
 - **Campaign passport** — 72 missions in 12 chapters (one per
   region, 6 missions each, stamps on the world map); finishing a
   leg stamps its mission and awards a route medal.

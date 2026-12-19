@@ -21,7 +21,7 @@ var subRng=(seed,tag)=>makeRng(seed+':'+tag);function routeId(ri,rt){return slug
 function legId(ri,rt,li){return routeId(ri,rt)+'-l'+pad2(clamp(li|0,0,9)+1)}
 var REGIONS=[['Vesperine Tundra','Where Light Leans',0],['Kallovar Fjords','Letters over Cold Water',12],['Emberglass Wastes','The Glass Remembers',30],['Threnody Pines','The Pines Keep Time',55],['Salvaris Flats','White Ground, Honest Wind',85],['Mirelle Delta','The River Signs Parcels',120],['Cryovane Glacier','Cold Is Slow Light',165],['Veldmere Steppe','Grass Bends, Post Arrives',215],['Serrin Archipelago','Islands Are Stamps',275],['Cindermere Canyon','The Canyon Reads First',345],['Lumenlake Basin','Thousand Mirrors, One Route',435],['Nocturne Highlands','Night Sorts the Mail',550]];
 var CARGO=['letters','medicine','film reels','seed grain','machine parts','newspapers','serum vials','survey maps'];
-var WEATHER=['clear','fair','overcast','rain','snow','fog','storm','aurora'];/*=flown kinds*/
+var WEATHER=['clear','fair','overcast','rain','snow','fog','storm','aurora'];
 var MISSION_KIND=[['post-run','Deliver the post'],['ring-line','Thread the aurora'],['cargo-heavy','Heavy parcel'],['weather-watch','Weather watch'],['night-sort','Night sort'],['perfect-circuit','Perfect circuit']];
 function campaign(seed){seed=seed==null?'aurora-post':seed;
 var chapters=REGIONS.map((reg,ri)=>{var rng=subRng(seed,'chapter:'+ri),missions=[],m,k;
@@ -62,7 +62,7 @@ rewardCredits:rd(90*legs*kind[1]*diff),rewardXp:rd(45*legs*kind[1]*diff),
 return out}
 var dailyPaid={};try{dailyPaid=JSON.parse(localStorage.getItem('ap-daily')||'{}')}catch(e){}
 function contractVerdict(c,r){var fails=[],done=(r.legsDone||0)>=c.legs,
-repeat=done&&!!dailyPaid[c.id];/* daily pays once per date, even after reload */
+repeat=done&&!!dailyPaid[c.id];
 if(!done)fails.push('legs '+(r.legsDone||0)+'/'+c.legs);
 if((r.ringPct||0)<c.minRingPct)fails.push('rings '+(r.ringPct||0)+'%<'+c.minRingPct+'%');
 if((r.damage||0)>c.maxDamage)fails.push('damage '+r.damage+'>'+c.maxDamage);
@@ -93,7 +93,6 @@ return{earned:n,total:MEDAL_TOTAL,pct:r1(n/MEDAL_TOTAL*100),
 byCategory:MEDAL_CATEGORIES.map(c=>{var got=typeof ledger==='number'?0:inCategory(ledger,c.id);
 return{id:c.id,earned:got,of:c.count,pct:r1(got/c.count*100)}}),
 tier:tier?tier.name:'Unranked',nextTier:next?next.name:null,toNext:next?next.medals-n:0}}
-/* Medal Hunter: pure next-medal target from ledger. */
 function nextMedal(l){var e=(l&&l.earned)||{},b=null,
 bp=medalProgress(l||0).byCategory;
 [0,6,2,5,3,4,1].forEach(i=>{var c=bp[i];
@@ -196,7 +195,7 @@ function stormAt(seed,dayKey,regionIdx,hour){var list=stormSchedule(seed,dayKey)
 id=slug(REGIONS[clamp(regionIdx|0,0,11)][0]);
 for(i=0;i<list.length;i++)if(list[i].region===id&&hour>=list[i].startHour&&hour<list[i].endHour)return list[i];
 return null}
-function windReadout(w,hd){w=w||{};var kt=w.kt||0,head,cross;/*dir=FROM,cross>0 pushes right*/
+function windReadout(w,hd){w=w||{};var kt=w.kt||0,head,cross;
 if(hd!=null){var r=((w.dir||0)-hd)*.01745;head=kt*cos(r);cross=-kt*sin(r)}
 else{head=(w.headwind||0)/.514;cross=(w.crosswind||0)/.514}
 var a=abs(cross),side=cross>0?'RIGHT':'LEFT';
@@ -216,7 +215,7 @@ return{ok:true,credits:w.credits,amount}}
 function spend(w,amount){amount=max(0,rd(amount));
 if(w.credits<amount)return{ok:false,reason:'need '+amount+', have '+w.credits};
 w.credits-=amount;w.spent+=amount;return{ok:true,credits:w.credits,amount}}
-function flightPayout(f){ /* stormMult multiplies whole gross, as badged */
+function flightPayout(f){
 var ringPct=f.ringsTotal?(f.ringsOpened||0)/f.ringsTotal:0,
 stormMult=f.stormMult||(f.stormSev?1+f.stormSev*.25:1),
 mult=(1+ringPct*.6+(f.perfect?.5:0))*stormMult,
@@ -230,7 +229,7 @@ var paid=spend(w,up.costs[tier]);if(!paid.ok)return paid;
 w.upgrades[id]=tier+1;return{ok:true,id,tier:tier+1,cost:up.costs[tier],credits:w.credits}}
 function applyUpgrades(base,w){var out=Object.assign({},base);
 UPGRADES.forEach(u=>{var tier=(w.upgrades&&w.upgrades[u.id])||0;if(!tier)return;
-var b=typeof out[u.stat]==='number'?out[u.stat]:1; /* drag base 1 */
+var b=typeof out[u.stat]==='number'?out[u.stat]:1;
 out[u.stat]=(u.stat==='drag'?r2:r1)(b*(1+u.perTier*tier))});return out}
 function createProfile(seed,name){return{v:1,seed:String(seed||'aurora-post'),name:name||'Post One',
 wallet:createWallet(250),medals:createMedalLedger(),xp:0,missionsDone:{},achievements:{},
