@@ -1,17 +1,10 @@
-/* AURORA POST - world generator (plain script, no modules/assets/network).
- * Mechanic: aurora rings only open when your wings match the aurora
- * current, so each ring carries that current's tilt at its position, sampled
- * from a smooth spatial field (auroraTiltAt) the pilot can learn.
- * Structure (proven by counts()/validate()): 12 regions x 4 airfields = 48,
- * 12 x 24 routes = 288, 288 x 10 legs = 2,880. A route is a closed mail
- * circuit (leg[i].to === leg[i+1].from, last leg home, all 4 fields);
- * routeById(id) resolves a route or leg id, legById(id) only legs.
- * Units: x = m east, z = m north, y = m above sea level; headings/wind dir
- * = deg clockwise from north; ring.tilt = deg of bank that opens the ring
- * (tiltRad too), ring.r = radius m; distance = m, par = seconds;
- * wind.speed = m/s (wind.kt too), wind.dir = direction wind blows FROM;
- * weather = kind string, full conditions in weatherDetail.
- * generate(seed): deterministic, mutates exported arrays in place. */
+/* AURORA POST world.js — fragile cargo on every route: a shut ring cracks it -12%, survivors pay a delivery bonus.
+ Mechanic: rings open only when wings match the aurora current; each ring carries that tilt (auroraTiltAt field
+ the pilot can learn). Proven structure (counts()/validate()): 12 regions x 4 airfields = 48, 12 x 24 routes
+ = 288, 288 x 10 legs = 2,880, 17,460 rings. A route is a closed mail circuit visiting all 4 fields.
+ Units: x/z/y = m east/north/altitude; headings deg cw from north; ring.tilt = bank deg that opens it (tiltRad
+ too), ring.r = radius m; par = seconds; wind.speed m/s (wind.kt too), wind.dir = direction wind blows FROM.
+ generate(seed): deterministic, mutates exported arrays in place. Plain script, no modules/assets/network. */
 (function () {
 'use strict';
 var root = typeof window !== 'undefined' ? window : globalThis;

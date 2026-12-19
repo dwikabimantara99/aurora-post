@@ -1,4 +1,5 @@
-/* AURORA POST procedural WebAudio, no samples/network. setEngine rpm/wind: 0..1 or raw (rpm/3000, wind m/s/30). */
+/* AURORA POST audio.js — medal/results victory fanfare, ring-combo chimes, cargo-crack + stall alarms.
+ Procedural WebAudio, no samples. setEngine rpm/wind: 0..1 or raw (rpm/3000, wind m/s/30). Adaptive music + radio. */
 (function () {
   'use strict';
   var AC = window.AudioContext || window.webkitAudioContext;

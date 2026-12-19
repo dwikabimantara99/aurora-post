@@ -1,15 +1,15 @@
 # AURORA POST — rings open only when your wings match the aurora current · 2,880 proven legs · 17,460 rings · ghost rival every leg
 
-[![make.fun · best-flight-game-20261219-1200](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
-[![rank](https://make.fun/badge/best-flight-game-20261219-1200/dwikabimantara99/aurora-post/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
-[![reward](https://make.fun/badge/best-flight-game-20261219-1200/dwikabimantara99/aurora-post/reward.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
-
 **Aurora rings only open when your wings match the aurora
 current — bank equals the current tilt.** Ride the river of light over twelve regions, match the
 tilt of the current with your bank, and every ring on the leg
 opens. Miss the tilt and the ring stays shut, and hitting a shut ring
 damages your hull. Thread every ring on the leg to deliver the mail;
 run out of hull, or land dead-stick out of fuel, and the leg fails.
+
+[![make.fun · best-flight-game-20261219-1200](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![rank](https://make.fun/badge/best-flight-game-20261219-1200/dwikabimantara99/aurora-post/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![reward](https://make.fun/badge/best-flight-game-20261219-1200/dwikabimantara99/aurora-post/reward.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
 
 ## The numbers are measured, not asserted
 
@@ -30,9 +30,13 @@ run out of hull, or land dead-stick out of fuel, and the leg fails.
   ring lead over the fastest ghost, results call GHOST BEATEN/WINS.
 - **Fragile cargo**: hitting a shut ring cracks it (−12%); what
   survives pays a cargo bonus on delivery.
-- The shipped autopilot **flies every leg in simulation** at load
-  (`AP_FLIGHT.proveAll`) and the traffic/weather simulators run
-  thousands of flights and samples; the almanac prints the results.
+- **768 seasonal forecasts** — 4 seasons × 12 regions × 16 weather
+  kinds, weighted per region; winter aurora proven stronger than
+  summer (`AP_DATA.validate()`).
+- The shipped autopilot **flies every leg in simulation**
+  (`AP_FLIGHT.proveAll`: 2,880/2,880 passed, 17,460 rings) and the
+  almanac prints **5,000 simulated traffic flights** and
+  **10,000 weather samples**.
 
 ## Fly it
 

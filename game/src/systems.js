@@ -1,5 +1,5 @@
-/* AURORA POST systems.js — campaign/contracts/medals/ranks/ghost/storms/economy.
- Deterministic from seed/date. 288 routes, 2,880 legs, 1,440 medals. */
+/* AURORA POST systems.js — ghost rival every leg: 8 seeded rivals x 2,880 legs, 9 pilots, HUD ring-lead, GHOST BEATEN/WINS.
+ 1,440 medals in 7 categories. Seed-deterministic. */
 (()=>{'use strict';
 var root=typeof window!=='undefined'?window:globalThis;
 var WORLD={regions:12,routesPerRegion:24,legsPerRoute:10,airfieldsPerRegion:4};

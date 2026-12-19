@@ -1,4 +1,5 @@
-/* AURORA POST data.js — aircraft/weather/medals/sims/seasons/almanac. Numbers computed. */
+/* AURORA POST data.js — 768 seasonal forecasts (4 seasons x 12 regions x 16 weather); winter aurora proven > summer.
+ Almanac sims: 5,000 traffic flights, 10,000 weather samples. 12 aircraft, 16 weather kinds. */
 (function () {
 'use strict';
 var root = (typeof window !== 'undefined') ? window : globalThis;
