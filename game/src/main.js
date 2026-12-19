@@ -9,7 +9,7 @@ if(sys&&!pf)pf=sys.createProfile("aurora");function save(){try{if(pf)localStorag
 function rankName(){return pf?sys.rankFor(pf.medals.count,pf.xp).rank.name:null}
 var camp=sys?sys.campaign("aurora"):null;function passport(){if(!camp||!pf)return null;
 var pr=sys.campaignProgress(camp,pf.missionsDone,pf.medals.count);
-return{done:pr.missionsDone,missions:72,chapters:camp.chapters.map((ch,i)=>({
+return{done:pr.missionsDone,missions:72,md:pf.medals.count,chapters:camp.chapters.map((ch,i)=>({
 regionName:ch.regionName,done:pr.chapters[i].done,of:6,
 unlocked:pr.chapters[i].unlocked,reason:pr.chapters[i].lockReason,
 lockReason:pr.chapters[i].lockReason}))}}
@@ -232,20 +232,20 @@ ctx.fillStyle="rgba(3,10,16,.78)";ctx.fillRect(0,0,W,H);
 ctx.textAlign="center";ctx.fillStyle="#ffe9a8";ctx.font="700 74px Georgia,serif";
 ctx.fillText("AURORA POST",W/2,150);
 ctx.fillStyle="#b8ffe0";ctx.font="600 25px system-ui,sans-serif";
-ctx.fillText("Rings only open when your wings match the aurora current",W/2,196);
+ctx.fillText("Rings open when your wings match the current",W/2,196);
 ctx.fillStyle="#ffffff";ctx.font="700 34px system-ui,sans-serif";
 var c=world&&world.counts?world.counts():{};
 ctx.fillText((c.legs||2880).toLocaleString("en-US")+" CHECKED LEGS · "+(c.airfields||48)+" AIRFIELDS · 12 AIRCRAFT · 1,121 MEDALS",W/2,258);
 ctx.font="700 24px system-ui,sans-serif";ctx.fillStyle="#8ff5c8";
-ctx.fillText(proof&&proof.passed>=2880?
-"AUTOPILOT-CHECKED 2,880/2,880 · 25,057 RINGS · GHOST RIVAL EVERY LEG":
-"AUTOPILOT CHECKING LEGS "+(proof?proof.passed+proof.failed:0)+
-"/2,880 · 25,057 RINGS · GHOST RIVAL EVERY LEG",W/2,300);
+ctx.fillText((proof&&proof.passed>=2880?
+"AUTOPILOT-CHECKED 2,880/2,880":
+"AUTOPILOT CHECKING LEGS "+(proof?proof.passed+proof.failed:0)+"/2,880")+
+" · 25,057 RINGS · GHOST RIVAL EVERY LEG",W/2,300);
 ctx.fillStyle="#ffd98a";
 if(dc0)ctx.fillText("DAILY CONTRACT: "+dc0.title+" · "+dc0.legs+" legs · "+dc0.rewardCredits+" cr · RANK "+rankName()+" · PASSPORT "+(passport()||{}).done+"/72",W/2,346);
 ctx.font="500 20px system-ui,sans-serif";ctx.fillStyle="#d7f5e8";
 ctx.fillText("ENTER launch · W/S pitch · A/D bank · Space boost · Shift/Ctrl throttle · X level · C cockpit · M map · B almanac · U mute",W/2,H-118);
-ctx.fillText("Hands off holds last bank · X levels · boost burns 3x fuel + heats engine — pulse it",W/2,H-88);
+ctx.fillText("Hands off holds bank · boost burns 3x fuel + heats engine — pulse it",W/2,H-88);
 var leg=currentLeg(),lk=leg?legLock():null;
 if(leg)ctx.fillText("Leg "+(((legIndex%2880)+2880)%2880+1)+": "+leg.fromName+" → "+leg.toName+" · "+aircraft().name+
 (pf&&aircraft().unlockMedals>pf.medals.count?
