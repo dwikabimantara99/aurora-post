@@ -43,9 +43,8 @@ empty fuel, and the leg fails.
   Finish a leg and that trace is saved in `localStorage` per leg
   as **YOUR BEST** ghost (a slower finish keeps the previous
   best; results say which happened and how many samples were
-  saved). Next run on that leg, the translucent ghost plane
-  replays your recorded line around you — HUD shows its real
-  distance in metres and ring lead, not a linear pace. Until you
+  saved). Next run, the translucent ghost replays your line;
+  HUD shows real distance and ring lead. Until you
   have a saved ghost on a leg, the fallback is the fastest of
   8 seeded rivals (9 named pilots, **23,040 seeded rival times**
   = 2,880×8; 11,520 leg-season cert slots = 2,880×4), shown as a
@@ -62,8 +61,8 @@ empty fuel, and the leg fails.
   (gross minus repairs) into your wallet, unlocks achievements
   (43 total) and offers the next aircraft upgrade on the results
   screen; press `G` to buy it and it applies to your next launch.
-  Achievement stats are fed by each successful delivery: distinct
-  routes completed (route postmarks), storm-weather legs, night
+  Stats feed from each delivery: distinct routes completed
+  (route postmarks), storm-weather legs, night
   legs (aurora weather or Nocturne Highlands), and chapters
   with all 6 missions stamped. Every upgrade changes a number the
   flight model integrates — including Radio, which lowers the
@@ -84,8 +83,8 @@ empty fuel, and the leg fails.
   simulation** (`AP_FLIGHT.proveAll`: 2,880/2,880 legs pass,
   25,057 rings) — honestly, with retries: a leg that fails coarse
   is re-flown finer, at other speed scales, and finally by each
-  fleet aircraft in turn; it counts as passed if any attempt
-  completes, not on one starter-plane try. It re-runs in the
+  fleet aircraft in turn; any completing attempt passes it.
+  It re-runs in the
   background in the browser (paused while you fly and on results;
   the menu only claims 2,880/2,880 once finished). The almanac
   prints **4,096 simulated traffic flights** and **4,096 weather
@@ -111,17 +110,18 @@ Open `game/index.html` in a desktop browser. No network, no build.
   roughly a fifth of the tank (held boost can drain most of it on
   a long leg), and the wing stalls in steep climbing turns or at
   idle throttle — nose down and add power to recover.
-- `C` cockpit/chase · `M` world map · `B` almanac · `P` pause ·
-  `U` mute · `Esc` back to menu
+- `C` cockpit/chase · `M` world map · `B` almanac · `P` pause
+  (input cleared) · `U` mute · `Esc` menu
 - `Enter` launch (menu, or relaunch from results) · `N` next leg
   (results screen) · `G` buy the offered upgrade (results screen)
 - Menu: `←/→` choose aircraft, `↑/↓` step one leg, `PageUp`/
   `PageDown` jump 100 legs back/forward. Map: `↑/↓` step one leg,
   `PageUp`/`PageDown` jump 100 legs. Almanac: `←/→` switch tabs.
 - Match your bank to the aurora current tilt shown on the HUD
-  (rings open in tolerance ±12°; the cockpit calls ROLL ±n°);
-  thread every ring — the final ring completes the delivery —
-  watch hull, fuel and fragile cargo, and beat the ghost rival.
+  (rings open in tolerance ±12°; the cockpit calls ROLL ±n°).
+  Miss a ring and the HUD calls the recovery: turn back with
+  distance, bank direction/degrees to reopen, climb or descend.
+  Thread every ring — the final ring completes the delivery.
 
 ## Systems
 
@@ -131,8 +131,10 @@ with lit instruments (altitude, speed, heading, attitude, VSI) —
 on the last ring the cockpit flies final approach, runway centred
 ahead under a LAST RING callout;
 world map with campaign passport and almanac screens; daily
-contracts (paid once per date) and pilot ranks; results with
-medals, rival board, payout, achievements, upgrades; procedural WebAudio
+contracts (full pay, 15% if terms missed, once per date —
+menu/results show progress + paid) and pilot ranks; results
+with medals, rival board, payout, achievements, upgrades;
+procedural WebAudio
 engine, wind, adaptive music and radio.
 Original idea, art, names and sounds, written for this bounty.
 Project code is MIT-licensed (see `LICENSE`).
