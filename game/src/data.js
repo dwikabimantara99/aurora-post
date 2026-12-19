@@ -1,5 +1,4 @@
-/* AURORA POST data.js — 768 seasonal forecasts (4 seasons x 12 regions x 16 weather); winter aurora proven > summer.
- Almanac sims: 5,000 traffic flights, 10,000 weather samples. 12 aircraft, 16 weather kinds. */
+/* data: 768 seasonal forecasts (4x12x16), winter aurora>summer; 5,000 traffic + 10,000 weather sims; 12 aircraft, 16 weather. */
 (function () {
 'use strict';
 var root = (typeof window !== 'undefined') ? window : globalThis;
@@ -89,7 +88,7 @@ var WEATHER = zip(
   ['solar-storm','Solar Storm','☀',6,[-26,-14],[10,30],45,45,0,.3,0,1.0,.5,6,2.0,0,'Aurora boils, ring tilt dances.']
   ]);
 var weatherWeights = WEATHER.map(function (w) { return w.freqPct; });
-/* Medals = real combinations (routes, weather×region/aircraft, tilt×region, stamps) = 1440. */
+/* Medals = real combinations = 1440. */
 var TILT_BANDS = [];
 for (var tb = -75; tb <= 75; tb += 10) TILT_BANDS.push(tb);
 var MEDAL_CATEGORIES = zip(['id','name','factors','pointsEach','basis','desc'], [
@@ -238,8 +237,7 @@ result.checksum=checksum([seed,n,result.avgWindKmh,result.avgTempC,result.flyabl
 transitions,longestStorm,dominant.id].join('|'));
 return result;}
 var SEASONS=[['Deep Winter',-16,1.6],['Thaw Spring',-2,1],['High Summer',14,.35],['Ember Autumn',2,.8]];
-/* Seasonal weather: each season reweights all 16 kinds by temperature fit and aurora
-   strength, per region (colder/warmer offset) — 4x12 distributions, 768 weighted forecasts. */
+/* Seasons reweight 16 weather kinds per region: 4x12 distributions, 768 forecasts. */
 function seasonalCalendar(){var out=[];
 SEASONS.forEach(s=>{for(var ri=0;ri<12;ri++){var tg=s[1]+(ri*5)%9-4,tot=0,T=0,A=0,dom,dp=0;
 WEATHER.forEach(w=>{var m=(w.tempC[0]+w.tempC[1])/2,x=w.freqPct*Math.exp(-Math.abs(m-tg)/10)*(1+s[2]*w.aurora);
@@ -261,7 +259,7 @@ a.emptyKg<a.mtowKg&&a.rangeKm<=a.cruiseKmh*a.fuelL/a.burnLph&&a.unlockMedals<MED
 ['unique ids',AIRCRAFT.concat(WEATHER).every(x=>{if(ids[x.id])return false;ids[x.id]=1;return true;}),'ids unique'],
 ['seasonal calendar',cal.length===48&&cal.slice(0,12).every((x,i)=>
 x.auroraPct>cal[i+24].auroraPct&&x.avgTempC<cal[i+24].avgTempC),
-'4 seasons x 12 regions x 16 weather = 768 forecasts; winter aurora>summer, colder']]
+'768 forecasts; winter aurora>summer, colder']]
 .map(c=>({name:c[0],ok:!!c[1],detail:c[2]}));
 return{ok:checks.every(c=>c.ok),checks};}
 var _alm=null;
@@ -298,8 +296,9 @@ passengers:t.passengers,cargoKg:t.cargoKg,onTimePct:t.onTimePct,peakConcurrent:t
 ringOpenPct:t.ringOpenPct,busiestAirfield:t.busiestAirfield,checksum:t.checksum}}},
 validation:validate()};
 var cal=seasonalCalendar(),wA=r1(sum(cal.slice(0,12),x=>x.auroraPct)/12),
-sA=r1(sum(cal.slice(24,36),x=>x.auroraPct)/12);
+sA=r1(sum(cal.slice(24,36),x=>x.auroraPct)/12),rc=root.AP_SYSTEMS.records();
 data.entries=['Ghost rival on every leg · shut ring cracks cargo -12%',
+L(rc.ghosts)+' ghost times · 12 region champions · '+L(rc.certs)+' leg-season certs',
 L(t.flights)+' simulated flights · '+L(t.totalDistanceKm)+' km · '+t.onTimePct+'% on time',
 '4 seasons x 12 regions = 768 forecasts · 1,440 medals in 7 categories',
 L(w.samples)+' weather samples · flyable '+w.flyablePct+'% · winter aurora '+wA+'% vs summer '+sA+'%',

@@ -18,14 +18,15 @@ function aircraft(){ var a = data&&data.aircraft;
    :{ name: "Aurora Postwing", cruise: 62, agility: 1 }; }
 function launch(){
   var leg = currentLeg(), rings = leg&&leg.rings, r = rings&&rings[0];
-  // Learning curve: ring 1 half tilt, ring 2 3/4, then full.
+  // Ring1 half tilt+wider, ring2 3/4; spawn 140m (turn+wind miss farther).
   if (rings){ rings = rings.map(function (q, i){ var f = i?.75:.5;
-    return i < 2?{ ...q, tilt: q.tilt*f, tiltRad: q.tiltRad*f }:q; });
+    return i < 2?{ ...q, tilt: q.tilt*f, tiltRad: q.tiltRad*f,
+      r: q.r*(i?1:1.15) }:q; });
     leg = { ...leg, rings }; r = rings[0]; }
   var r2 = (rings&&rings[1])||r, opts = { leg, throttle: .75 };
   if (r){
     var dx = r.x - r2.x, dz = r.z - r2.z, dl = Math.hypot(dx, dz)||1;
-    opts.pos = { x: r.x + dx/dl*340, y: r.y||220, z: r.z + dz/dl*340 };
+    opts.pos = { x: r.x + dx/dl*140, y: r.y||220, z: r.z + dz/dl*140 };
     opts.heading = Math.atan2(-dx, -dz); opts.bank = r.tiltRad||0;
   }
   state = flight.create(aircraft(), opts);
@@ -36,7 +37,7 @@ function launch(){
   if (audio){ audio.unlock&&audio.unlock(); audio.ui&&audio.ui(); }
 }
 function finish(ok){
-  var leg = currentLeg();
+  var leg = (state&&state.leg)||currentLeg();
   result = { ok, leg, aircraft: aircraft(), time: state?state.time:0,
     score: state?state.score:0, rings: state?state.ringIndex:0,
     totalRings: leg&&leg.rings?leg.rings.length:0, hull: state?state.hull:0,
@@ -143,7 +144,8 @@ addEventListener("keydown", function (e){
   keys[e.code] = true; if (e.repeat) return; if (audio) audio.unlock();
   if (/^(Space|Arrow)/.test(e.code)) e.preventDefault();
   if (e.code === "Enter"&&(screen === "menu"||screen === "results")) launch();
-  else if (e.code === "KeyC"&&state) screen = screen === "cockpit"?"fly":"cockpit";
+  else if (e.code === "KeyC"&&(screen === "fly"||screen === "cockpit"))
+    screen = screen === "cockpit"?"fly":"cockpit";
   else if (e.code === "KeyP"&&(screen === "fly"||screen === "cockpit")) paused = !paused;
   else if (e.code === "KeyX") bankTgt = 0;
   else if (e.code === "KeyU"&&audio&&audio.toggleMute) audio.toggleMute();
