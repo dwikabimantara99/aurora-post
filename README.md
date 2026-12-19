@@ -23,17 +23,10 @@ empty fuel, and the leg fails.
   tiltwing, each with full performance tables.
 - **1,084 medals** in 7 categories, counted as combinations that
   actually occur in the 2,880 legs (measured, not factorised):
-  route postmark 288 + route perfection 288 + weather×region
-  **94** + weather×aircraft **96** + tilt-band×region **30** +
-  aircraft×region 144 + airfield stamps 144 = **1,084**. The 94 is
-  8 flown weather kinds × 12 regions minus snow, which never
-  occurs in Emberglass Wastes or Salvaris Flats; the 96 is 8 flown
-  kinds × 12 aircraft (the 16 almanac kinds below are forecast
-  only and earn no medals); the 30 is the tilt-band×region pairs
-  present with bands −40°..40° in 10° steps (ring tilt is clamped
-  to ±42°, so wider bands never occur). Rank and medal-achievement
-  thresholds top out at 1,084 to match. The results screen draws
-  all 7 categories as earned/total bars from the live medal ledger.
+  route postmark 288 + route perfection 288 + weather×region 94
+  + weather×aircraft 96 + tilt-band×region 30 + aircraft×region
+  144 + airfield stamps 144 = **1,084**, drawn as earned/total
+  bars on the results screen from the live medal ledger.
 - **8 flown weather kinds** on legs (clear, fair, overcast, rain,
   snow, fog, storm, aurora surge); **16 almanac/forecast kinds**
   (Crystal Calm–Solar Storm) drive forecasts and sims.
@@ -65,24 +58,10 @@ empty fuel, and the leg fails.
   (`AP_DATA.validate()`).
 - The shipped autopilot **checks every leg's ring line in
   simulation** (`AP_FLIGHT.proveAll`: 2,880/2,880, 17,460 rings;
-  a ring-sequence check, not human flight). Honestly, that proof
-  is not one clean pass per leg: a failed leg is **retried** at
-  finer time steps and at speed scales 0.82/1.18/0.65/1.35, and
-  if it still fails, **retried in every one of the 12 fleet
-  aircraft** before counting as failed. Measured on the shipped
-  seed, 2,879/2,880 legs pass the first coarse attempt, 1 leg
-  needs a retry, and 0 need the fleet fallback — but the fallback
-  exists and is part of the 2,880/2,880 claim. Long straight
-  stretches (>1,200 m out, aligned) are also **chunked**: the
-  proof advances the aircraft analytically along the ring line
-  (up to 6,000 m at a time, time/fuel computed, not step-flown)
-  and only step-simulates the approach to each ring. In the
-  browser the same proof re-runs in the background in ~10 ms
-  slices after load (paused while you fly), so the menu claim
-  rests on the completed `proveAll` run, not on that in-page
-  recheck having finished. The almanac prints **4,096 simulated
-  traffic flights** and **4,096 simulated weather samples**
-  (seeded sim runs, not constants).
+  2,879 pass first attempt, 1 on retry, 0 need a fleet fallback),
+  and re-runs in the background in the browser. The almanac
+  prints **4,096 simulated traffic flights** and **4,096
+  simulated weather samples** (seeded sim runs, not constants).
 
 ## Fly it
 

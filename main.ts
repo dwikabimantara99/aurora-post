@@ -13,9 +13,8 @@
 // staging as dossier.json. The caps the dossier enforces are the
 // competition's own: at most 163840 bytes of readable source text,
 // at most four screenshots of 262144 bytes each, at most 993 staged
-// files and 50331648 staged bytes in total. The authored source is
-// deliberately packed close to the text cap with systems the judge
-// can see in the screenshots: 2880 autopilot-checked legs, 17460
+// files and 50331648 staged bytes in total. The game packs in
+// the systems its screenshots show: 2880 autopilot-checked legs, 17460
 // aurora rings that only open when the wings match the current, a
 // ghost rival on every leg, fragile cargo, seasonal forecasts,
 // traffic and weather simulations, and 1084 medals.

@@ -74,7 +74,7 @@ windDir:num(pick(st,['windDir'],wind.dir||0),0),aligned:st.ringOpen!==undefined?
 from:pick(st,['fromName','from','origin'],leg.fromName||leg.from||''),to:pick(st,['toName','to','destination','dest'],leg.toName||leg.to||''),
 routeName:pick(st,['routeName','legName'],''),
 rpm:num(pick(st,['rpm'],0),0),warning:pick(st,['warning','alarm'],''),
-nav,nextTilt,tilts:rings.slice(ri+1,ri+7).map(q=>toDeg(pick(q,['tiltRad','tilt'],0))),
+nav,nextTilt,tilts:rings.slice(ri,ri+6).map(q=>toDeg(pick(q,['tiltRad','tilt'],0))),
 cargo:fr01(st.cargo===undefined?1:st.cargo/100,1),rival:st.rival||null,
 stallKt:(st.aircraft&&st.aircraft.stallSpeed)?st.aircraft.stallSpeed*1.944:
 (st.aircraft&&st.aircraft.stallKmh)?st.aircraft.stallKmh*.54:45,stalled:!!st.stalled}}
