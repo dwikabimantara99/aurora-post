@@ -623,7 +623,8 @@ UC(rName(v.regions[floor(selF/4)%12],floor(selF/4)%12))
 '  •  4 AIRFIELDS';txt(c,selTxt,mx+22,H*.862,fitSize(c,selTxt,H*.034,mw-44),gold,LF);
 root.AP_DATA.aircraft.forEach((a,i)=>{var x=mx+(i+.5)*mw/12,lk=a.unlockMedals>(pp.md||0);
 plane(c,x,H*.9,60+a.wingspanM*3,34+min(a.lengthM,18)*2.2,{},0,lk);
-txt(c,a.name.split(' ').pop()+(lk?' '+a.unlockMedals+'MED':' ✓'),x,H*.932,15,lk?mu:gold);
+var nm2=a.name.split(' ').pop()+(lk?' 🔒'+a.unlockMedals:' ✓');
+txt(c,nm2,x,H*.932,fitSize(c,nm2,15,mw/12-6),lk?mu:gold);
 var sp2=a.flownCruiseKmh+'KM/H '+fmt(a.cargoKg)+'KG';
 txt(c,sp2,x,H*.952,fitSize(c,sp2,11.5,mw/12-6),mu)});
 var up=pp.up||{},nx=9e9,ns='',strip=SYS.UPGRADES.map(u=>{
