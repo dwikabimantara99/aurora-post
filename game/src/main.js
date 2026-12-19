@@ -1,5 +1,4 @@
-// AURORA POST main: loop/input/launch/finish, chapter locks (240 legs/chapter),
-// daily, passport, ghost, medals — 2,880 legs · 25,057 rings · 1,121 medals.
+// main: loop/input/launch/finish/ghost.
 (function(){
 "use strict";
 var canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
@@ -188,6 +187,8 @@ st.shutHits=(st.shutHits||0)+1}warn(e.damage>0?
 else if(e.type==="stall"){warn("STALL",9);audio.alarm&&audio.alarm(true)}
 else if(e.type==="stallRecover"){st.warning="";audio.alarm&&audio.alarm(false)}
 else if(e.type==="fuelEmpty"){warn("FUEL EMPTY — GLIDE",9);audio.radio&&audio.radio()}
+else if(e.type==="overheat"){warn("ENGINE HOT — EASE BOOST",4);audio.alarm&&audio.alarm()}
+else if(e.type==="boostCut"){warn("BOOST CUT — COOLING",4);audio.alarm&&audio.alarm()}
 else if(e.type==="landed"){warn("LANDED",4);audio.radio&&audio.radio()}
 else if(e.type==="overspeed"){warn("OVERSPEED");audio.alarm&&audio.alarm()}
 });
@@ -198,8 +199,11 @@ wasOpen=!!st.ringOpen;
 var rel=ring?M.atan2(ring.x-st.pos.x,ring.z-st.pos.z)-st.heading:0;
 rel=M.atan2(M.sin(rel),M.cos(rel));
 if(sys&&leg)st.windReadout=sys.windReadout(leg.wind,st.heading*57.3);
-if(st.stalled)st.warning="STALL";
+if(st.stalled)st.warning="STALL — NOSE DOWN";
 else if(st.fuel<=0)st.warning="FUEL EMPTY — GLIDE";
+else if(st._hot)st.warning="BOOST CUT — COOLING";
+else if(st.heat>.72)st.warning="ENGINE HOT — EASE BOOST";
+else if(st._ss&&st.speed<st._ss*1.3)st.warning="STALL WARNING — NOSE DOWN";
 else if(ring&&M.abs(rel)>1.9)
 st.warning="RING BEHIND — TURN "+(rel>0?"RIGHT":"LEFT");
 else if(rd>=800&&st.time>warnUntil&&st.windReadout&&st.windReadout.warning)
@@ -219,7 +223,7 @@ function demoState(){
 var t=performance.now()/1000,tilt=M.sin(t*.5)*.35;
 return st||{pos:{x:0,y:460,z:0},heading:.4,pitch:.04,bank:tilt,
 speed:64,altitude:460,vspeed:2.1,throttle:.78,currentTilt:tilt,ringIndex:3,
-score:1240,hull:.96,fuel:.82,cargo:88,rival:{pilot:"Sanna Rook",timeSec:329},
+score:1240,hull:.96,fuel:.82,heat:.38,cargo:88,rival:{pilot:"Sanna Rook",timeSec:329},
 time:t%90,leg:currentLeg(),demo:true}
 }
 function menu(){
@@ -241,7 +245,7 @@ ctx.fillStyle="#ffd98a";
 if(dc0)ctx.fillText("DAILY CONTRACT: "+dc0.title+" · "+dc0.legs+" legs · "+dc0.rewardCredits+" cr · RANK "+rankName()+" · PASSPORT "+(passport()||{}).done+"/72",W/2,346);
 ctx.font="500 20px system-ui,sans-serif";ctx.fillStyle="#d7f5e8";
 ctx.fillText("ENTER launch · W/S pitch · A/D bank · Space boost · Shift/Ctrl throttle · X level · C cockpit · M map · B almanac · U mute",W/2,H-118);
-ctx.fillText("Hands off holds last bank · X levels · match ring tilt yourself · boost burns fuel",W/2,H-88);
+ctx.fillText("Hands off holds last bank · X levels · boost burns 3x fuel + heats engine — pulse it",W/2,H-88);
 var leg=currentLeg(),lk=leg?legLock():null;
 if(leg)ctx.fillText("Leg "+(((legIndex%2880)+2880)%2880+1)+": "+leg.fromName+" → "+leg.toName+" · "+aircraft().name+
 (pf&&aircraft().unlockMedals>pf.medals.count?
@@ -282,8 +286,14 @@ else if(e.code==="KeyN"&&sc==="results"){legIndex++;
 if(!launch())legIndex--,sc="results"}
 else if(e.code==="KeyG"&&sys&&pf&&result&&result.meta&&result.meta.nextId){
 if(sys.buyUpgrade(pf.wallet,result.meta.nextId).ok){
-result.meta.wallet=pf.wallet.credits;result.meta.nextUpgrade=null;save();
-result.meta.nextId=null}}
+var nx=null;sys.UPGRADES.forEach(u=>{var t=pf.wallet.upgrades[u.id]||0;
+if(t<u.maxTier&&(!nx||u.costs[t]<nx.cost))
+nx={id:u.id,name:u.name,tier:t+1,cost:u.costs[t]}});
+result.meta.wallet=pf.wallet.credits;save();
+result.meta.upgrades=sys.UPGRADES.filter(u=>pf.wallet.upgrades[u.id])
+.map(u=>u.name+" T"+pf.wallet.upgrades[u.id]);
+result.meta.nextUpgrade=nx?nx.name+" tier "+nx.tier+" · "+nx.cost+" cr":null;
+result.meta.nextId=nx?nx.id:null}}
 else if(sc==="almanac"&&e.code==="ArrowRight")tab=(tab+1)%4;
 else if(sc==="almanac"&&e.code==="ArrowLeft")tab=(tab+3)%4;
 else if(sc==="menu"&&e.code==="ArrowRight")aircraftIndex++;

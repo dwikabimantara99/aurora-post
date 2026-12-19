@@ -98,9 +98,16 @@ Open `game/index.html` in a desktop browser. No network, no build.
 - `W/S` or `↑/↓` pitch · `A/D` or `←/→` bank · `Shift/Ctrl`
   throttle up/down (holds when released) · hold mouse to steer
   (bank/pitch follow the cursor)
-- `Space` boost (full throttle plus extra thrust, burns extra
-  fuel) · `X` level the wings (bank target back to 0). Hands off
-  holds your last bank — nothing auto-matches the ring tilt for you
+- `Space` boost (full throttle plus extra thrust) · `X` level the
+  wings (bank target back to 0). Hands off holds your last bank —
+  nothing auto-matches the ring tilt for you. Boost is a budget,
+  not a held key: it burns **3.2× fuel** and builds engine heat
+  (HEAT bar) — past 72% the hull slowly cooks, at 100% boost cuts
+  out until the engine cools to 50%, and thrust fades as heat
+  rises, so pulsed boost beats held boost. A cruising leg burns
+  roughly a fifth of the tank (held boost can drain most of it on
+  a long leg), and the wing stalls in steep climbing turns or at
+  idle throttle — nose down and add power to recover.
 - `C` cockpit/chase · `M` world map · `B` almanac · `P` pause ·
   `U` mute · `Esc` back to menu
 - `Enter` launch (menu, or relaunch from results) · `N` next leg

@@ -1,5 +1,4 @@
-/* world: seeded generation of 12 regions, 48 airfields, 288 routes and
-   2,880 legs of tilted rings; counts() and validate() check the totals. */
+/* world: seeded tilted-ring routes. */
 (function(){
 'use strict';
 var root=typeof window!='undefined'?window:globalThis;

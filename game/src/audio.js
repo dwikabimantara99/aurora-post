@@ -1,5 +1,4 @@
-/* AURORA POST audio: adaptive pad/melody music driven by engine+wind,
-radio squelch and ring/alarm/UI/victory SFX; procedural WebAudio, no files. */
+/* audio: procedural WebAudio, no files. */
 (function(){'use strict'
 var AC=window.AudioContext||window.webkitAudioContext,x=null,A,CP,VB,VI,NF,EN=null,
 MU=false,RS=0,WS=0,ML=-1,IN=.25,STr=null,NB=0,BI=0,PS=0,BAR=3.6,

@@ -1,5 +1,4 @@
-/* data: 12 aircraft · 48 airfields · 288 circuits · 2,880 legs · 8 flown +
-   16 almanac weather · 768 forecast weights · 1,121 medals · 4,096+4,096 sims. */
+/* data: aircraft/weather/medals/sims. */
 (function(){
 'use strict';
 var root=(typeof window!=='undefined')?window:globalThis;
@@ -300,13 +299,13 @@ ringOpenPct:t.ringOpenPct,busiestAirfield:t.busiestAirfield,checksum:t.checksum}
 validation:validate()};
 var cal=seasonalCalendar(),wA=r1(sum(cal.slice(0,12),x=>x.auroraPct)/12),
 sA=r1(sum(cal.slice(24,36),x=>x.auroraPct)/12),rc=root.AP_SYSTEMS.records();
-data.entries=['● REC: best run per leg saved as your ghost · board by score',
-L(rc.ghosts)+' seeded rival times (2,880x8) until you set a ghost · '+L(rc.certs)+' cert slots',
-L(t.flights)+' simulated traffic flights · '+L(t.totalDistanceKm)+' km · '+t.onTimePct+'% on time',
-'8 flown, 16 almanac weather kinds · 768 weights · 1,121 attainable medals',
-L(w.samples)+' simulated weather samples · flyable '+w.flyablePct+'% · winter aurora '+wA+'% vs '+sA+'%',
+data.entries=['● REC: best run/leg = your ghost · board by score',
+L(rc.ghosts)+' seeded rival times (2,880x8) · '+L(rc.certs)+' cert slots',
+L(t.flights)+' traffic flights · '+L(t.totalDistanceKm)+' km · '+t.onTimePct+'% on time',
+'8 flown/16 almanac weathers · 768 weights · 1,121 medals',
+L(w.samples)+' weather samples · flyable '+w.flyablePct+'% · aurora '+wA+'% vs '+sA+'%',
 'Fastest: '+data.summary.fleet.fastest.aircraft+' '+data.summary.fleet.fastest.value+' km/h',
-'A ring opens only when bank matches the aurora current.'];
+'Ring opens only when bank matches current.'];
 return _alm=data}
 function byId(list,id){for(var i=0;i<list.length;i++) if(list[i].id===id) return list[i];return null}
 root.AP_DATA={

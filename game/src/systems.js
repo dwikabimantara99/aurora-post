@@ -1,5 +1,4 @@
-/* systems: 288 circuits · 2,880 legs · 25,057 rings · 72 missions ·
-   1,121 medals · 23,040 ghosts · 43 achievements · daily done-once. */
+/* systems: campaign/medals/ghosts/daily. */
 (()=>{'use strict';
 var root=typeof window!=='undefined'?window:globalThis;
 var{abs,ceil,cos,floor,imul,max,min,pow,round:rd,sin,sqrt}=Math;
@@ -166,15 +165,15 @@ function evaluateAchievements(stats,unlocked){unlocked=unlocked||{};var fresh=[]
 ACHIEVEMENTS.forEach(a=>{if(!unlocked[a.id]&&(stats[a.metric]||0)>=a.at){
 unlocked[a.id]=1;fresh.push(a)}});
 return{unlocked,newly:fresh,count:Object.keys(unlocked).length,of:ACHIEVEMENTS.length}}
-var CHATTER={takeoff:['{callsign}, wind {wind} knots, runway yours.',
-'{callsign} airborne over {region}.'],
-ring:['Ring open, {callsign}. Bank matched to current. {rings} clear.'],
-storm:['{callsign}, storm on route, wind {wind}. Mind sink.',
+var CHATTER={takeoff:['{callsign}, wind {wind}kt, runway yours.',
+'{callsign} airborne, {region}.'],
+ring:['Ring open, {callsign}. {rings} clear.'],
+storm:['{callsign}, storm, wind {wind}. Mind sink.',
 'Tower: Godspeed, {callsign}.'],
-landing:['{callsign} down at {field}. {cargo} received.'],
-contract:['Contract, {callsign}: {cargo} to {region}, pays {credits}.'],
-aurora:['Aurora leaning {tilt} deg, {callsign}. Match it.'],
-idle:['{callsign}, traffic: one goose. Fuel check.']};
+landing:['{callsign} down, {field}. {cargo} in.'],
+contract:['Contract: {cargo} to {region}, pays {credits}.'],
+aurora:['Aurora leaning {tilt}°, {callsign}. Match it.'],
+idle:['{callsign}, traffic: one goose.']};
 function chatter(seed,context,vars){vars=vars||{};
 return subRng(seed,'chatter:'+context).pick(CHATTER[context]||CHATTER.idle)
 .replace(/\{(\w+)\}/g,(_,k)=>vars[k]!=null?String(vars[k]):
