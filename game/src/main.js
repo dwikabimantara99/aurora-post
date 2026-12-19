@@ -157,7 +157,7 @@ function demoState(){
     time:t%90,leg:currentLeg(),demo:true}
 }
 function menu(){
-  render.drawChase(ctx,W,H,demoState(),world);
+  render.drawChase(ctx,W,H,{...demoState(),demo:1},world);
   ctx.fillStyle="rgba(3,10,16,.78)";ctx.fillRect(0,0,W,H);
   ctx.textAlign="center";ctx.fillStyle="#ffe9a8";ctx.font="700 74px Georgia,serif";
   ctx.fillText("AURORA POST",W/2,150);
