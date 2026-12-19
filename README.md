@@ -104,7 +104,10 @@ Open `game/index.html` in a desktop browser. No network, no build.
   not a held key: it burns **3.2× fuel** and builds engine heat
   (HEAT bar) — past 72% the hull slowly cooks, at 100% boost cuts
   out until the engine cools to 50%, and thrust fades as heat
-  rises, so pulsed boost beats held boost. A cruising leg burns
+  rises, so pulsed boost beats held boost — and pays: **COOL
+  BOOST +10 pts per boost-second** (3 s+, peak heat ≤72%, cap
+  +150), totalled with cargo/peak-heat on the results payoff
+  strip; a saved ghost gets its own banner there. A cruising leg burns
   roughly a fifth of the tank (held boost can drain most of it on
   a long leg), and the wing stalls in steep climbing turns or at
   idle throttle — nose down and add power to recover.

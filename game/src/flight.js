@@ -38,7 +38,7 @@
    hull:N(opts.hull)?opts.hull:ac.hull,fuel:N(opts.fuel)?opts.fuel:ac.fuelCapacity,time:0,
    weather:opts.weather||(opts.leg&&opts.leg.weather)||'clear',wind:opts.wind!==undefined?opts.wind:(opts.leg?opts.leg.wind:0),
    aircraft:ac,rings,stalled:false,alignment:0,ringOpen:false,loadFactor:1,rpm:0,gust:{x:0,y:0,z:0},windVec:{x:0,z:0},
-   groundSpeed:0,landed:false,crashed:false,events:[],heat:0,_ss:0,_tt:null,_rc:0,_ot:0,_fw:false,_bst:false,_bt:null,_hot:false,_oh:false,
+   groundSpeed:0,landed:false,crashed:false,events:[],heat:0,peakHeat:0,boostSec:0,_ss:0,_tt:null,_rc:0,_ot:0,_fw:false,_bst:false,_bt:null,_hot:false,_oh:false,
    _ek:null,_pr:null,_wv:null,_gu:{x:0,y:0,z:0,roll:0}};s.altitude=s.pos.y;
  if(rings&&rings.length) s.currentTilt=RT(rings[0]);return s}function dmg(s,amount,cause){
  if(amount<=0||s.crashed) return;s.hull=mx(0,s.hull-amount);s.events.push({type:'damage',amount,cause,hull:s.hull});
@@ -83,7 +83,8 @@
  s.rpm=hf?.18+s.throttle*.82:mx(0,s.rpm-dt*.4);if(hf&&!s.landed){s.fuel=mx(0,s.fuel-(ac.burn||ac.fuelCapacity/460)*
     (.22+s.throttle*sq(s.throttle))*(bst?3.2:1)*dt);if(s.fuel===0&&!s._fw){
     s._fw=true;s.events.push({type:'fuelEmpty'})}}
- if(bst&&!s.landed) s.heat=mn(1,s.heat+dt*.1);else s.heat=mx(0,s.heat-dt*.11);
+ if(bst&&!s.landed){s.heat=mn(1,s.heat+dt*.1);s.boostSec=(s.boostSec||0)+dt}
+ else s.heat=mx(0,s.heat-dt*.11);s.peakHeat=mx(s.peakHeat||0,s.heat);
  if(s.heat>=1&&!s._hot){s._hot=true;if(first)s.events.push({type:'boostCut'})}
  if(s._hot&&s.heat<=.5)s._hot=false;
  if(s.heat>.72&&!s.landed){if(!s._oh){s._oh=true;if(first)s.events.push({type:'overheat',heat:s.heat})}

@@ -46,7 +46,7 @@ opts.heading=M.atan2(-dx,-dz);opts.bank=r.tiltRad||0
 st=flight.create(sys&&pf?sys.applyUpgrades(aircraft(),pf.wallet):aircraft(),opts);
 st.leg=leg;st.warning="";st.cargo=100;st.shutHits=0;
 st.streak=0;st.bestStreak=0;st.streakBonus=0;paused=false;sc="fly";
-bankTgt=opts.bank||0;level=false;wasOpen=false;
+warnUntil=0;bankTgt=opts.bank||0;level=false;wasOpen=false;
 st.ghost=null;try{var g=sys.decodeGhost(localStorage.getItem("ap-g:"+leg.id));
 if(g.route===leg.id&&g.samples.length>1)st.ghost=g}catch(e){}
 st.rival=st.ghost?{pilot:"YOUR BEST",timeSec:st.ghost.timeSec,recorded:1}:
@@ -62,8 +62,11 @@ var hit=st?st.ringIndex:0,shut=st?st.shutHits||0:0,dc=dc0;
 var board=null,meta=null,mission=null,cv=null;
 var dmg=M.max(0,(aircraft().hull||0)-(st?st.hull:0));
 var beaten=!!(ok&&st&&st.rival&&st.time<st.rival.timeSec);
-/* Cargo +5/% score; live front pays map mult, storm leg x1.5. */
-var bonus=ok&&st?M.round(st.cargo)*5:0,totalScore=(st?st.score:0)+bonus,stormMult=1;
+/* Cargo +5/%; cool boost +10/s (3s+, peak<72%, cap 150). */
+var bonus=ok&&st?M.round(st.cargo)*5:0,
+heatBonus=ok&&st&&st.boostSec>=3&&st.peakHeat<=.72?
+M.round(M.min(st.boostSec,15)*10):0,
+totalScore=(st?st.score:0)+bonus+heatBonus,stormMult=1;
 var ghostSaved=0;
 if(ok&&st.rec&&st.rec.samples.length>1&&(!st.ghost||st.time<st.ghost.timeSec))
 try{localStorage.setItem("ap-g:"+st.rec.route,sys.encodeGhost(sys.finishGhost(st.rec,
@@ -135,7 +138,8 @@ score:totalScore,rings:st?st.ringIndex:0,
 totalRings:leg?leg.rings.length:hit,bestStreak:st?st.bestStreak||0:0,
 streakBonus:st?st.streakBonus||0:0,hull:st?st.hull:0,
 fuel:st?st.fuel:0,cargo:st?st.cargo:0,
-rival:st?st.rival:null,bonus,stormMult,ghostSaved,
+rival:st?st.rival:null,bonus,heatBonus,peakHeat:st?st.peakHeat||0:0,
+boostSec:st?st.boostSec||0:0,stormMult,ghostSaved,
 beaten,board,meta,mission,xpGain,
 medals:pf?pf.medals.count:0,passport:passport(),
 medalCats:pf?sys.medalProgress(pf.medals).byCategory:null,
@@ -244,7 +248,17 @@ ctx.fillText((proof&&proof.passed>=2880?
 "AUTOPILOT CHECKING LEGS "+(proof?proof.passed+proof.failed:0)+"/2,880")+
 " · 25,057 RINGS · GHOST RIVAL EVERY LEG",W/2,300);
 ctx.fillStyle="#ffd98a";
-if(dc0)ctx.fillText("DAILY CONTRACT: "+dc0.title+" · "+dc0.legs+" legs · "+dc0.rewardCredits+" cr · RANK "+rankName()+" · PASSPORT "+(passport()||{}).done+"/72",W/2,346);
+if(dc0){var dct="DAILY CONTRACT: "+dc0.title+" · "+dc0.legs+" legs · "+dc0.rewardCredits+" cr · RANK "+rankName()+" · PASSPORT "+(passport()||{}).done+"/72";
+ctx.font="700 "+render.fitSize(ctx,dct,24,W*.94)+"px system-ui,sans-serif";
+ctx.fillText(dct,W/2,346)}
+ctx.fillStyle="rgba(5,22,34,.85)";ctx.fillRect(W*.14,376,W*.72,64);
+ctx.strokeStyle="#ffc94d";ctx.strokeRect(W*.14,376,W*.72,64);
+ctx.fillStyle="#b8ffe0";
+var a1="ALMANAC [B] · "+(data&&data.aircraft?data.aircraft.length:12)+" AIRCRAFT · 16 WEATHER · 7 MEDAL CATS · RECORDS",
+a2="23,040 SEEDED GHOSTS · 4,096 TRAFFIC SIM · 768 FORECAST WEIGHTS · 43 ACHIEVEMENTS";
+ctx.font="700 "+M.min(render.fitSize(ctx,a1,21,W*.68),
+render.fitSize(ctx,a2,21,W*.68))+"px system-ui,sans-serif";
+ctx.fillText(a1,W/2,400);ctx.fillText(a2,W/2,428);
 ctx.font="500 20px system-ui,sans-serif";ctx.fillStyle="#d7f5e8";
 ctx.fillText("ENTER launch · W/S pitch · A/D bank · Space boost · Shift/Ctrl throttle · X level · C cockpit · M map · B almanac · U mute",W/2,H-118);
 ctx.fillText("Hands off holds bank · boost burns 3x fuel + heats engine — pulse it",W/2,H-88);
