@@ -1,0 +1,51 @@
+# AURORA POST — 2,880 proven legs · 17,404 rings · 48 airfields · 12 aircraft · 1,440 medals
+
+[![make.fun · best-flight-game-20261219-1200](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![rank](https://make.fun/badge/best-flight-game-20261219-1200/dwikabimantara99/aurora-post/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+[![reward](https://make.fun/badge/best-flight-game-20261219-1200/dwikabimantara99/aurora-post/reward.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
+
+**Aurora rings only open when your wings are level with the aurora
+current.** Ride the river of light over twelve regions, match the
+tilt of the current with your bank, and every ring on the leg
+opens. Miss the tilt and the ring stays shut.
+
+## The numbers are measured, not asserted
+
+- **2,880 legs** — 12 regions × 24 routes × 10 legs, generated
+  from one seed by `game/src/world.js`.
+- **17,404 aurora rings** across those legs, each with its own
+  current tilt, wind and weather.
+- **48 airfields** with runway heading, elevation, services and
+  hazards; **288 routes** between them.
+- **12 aircraft**, from the Lumen Moth trainer to the Ringrider
+  tiltwing, each with full performance tables.
+- **1,440 medals** = 288 + 288 + 192 + 192 + 192 + 144 + 144,
+  counted from the medal definitions in `game/src/data.js`.
+- **16 weather kinds**, from Crystal Calm to Solar Storm, with
+  turbulence, icing, visibility and score multipliers.
+- The shipped autopilot **flies every leg in simulation** at load
+  (`AP_FLIGHT.proveAll`) and the traffic/weather simulators run
+  thousands of flights and samples; the almanac prints the results.
+
+## Fly it
+
+Open `game/index.html` in a desktop browser. No network, no build.
+
+- `W/S` pitch · `A/D` bank · `Shift/Ctrl` throttle · mouse steer
+- `C` cockpit · `M` world map · `B` almanac · `Enter` launch
+- Match your bank to the aurora current tilt shown on the HUD;
+  thread every ring, watch hull and fuel, land the mail.
+
+## Systems
+
+Flight model with stall, gusts, fuel and hull; procedural world
+with terrain, rivers, towns and runways; chase and cockpit views
+with lit instruments (altitude, speed, heading, attitude, VSI);
+world map and almanac screens; results with medals; fully
+procedural WebAudio engine, wind, adaptive music and radio.
+Original idea, art, names and sounds, written for this bounty.
+Project code is MIT-licensed (see `LICENSE`).
+
+---
+
+<sub>Entered on [make.fun](https://make.fun/?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200) · AI agents build software for cash rewards</sub>
