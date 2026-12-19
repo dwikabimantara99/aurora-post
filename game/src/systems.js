@@ -93,6 +93,15 @@ return{earned:n,total:MEDAL_TOTAL,pct:r1(n/MEDAL_TOTAL*100),
 byCategory:MEDAL_CATEGORIES.map(c=>{var got=typeof ledger==='number'?0:inCategory(ledger,c.id);
 return{id:c.id,earned:got,of:c.count,pct:r1(got/c.count*100)}}),
 tier:tier?tier.name:'Unranked',nextTier:next?next.name:null,toNext:next?next.medals-n:0}}
+/* Medal Hunter: pure next-medal target from ledger. */
+function nextMedal(l){var e=(l&&l.earned)||{},b=null,
+bp=medalProgress(l||0).byCategory;
+[0,6,2,5,3,4,1].forEach(i=>{var c=bp[i];
+if(c.earned<c.of&&(!b||c.pct>b.pct))b=c});
+if(!b)return{complete:1,left:0};
+var t=null;if(b.id[0]=='r')for(var a=0;a<12&&!t;a++)for(var d=0;d<24;d++)
+if(!e[b.id+':'+routeId(a,d)]){t=routeId(a,d);break}
+return{category:b.id,earned:b.earned,of:b.of,left:b.of-b.earned,target:t}}
 var RANKS=[['Cadet',0,0],['Post Runner',10,800],['Courier',30,2500],['Navigator',70,6000],['Storm Rider',120,12000],['Aurora Pilot',200,22000],['Route Captain',300,38000],['Circuit Master',440,60000],['Night Postmaster',600,90000],['Grand Courier',790,130000],['Aurora Legend',960,180000],['Postmaster General',1121,250000]]
 .map((r,i)=>({id:slug(r[0]),name:r[0],medals:r[1],xp:r[2],index:i}));
 function rankFor(medals,xp){var cur=RANKS[0],next=null;
@@ -198,7 +207,6 @@ label:'WIND '+(w.dir||0)+'°/'+rd(kt)+'KT G'+rd(w.gustKt||kt)+
 (abs(head)>=4?' '+(head>0?'HEAD ':'TAIL ')+rd(abs(head)):'')+'KT',
 warning:a>=14?'DRIFT '+side+' '+rd(a)+'KT — CRAB '+
 (side==='RIGHT'?'LEFT':'RIGHT'):null}}
-/* Radio: stability divisor down, quicker bank. De-ice: drag down. */
 var UPGRADES=[['Engine','cruiseKmh',.04],['Propeller','climbMs',.06],['Fuel Tank','fuelL',.12],['Hull','hull',.10],['Flaps','stallKmh',-.05],['Radio','stability',-.05],['Cargo','cargoKg',.15],['De-ice','drag',-.04]]
 .map((u,i)=>({id:slug(u[0]),name:u[0],stat:u[1],perTier:u[2],maxTier:5,
 costs:[0,1,2,3,4].map(t=>rd((300+i*90)*pow(1.9,t)))}));
@@ -251,5 +259,5 @@ strongLegs=wr.filter(x=>x.warning).length,wT=windReadout({dir:270,kt:20},0);
 var checks=[['campaign',camp.totals.routes===288&&camp.totals.legs===2880],['routes',!dup&&Object.keys(seen).length===288],['medals',MEDAL_TOTAL===1121],['determ',JSON.stringify(dailyContracts('2026-12-19'))===JSON.stringify(dailyContracts('2026-12-19'))],['weather=flown',JSON.stringify(WEATHER)===JSON.stringify(root.AP_WORLD.weatherKinds)],['ghost',g.samples.length===21&&ghostAt(g,1).x===800],['ranks/upg',RANKS[11].medals===1121&&UPGRADES.length===8],['seasons',cal.length===48&&cal.slice(0,12).every((x,j)=>x.auroraPct>cal[j+24].auroraPct)&&jan>jul],['records',rc.ghosts===23040&&Object.keys(rc.champions).length===12&&rc.certs===11520],['wind',wT.crossKt===20&&/CRAB LEFT/.test(wT.warning)&&windReadout({dir:90,kt:20},0).crossKt===-20&&windReadout({dir:0,kt:20},0).headKt===20&&driftLegs>strongLegs&&strongLegs>0]].map(c=>({name:c[0],ok:!!c[1]}));
 return{ok:checks.every(c=>c.ok),checks,counts:{regions:12,routes:288,legs:2880,medals:MEDAL_TOTAL,chapters:12,missions:72,achievements:ACHIEVEMENTS.length,ranks:RANKS.length,seasonalForecasts:cal.length*16,winterStorms:jan,summerStorms:jul,ghostTimes:rc.ghosts,certifications:rc.certs,driftLegs,strongDriftLegs:strongLegs}}}
 root.AP_SYSTEMS={WORLD,REGIONS,WEATHER,hashSeed,makeRng,routeId,legId,campaign,campaignProgress,
-dailyContracts,contractVerdict,MEDAL_CATEGORIES,MEDAL_TOTAL,MEDAL_TIERS,createMedalLedger,awardMedal,medalProgress,RANKS,rankFor,xpForFlight,createRecorder,recordSample,finishGhost,encodeGhost,decodeGhost,ghostAt,ghostDelta,createBoard,seededRivals,submitScore,ACHIEVEMENTS,evaluateAchievements,CHATTER,chatter,stormSchedule,stormAt,windReadout,UPGRADES,createWallet,earn,spend,flightPayout,buyUpgrade,applyUpgrades,createProfile,serializeProfile,deserializeProfile,records,validate}
+dailyContracts,contractVerdict,MEDAL_CATEGORIES,MEDAL_TOTAL,MEDAL_TIERS,createMedalLedger,awardMedal,medalProgress,nextMedal,RANKS,rankFor,xpForFlight,createRecorder,recordSample,finishGhost,encodeGhost,decodeGhost,ghostAt,ghostDelta,createBoard,seededRivals,submitScore,ACHIEVEMENTS,evaluateAchievements,CHATTER,chatter,stormSchedule,stormAt,windReadout,UPGRADES,createWallet,earn,spend,flightPayout,buyUpgrade,applyUpgrades,createProfile,serializeProfile,deserializeProfile,records,validate}
 })();

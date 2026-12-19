@@ -1,6 +1,5 @@
-// AURORA POST main: loop, input, launch/finish; campaign chapter locks
-// (240 legs/chapter), daily contract, passport, ghost rival, medals/payout,
-// proof sweep — 2,880 legs · 25,057 rings · 1,121 medals on menu/results.
+// AURORA POST main: loop/input/launch/finish, chapter locks (240 legs/chapter),
+// daily, passport, ghost, medals — 2,880 legs · 25,057 rings · 1,121 medals.
 (function(){
 "use strict";
 var canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
@@ -15,12 +14,12 @@ return{done:pr.missionsDone,missions:72,chapters:camp.chapters.map((ch,i)=>({
 regionName:ch.regionName,done:pr.chapters[i].done,of:6,
 unlocked:pr.chapters[i].unlocked,reason:pr.chapters[i].lockReason,
 lockReason:pr.chapters[i].lockReason}))}}
-/* Legs are region-major: 240 legs per chapter, in campaign order. */
+/* Legs region-major, 240/chapter. */
 function legLock(){var p=passport();if(!p)return null;
 var total=legs().length||2880,idx=((legIndex%total)+total)%total,
 ch=p.chapters[M.min(11,M.floor(idx/240))];
 return ch&&!ch.unlocked?(ch.reason||"chapter locked"):null}
-/* Daily contract after camp: cap region at highest unlocked chapter. */
+/* Daily: cap region at highest unlocked chapter. */
 var maxRi=0,pp0=passport();
 if(pp0)pp0.chapters.forEach((ch,i)=>{if(ch.unlocked)maxRi=i});
 var dc0=sys?sys.dailyContracts(new Date().toISOString().slice(0,10),1,maxRi)[0]:null;
@@ -32,7 +31,6 @@ function aircraft(){var a=data&&data.aircraft;
 return a?a[((aircraftIndex%a.length)+a.length)%a.length]
 :{name:"Aurora Postwing",cruise:62,agility:1}}
 function launch(){
-/* Locked aircraft/chapter: reject with error feedback. */
 if(pf&&aircraft().unlockMedals>pf.medals.count||legLock()){
 sc="menu";if(audio&&audio.ui)audio.ui("error");return false}
 var leg=currentLeg(),rings=leg&&leg.rings,r=rings&&rings[0];
@@ -61,8 +59,7 @@ var hit=st?st.ringIndex:0,shut=st?st.shutHits||0:0,dc=dc0;
 var board=null,meta=null,mission=null,cv=null;
 var dmg=M.max(0,(aircraft().hull||0)-(st?st.hull:0));
 var beaten=!!(ok&&st&&st.rival&&st.time<st.rival.timeSec);
-/* Cargo +5 pts/% into score/board. LIVE storm front pays its map
-   multiplier; storm-weather leg alone pays x1.5. */
+/* Cargo +5/% score; live front pays map mult, storm leg x1.5. */
 var bonus=ok&&st?M.round(st.cargo)*5:0,totalScore=(st?st.score:0)+bonus,stormMult=1;
 if(sys&&leg){var nowD=new Date(),hr=nowD.getUTCHours();
 var front=sys.stormSchedule("aurora",nowD.toISOString().slice(0,10))
@@ -121,7 +118,11 @@ cv.legsDone=pd.n;cv.paid=0;
 if(pd.n>=dc.legs){cv.paid=cv.payout;sys.earn(pf.wallet,cv.paid);
 pf.stats.creditsEarned+=cv.paid;if(cv.passed)pf.stats.contracts++;pd.n=0}
 if(meta){meta.contract=cv;meta.wallet=pf.wallet.credits}}}
+var mh=sys&&pf?sys.nextMedal(pf.medals):null,
+di=dc?{route:dc.route,progress:cv?cv.legsDone:0,of:dc.legs}:null;
+if(meta)meta.medalHunter=mh,meta.daily=di;
 result={ok,leg,aircraft:aircraft(),time:st?st.time:0,contract:cv,
+medalHunter:mh,dailyInfo:di,
 score:totalScore,rings:st?st.ringIndex:0,
 totalRings:leg?leg.rings.length:hit,bestStreak:st?st.bestStreak||0:0,
 streakBonus:st?st.streakBonus||0:0,hull:st?st.hull:0,
@@ -131,7 +132,9 @@ beaten,board,meta,mission,xpGain,
 medals:pf?pf.medals.count:0,passport:passport(),
 medalCats:pf?sys.medalProgress(pf.medals).byCategory:null,
 proof,counts:world&&world.counts?world.counts():null,shutHits:shut,
-accuracy:hit+shut?hit/(hit+shut):0,daily:dc?dc.title:null,pilotRank:rankName()};
+accuracy:hit+shut?hit/(hit+shut):0,
+daily:dc?dc.title.split(" — ")[0]+" · "+dc.route+" "+di.progress+"/"+dc.legs:null,
+pilotRank:rankName()};
 sc="results";paused=false;save();
 if(audio){audio.setEngine&&audio.setEngine(0,0);audio.alarm&&audio.alarm(false);
 if(ok)audio.victory&&audio.victory();else audio.alarm&&audio.alarm()}
@@ -141,7 +144,7 @@ var mb=st.aircraft.maxBank;
 var roll=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
 bankTgt+=roll*mb*.8*dt;
 if(mouse.down)bankTgt=(mouse.x-W/2)/(W/2)*mb;
-/* Hands off holds bank; X levels. bankTarget feeds the gauge. */
+/* Hands off holds bank; X levels. */
 bankTgt=M.max(-mb,M.min(mb,bankTgt));st.bankTarget=bankTgt;
 inpObj.pitch=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)
 +(mouse.down?(mouse.y-H/2)/(H/2):0);
@@ -157,7 +160,7 @@ var leg=st.leg||currentLeg();
 Object.assign(envObj,{leg,wind:leg&&leg.wind,weather:leg&&leg.weather,world});
 flight.step(st,input(dt),dt,envObj);
 (st.events||[]).forEach(e=>{
-/* Streak xN pays +10*N into score from x2; shut resets. */
+/* Streak xN: +10*N from x2; shut resets. */
 if(e.type==="ring"){st.streak=(st.streak||0)+1;
 st.bestStreak=M.max(st.bestStreak||0,st.streak);
 if(st.streak>1){var sb=st.streak*10;
@@ -220,7 +223,7 @@ ctx.fillStyle="#ffffff";ctx.font="700 34px system-ui,sans-serif";
 var c=world&&world.counts?world.counts():{};
 ctx.fillText((c.legs||2880).toLocaleString("en-US")+" CHECKED LEGS · "+(c.airfields||48)+" AIRFIELDS · 12 AIRCRAFT · 1,121 MEDALS",W/2,258);
 ctx.font="700 24px system-ui,sans-serif";ctx.fillStyle="#8ff5c8";
-/* 2,880/2,880 claimed only after proof finishes. */
+/* 2,880/2,880 only after proof. */
 ctx.fillText(proof&&proof.passed>=2880?
 "AUTOPILOT-CHECKED 2,880/2,880 · 25,057 RINGS · GHOST RIVAL EVERY LEG":
 "AUTOPILOT CHECKING LEGS "+(proof?proof.passed+proof.failed:0)+
@@ -282,20 +285,22 @@ else if((sc==="menu"||sc==="map")&&e.code==="ArrowDown")legIndex++;
 else if((sc==="menu"||sc==="map")&&e.code==="ArrowUp")legIndex--
 });
 addEventListener("keyup",function(e){keys[e.code]=false});
-/* Blur mid-flight auto-pauses. */
 addEventListener("blur",function(){keys={};mouse.down=false;
 if(sc==="fly"||sc==="cockpit")paused=true});canvas.addEventListener("mousemove",function(e){var r=canvas.getBoundingClientRect();
 mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height});
 canvas.addEventListener("pointerdown",function(){mouse.down=true;if(audio)audio.unlock&&audio.unlock();
 if(sc==="menu"||sc==="results")launch()});
 addEventListener("mouseup",function(){mouse.down=false});window.AP_GAME={launch,finish,passport,legLock,setScreen(s){sc=s},screen(){return sc},
-state(){return st||demoState()},result(){return result},proof(){return proof},
+state(){var s=st||demoState();
+s.medalHunter=sys&&pf?sys.nextMedal(pf.medals):null;
+s.daily=dc0?{route:dc0.route,
+progress:pf&&pf.dc&&pf.dc.id===dc0.id?pf.dc.n:0,of:dc0.legs}:null;return s},
+result(){return result},proof(){return proof},
 traffic(){return traffic},weatherSim(){return weatherSim},legIndex(i){if(i!=null)legIndex=i;return legIndex}};
 var q=new URLSearchParams(location.search);if(q.get("leg"))legIndex=+q.get("leg")||0;
 if(q.get("screen")){
 sc=q.get("screen");
-/* A rejected launch (locked aircraft/chapter) stays on menu:
-   the query must not overwrite the refusal with fly/cockpit. */
+/* Rejected launch stays menu; query must not overwrite it. */
 if(sc==="fly"||sc==="cockpit"){if(launch())sc=q.get("screen")}
 if(["menu","fly","cockpit","map","almanac"].indexOf(sc)<0)sc="menu"
 }
