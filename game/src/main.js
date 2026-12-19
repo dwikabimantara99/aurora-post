@@ -20,12 +20,15 @@ function aircraft(){var a=data&&data.aircraft;
 return a?a[((aircraftIndex%a.length)+a.length)%a.length]
 :{name:"Aurora Postwing",cruise:62,agility:1}}
 function launch(){
+/* Locked aircraft stay locked until their medal gate is met. */
+if(profile&&aircraft().unlockMedals>profile.medals.count){
+screen="menu";return}
 var leg=currentLeg(),rings=leg&&leg.rings,r=rings&&rings[0];
 if(rings){rings=rings.map((q,i)=>{var f=i?.75:.5;
 return i<2?{...q,tilt:q.tilt*f,tiltRad:q.tiltRad*f,
 r:q.r*(i?1:1.15)}:q});
 leg={...leg,rings};r=rings[0]}
-var r2=(rings&&rings[1])||r,opts={leg,throttle:.75};
+var r2=(rings&&rings[1])||r,opts={leg,throttle:.85};
 if(r){
 var dx=r.x-r2.x,dz=r.z-r2.z,dl=M.hypot(dx,dz)||1;
 opts.pos={x:r.x+dx/dl*400,y:r.y||220,z:r.z+dz/dl*400};
@@ -210,7 +213,10 @@ ctx.font="500 20px system-ui,sans-serif";ctx.fillStyle="#d7f5e8";
 ctx.fillText("ENTER launch · W/S pitch · A/D bank · Space boost · Shift/Ctrl throttle · X level · C cockpit · M map · B almanac · U mute",W/2,H-118);
 ctx.fillText("Hands off holds last bank · X levels · match ring tilt yourself · boost burns fuel",W/2,H-88);
 var leg=currentLeg();
-if(leg)ctx.fillText("Leg "+(((legIndex%2880)+2880)%2880+1)+": "+leg.fromName+" → "+leg.toName+" · "+aircraft().name+(sys?" · "+sys.windReadout(leg.wind).label:""),W/2,H-52)
+if(leg)ctx.fillText("Leg "+(((legIndex%2880)+2880)%2880+1)+": "+leg.fromName+" → "+leg.toName+" · "+aircraft().name+
+(profile&&aircraft().unlockMedals>profile.medals.count?
+" · LOCKED — needs "+aircraft().unlockMedals+" medals (←/→ change)":"")+
+(sys?" · "+sys.windReadout(leg.wind).label:""),W/2,H-52)
 }
 function frame(now){
 var dt=M.min(.05,(now-last)/1000);last=now;
@@ -260,7 +266,8 @@ addEventListener("keyup",function(e){keys[e.code]=false});
 addEventListener("blur",function(){keys={};mouse.down=false;
 if(screen==="fly"||screen==="cockpit")paused=true});canvas.addEventListener("mousemove",function(e){var r=canvas.getBoundingClientRect();
 mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height});
-canvas.addEventListener("pointerdown",function(){mouse.down=true;if(audio)audio.unlock&&audio.unlock()});
+canvas.addEventListener("pointerdown",function(){mouse.down=true;if(audio)audio.unlock&&audio.unlock();
+if(screen==="menu"||screen==="results")launch()});
 addEventListener("mouseup",function(){mouse.down=false});window.AP_GAME={launch,finish,passport,setScreen(s){screen=s},screen(){return screen},
 state(){return state||demoState()},result(){return result},proof(){return proof},
 traffic(){return traffic},weatherSim(){return weatherSim},legIndex(i){if(i!=null)legIndex=i;return legIndex}};
@@ -274,7 +281,7 @@ requestAnimationFrame(frame);var proofIdx=0,proofTimer=setInterval(function(){
 /* No proof chunks while flying/results. */
 if(screen==="fly"||screen==="cockpit"||screen==="results")return;
 if(!proof)proof={legs:2880,passed:0,failed:0,rings:0,score:0,flightTime:0,failures:[]};
-var legs=world.legs||[],tEnd=performance.now()+10;
+var legs=world.legs||[],tEnd=performance.now()+4;
 while(proofIdx<legs.length&&performance.now()<tEnd){
 var res=flight.proveLeg(legs[proofIdx++]);
 proof.rings+=res.rings;proof.score+=res.score;proof.flightTime+=res.time;
