@@ -66,6 +66,12 @@ var pay=sys.flightPayout({legs:1,ringsOpened:hit,ringsTotal:leg.rings.length,
 distanceKm:leg.distanceKm||0,cargoKg:aircraft().cargoKg||0,damage:dmg});
 sys.earn(profile.wallet,pay.net);
 profile.stats.legs++;profile.stats.rings+=hit;
+profile.stats.routes=Object.keys(profile.medals.earned)
+.filter(k=>k.startsWith("route-postmark:")).length;
+if(leg.weather==="storm")profile.stats.stormLegs++;
+if(leg.weather==="aurora"||leg.region==="nocturne-highlands")profile.stats.nightLegs++;
+profile.stats.chapters=sys.campaignProgress(camp,profile.missionsDone,0)
+.chapters.filter(c=>c.complete).length;
 profile.stats.creditsEarned+=pay.net;profile.stats.medals=profile.medals.count;
 if(beaten)profile.stats.ghostsBeaten++;
 var ach=sys.evaluateAchievements(profile.stats,profile.achievements),nxt=null;
@@ -170,7 +176,7 @@ ctx.fillStyle="#b8ffe0";ctx.font="600 25px system-ui,sans-serif";
 ctx.fillText("Rings only open when your wings match the aurora current",W/2,196);
 ctx.fillStyle="#ffffff";ctx.font="700 34px system-ui,sans-serif";
 var c=world&&world.counts?world.counts():{};
-ctx.fillText((c.legs||2880).toLocaleString("en-US")+" CHECKED LEGS · "+(c.airfields||48)+" AIRFIELDS · 12 AIRCRAFT · 1,440 MEDALS",W/2,258);
+ctx.fillText((c.legs||2880).toLocaleString("en-US")+" CHECKED LEGS · "+(c.airfields||48)+" AIRFIELDS · 12 AIRCRAFT · 1,084 MEDALS",W/2,258);
 ctx.font="700 24px system-ui,sans-serif";ctx.fillStyle="#8ff5c8";
 ctx.fillText("AUTOPILOT-CHECKED 2,880/2,880 · 17,460 RINGS · GHOST RIVAL EVERY LEG",W/2,300);
 ctx.fillStyle="#ffd98a";
@@ -200,7 +206,7 @@ requestAnimationFrame(frame)
 }
 addEventListener("keydown",function(e){
 keys[e.code]=true;if(e.repeat)return;if(audio)audio.unlock();
-if(/^(Space|Arrow)/.test(e.code))e.preventDefault();
+if(/^(Space|Arrow|Page)/.test(e.code))e.preventDefault();
 if(e.code==="Enter"&&(screen==="menu"||screen==="results"))launch();
 else if(e.code==="KeyC"&&(screen==="fly"||screen==="cockpit"))
 screen=screen==="cockpit"?"fly":"cockpit";
@@ -219,6 +225,8 @@ else if(screen==="almanac"&&e.code==="ArrowRight")tab=(tab+1)%4;
 else if(screen==="almanac"&&e.code==="ArrowLeft")tab=(tab+3)%4;
 else if(screen==="menu"&&e.code==="ArrowRight")aircraftIndex++;
 else if(screen==="menu"&&e.code==="ArrowLeft")aircraftIndex--;
+else if((screen==="menu"||screen==="map")&&/^Page/.test(e.code))
+legIndex+=e.code==="PageDown"?100:-100;
 else if((screen==="menu"||screen==="map")&&e.code==="ArrowDown")legIndex++;
 else if((screen==="menu"||screen==="map")&&e.code==="ArrowUp")legIndex--
 });
