@@ -1,6 +1,5 @@
-/* AURORA POST render: drawChase/drawCockpit flight, drawMap checked network
-+ passport, drawAlmanac fleet/weather/medals/records, drawResults grade/board.
-Canvas 2D; counts from world/systems proof: 2,880 legs, 25,057 rings, 1,121 medals. */
+/* AURORA POST render: chase/cockpit/map/almanac/results.
+2,880 legs, 25,057 rings, 1,121 medals. */
 (function(){'use strict';var root=typeof window<'u'?window:globalThis,A=(s,a)=>'rgba('+s+','+a+')',
 a5=a=>A('5,22,34',a),a4=a=>A('4,20,32',a),aw=a=>A('255,255,255',a),
 ak=a=>A('255,243,214',a),am=a=>A('255,61,138',a),
@@ -9,7 +8,7 @@ gold2:'#ff9d2e',cream:'#fff3d6',magenta:'#ff3d8a',magenta2:'#c2187a',red:'#ff4b4
 green:'#52ff8a',muted:'#9fd8d2',panel:a5(.84),edge:A('46,230,200',.55),g8:A('255,201,77',.85),m9:am(.9),n9:A('82,255,170',.9),w7:aw(.75)},
 {gold,cream,magenta,muted,aqua,green,red,g8,m9,teal2,w7,n9}=C,
 M=Math,{sin,cos,abs,min,floor,PI,pow,max}=M,FONT='"Arial Black",Arial,Helvetica,sans-serif',TAU=6.2832,
-FOOT='12 AIRCRAFT · 8 FLOWN WEATHER · 768 FORECASTS · 43 ACHIEVEMENTS · TRAFFIC 4,096',
+FOOT='12 AIRCRAFT · 8 FLOWN · 768 FORECASTS · 43 ACHIEVEMENTS · TRAFFIC 4,096 · WEATHER 4,096',
 R=M.round,ST=String,UC=s=>ST(s).toUpperCase(),Z=(g,a,b)=>g.addColorStop(a,b),fr=(c,...a)=>c.fillRect(...a),
 w9=(c,s,z)=>{c.font='900 '+s+'px '+FONT;return c.measureText(ST(z)).width},
 sc=(s,k,f,i)=>(c,W,H,...a)=>{var e=_K[s],K=W+'|'+H+'|'+k(...a)
@@ -276,9 +275,9 @@ for(var gt=0;gt<3;gt++)line(c,gx-W*(.11-gt*.025),gy+H*(.085-gt*.008),
 gx-W*(.04-gt*.01),gy+H*(.04-gt*.01),aq(.55-gt*.15),4-gt);
 SV(c);GA(c,.5);
 plane(c,gx,gy,W*.17,H*.23,{bank:s.tilt,pitch:0},t,1);RS(c);
-var gl='GHOST '+UC(s.rival.pilot)+(gb?' ▼ BEHIND':' ▲ AHEAD');
-panel(c,gx-W*.105,gy-H*.145,W*.21,H*.042,9,a5(.82),aq(.8));
-txt(c,gl,gx,gy-H*.123,fitSize(c,gl,H*.022,W*.2),aqua)}
+var gl='GHOST '+UC(s.rival.pilot)+(gb?' ▼ BEHIND':' ▲ AHEAD'),glx=gx+(gb?-1:1)*W*.07;
+panel(c,glx-W*.105,gy-H*.16,W*.21,H*.042,9,a5(.82),aq(.8));
+txt(c,gl,glx,gy-H*.138,fitSize(c,gl,H*.022,W*.2),aqua)}
 plane(c,W/2,H*.682,W*.46,H*.44,s,t);
 ring(c,W/2+ro,H*.378,H*(s.ringScale||.056),s.tilt,aligned,t,aligned?'RING OPEN':'RING SHUT',1);
 if(state&&state.demo)return;var px=28;
@@ -376,7 +375,7 @@ y+sin(a)*r*.63,r*.2,cream)}}function drawCockpit(c,W,H,state){
 var s=sView(state),t=s.time,hor=H/2,aligned=alignedOf(s);SV(c);bp(c);c.rect(0,0,W,H*.65);c.clip();TR(c,W/2,H*.42);RO(c,-clamp(s.bank,-50,50)*.0114);c.scale(1.16,1.16);TR(c,-W/2,-H*.42);sky(c,W,H,t,hor,s.weather);TR(c,clamp(s.bank,-50,50)*W*.0016,clamp(s.pitch,-20,20)*H*.0022);terrain(c,W,H,t,hor,s.heading,s.ringsTotal>1?min(1,s.ringIndex/(s.ringsTotal-1)):0);RS(c);ring(c,W/2+ringOff(s,W),H*.3,H*(s.ringScale||.056)*.85,s.tilt,aligned,t,
 s.ringsTotal>0?'NEXT RING '+min(s.ringIndex+1,s.ringsTotal)+'/'+s.ringsTotal+
 (s.nav?' '+(s.nav.d>=1000?(s.nav.d/1000).toFixed(1)+'KM':R(s.nav.d)+'M')+
-' @'+pad(s.nav.b,3)+'°':'')+(s.ringIndex>=s.ringsTotal-1?' · LAST RING '+pad((R(s.heading/10)%36)||36,2):'')
+' @'+pad(s.nav.b,3)+'°':'')+(s.ringIndex>=s.ringsTotal-1?' · LAST RING · RWY '+pad((R(s.heading/10)%36)||36,2):'')
 :'AURORA RING',1,.82);
 poly(c,[[0,0],[W*.045,0],[W*.075,H*.62],[0,H*.62]],'#0a1c28');
 poly(c,[[W,0],[W*.955,0],[W*.925,H*.62],[W,H*.62]],'#0a1c28');
@@ -395,6 +394,8 @@ var gw2=w9(c,H*.03,guide)+40;
 panel(c,W/2-gw2/2,H*.132,gw2,H*.052,10,a5(.88),
 aligned?n9:m9);
 txt(c,guide,W/2,H*.158,H*.03,aligned?green:gold);
+panel(c,W*.39,H*.198,W*.22,H*.056,14,a5(.9),aligned?n9:m9);
+txt(c,aligned?'✓ RING OPEN':'✕ RING SHUT',W/2,H*.227,H*.037,aligned?green:magenta);
 poly(c,[[W*.44,H*.63],[W*.475,H*.535],[W/2,H*.512],[W*.525,H*.535],[W*.56,H*.63]],
 '#0d2836',au(.8),2.5);SV(c);GA(c,.5);
 ss(c,cream);LW(c,3);bp(c);
@@ -462,8 +463,8 @@ ss(c,aw(.35));LW(c,1.4);SK(c);
 txt(c,L[0],lx+ww*.15,lyy+wh*.185,min(H*.024,ww*.052),
 on?'#10131a':A('207,232,226',.5))});
 if(s.warning){var wt2='⚠ '+UC(s.warning),ww2=w9(c,H*.026,wt2)+30;
-panel(c,wx+ww/2-ww2/2,wy-H*.04,ww2,H*.038,9,A('60,6,14',.94),red);
-txt(c,wt2,wx+ww/2,wy-H*.021,H*.026,'#fff')}
+panel(c,W*.165-ww2/2,H*.155,ww2,H*.038,9,A('60,6,14',.94),red);
+txt(c,wt2,W*.165,H*.174,H*.026,'#fff')}
 var qx=W*.545,qy=H*.862,qw=W*.13,qh=H*.122;
 panel(c,qx,qy,qw,qh,12,A('4,16,26',.92),au(.65));
 txt(c,'THROTTLE',qx+qw-8,qy+qh*.14,H*.022,muted,RT);
@@ -562,19 +563,18 @@ QT(c,(pts[a][0]+pts[b][0])/2,
 pts[b][0],pts[b][1]);SK(c);GA(c,1)}LW(c,1.5);for(var gi=0;gi<48;gi++)for(var gj=gi+1;gj<gi+4-(gi%4);gj++){
 arc(gi,gj,g8,.5,.03);arc(gi,gj,aq(.85),.38,.21)}
 for(var ii=0;ii<11;ii++)arc(ii*4+3,ii*4+4,aqua,.5,.08);
-if(selF>=0&&selTo>=0){LW(c,4);arc(selF,selTo,magenta,.95,.02);LW(c,1.8)}
-for(var ai=0;ai<48;ai++){var p=pts[ai],f2=v.fields[ai],isSel=ai===selF||ai===selTo;
+if(selF>=0&&selTo>=0){var p1=pts[selF],p2=pts[selTo],
+px2=clamp((p1[0]+p2[0])/2,mx+W*.055,mx+mw-W*.055),
+py2=(p1[1]+p2[1])/2-M.hypot(p2[0]-p1[0],p2[1]-p1[1])*.09;
+LW(c,7);arc(selF,selTo,g8,.5,.18);LW(c,3.5);arc(selF,selTo,magenta,.95,.18);LW(c,1.8);
+panel(c,px2-W*.045,py2-H*.021,W*.09,H*.042,9,a5(.92),n9);
+txt(c,'✈ OPEN',px2,py2,H*.026,green)}
+for(var ai=0;ai<48;ai++){var p=pts[ai],isSel=ai===selF||ai===selTo;
 if(isSel){LW(c,3.5);ss(c,gold);AR(c,p[0],p[1],H*.024);SK(c);
 ss(c,am(.85));AR(c,p[0],p[1],H*.034);SK(c)}
 SV(c);TR(c,p[0],p[1]);RO(c,hash(ai*13)*PI);fs(c,isSel?magenta:cream);
 fr(c,-H*.016,-H*.004,H*.032,H*.008);RS(c);disc(c,p[0],p[1],isSel?6:4.2,isSel?magenta:gold);
-LW(c,1.6);ss(c,C.ink);SK(c);
-var code=f2?ST(pick(f2,['code','id','name'],'A'+pad(ai+1,2))):'A'+pad(ai+1,2);
-var codeY=p[1]-H*.02,bandY=my+(floor((p[1]-my)/(mh/3))+.13)*mh/3;
-if(isSel)codeY=p[1]+H*.028;
-else if(abs(codeY-bandY)<H*.03)codeY=p[1]+H*.03;
-txtS(c,UC(code.slice(0,0)),p[0],codeY,H*.017,
-isSel?gold:ak(.95))}var SYS=root.AP_SYSTEMS,now=new Date(),day=now.toISOString().slice(0,10);
+LW(c,1.6);ss(c,C.ink);SK(c)}var SYS=root.AP_SYSTEMS,now=new Date(),day=now.toISOString().slice(0,10);
 if(SYS)SYS.stormSchedule('aurora',day).forEach(sf=>{var ri=v.regions.findIndex(q=>q&&q.id===sf.region);
 if(ri<0)return;var bx=mx+(ri%4)*mw/4+10,by=my+(2-floor(ri/4))*mh/3+mh/3-H*.052,bw3=mw/4-20,
 live=SYS.stormAt('aurora',day,ri,now.getUTCHours()),
@@ -675,12 +675,12 @@ bar(c,cx+cw*.3,sy-H*.009,cw*.42,H*.018,sp[2],sp[3],A('36,48,58',.18));
 ink(c,sp[1],cx+cw*.95,sy,H*.019,RT)})})}else if(ti===1){
 hd('ALMANAC WEATHER — '+(d.weather.length||16)+' FORECAST KINDS · 8 FLOWN',
 'Forecast cards below; legs fly 8 weathers. Match the tilt.');
-var kinds=d.weather.length?d.weather:[{name:'Clear Dusk'},{name:'Aurora Surge'},
-{name:'Crosswind'},{name:'Snow Squall'},{name:'Sea Fog'},{name:'Storm Cell'}];
-kinds.slice(0,8).forEach((wk,i)=>{var cw=w/2-W*.016,ch=h*.19,cx=x+(i%2)*(w/2),
-cy=y+H*.085+floor(i/2)*(ch+H*.02);card(cx,cy,cw,ch);
+var kinds=d.weather.length?d.weather:
+'Clear Dusk|Aurora Surge|Crosswind|Snow Squall|Sea Fog|Storm Cell'.split('|');
+kinds.slice(0,16).forEach((wk,i)=>{var cw=w/4-W*.012,ch=h*.19,cx=x+(i%4)*(w/4),
+cy=y+H*.085+floor(i/4)*(ch+H*.02);card(cx,cy,cw,ch);
 var name=typeof wk=='string'?wk:ST(pick(wk,['name','kind','label','id'],'Weather'));
-var ix=cx+cw*.13,iy=cy+ch*.42,ir=ch*.3,low=name.toLowerCase();disc(c,ix-ir*.3,iy-ir*.35,ir*.42,C.gold2);
+var ix=cx+cw*.15,iy=cy+ch*.42,ir=ch*.27,low=name.toLowerCase();disc(c,ix-ir*.3,iy-ir*.35,ir*.42,C.gold2);
 fs(c,'#33586b');[-.35,0,.35].forEach(off=>{bp(c);
 EL(c,ix+off*ir,iy,ir*.42,ir*.3);FL(c)});
 ss(c,teal2);LW(c,3);c.lineCap='round';
@@ -688,11 +688,13 @@ if(/snow|rain|storm/.test(low))for(var dr=-1;dr<=1;dr++){bp(c);MT(c,ix+dr*ir*.45
 LT(c,ix+dr*ir*.45-ir*.18,iy+ir*.85);SK(c)}
 else if(/wind|surge/.test(low))[-.1,.35].forEach(off=>{bp(c);MT(c,ix-ir*.6,iy+ir*off);
 QT(c,ix,iy+ir*(off-.3),ix+ir*.65,iy+ir*off);SK(c)});
-ink(c,UC(name),cx+cw*.27,cy+ch*.3,min(H*.028,cw*.07));var desc=typeof wk=='object'?
-ST(pick(wk,['desc','description','effect','note'],'')||''):'';
-var wind=np(wk,['wind','windSpeed','tilt']);
-ink(c,desc||(wind?'Current tilt up to '+fmt(wind)+'°':
-'Match the ring tilt to pass.'),cx+cw*.27,cy+ch*.62,H*.021,LF,sl)})}else if(ti===2){
+ink(c,UC(name),cx+cw*.3,cy+ch*.26,fitSize(c,UC(name),H*.024,cw*.66));
+var desc=typeof wk=='object'?ST(pick(wk,['desc','description','effect','note'],'')||''):'',
+wind=np(wk,['wind','windSpeed','tilt']),
+ds=desc||(wind?'Current tilt up to '+fmt(wind)+'°':'Match the ring tilt to pass.'),
+cut=max(1,ds.lastIndexOf(' ',ds.length/2+4));
+[ds.slice(0,cut),ds.slice(cut+1)].forEach((ln,k)=>
+ink(c,ln,cx+cw*.3,cy+ch*(.55+k*.27),fitSize(c,ln,H*.019,cw*.66),LF,sl))})}else if(ti===2){
 hd('MEDALS OF THE MAIL RUN',
 'Earned on checked legs — clean rings, hull intact, mail on time.');
 var medals=d.medals.length?d.medals:[{name:'Aurora Gold',tier:'gold'},
@@ -744,7 +746,9 @@ for(var i=0;i<130;i++){fs(c,[au(.9),aq(.9),
 m9][i%3]);SV(c);TR(c,hash(i*3+1)*W,hash(i*3+2)*H*.75);
 RO(c,hash(i)*3.14);fr(c,-4,-1.6,8,3.2);RS(c)}
 txtS(c,passed?'LEG COMPLETE':'LEG FAILED',W/2,H*.085,H*.068,
-passed?gold:red);var rk=(r.board||[]).findIndex(e=>e.pilot==='YOU')+1;
+passed?gold:red);var bd=(r.board&&r.board.top)||r.board||[];
+if(!bd.some(e=>e.pilot==='YOU'))bd=bd.concat({pilot:'YOU',score}).sort((a,b)=>b.score-a.score);
+var rk=bd.findIndex(e=>e.pilot==='YOU')+1;
 txt(c,UC(legName)+'  •  '+(passed?'MAIL DELIVERED':'MAIL LOST')+(rk>0?'  •  BOARD #'+rk:''),W/2,H*.142,H*.028,cream);
 if(r.rival){var gt2=(r.beaten?'FASTEST GHOST BEATEN':'GHOST TIME WINS')+' — '+UC(r.rival.pilot)+' '+fTime(r.rival.timeSec)+'  •  CARGO '+R(s.cargo*100)+'%';
 var gtw=w9(c,H*.03,gt2)+40;
@@ -760,13 +764,14 @@ typeof medal=='object'?pick(medal,['tier','kind','metal'],'gold'):medal,
 UC(medalName),'GRADE '+grade);var stars=passed?(acc>=.9?3:acc>=.65?2:1):0;
 for(var si=0;si<3;si++){var sx=W*.36+(si-1)*W*.055,sy=H*.568,sr=H*.026;
 fs(c,si<stars?gold:aw(.22));star(c,sx,sy,sr,sr*.45)}
-if(r.board&&r.board.length){var bx2=W*.675,by2=H*.24,bw2=W*.29;
+if(bd.length){var bx2=W*.675,by2=H*.24,bw2=W*.29;
 panel(c,bx2,by2,bw2,H*.345,14,a4(.92),aq(.75));
 txt(c,'SCORE BOARD (SCORE, NOT TIME)',bx2+bw2/2,by2+H*.032,
 fitSize(c,'SCORE BOARD (SCORE, NOT TIME)',H*.028,bw2-20),aqua);
-r.board.slice(0,9).forEach((e,i)=>{var ry=by2+H*(.07+i*.03),you=e.pilot==='YOU';
+(rk>9?bd.slice(0,8).concat(bd[rk-1]):bd.slice(0,9)).forEach((e,i)=>{
+var ry=by2+H*(.07+i*.03),you=e.pilot==='YOU';
 if(you)panel(c,bx2+8,ry-H*.015,bw2-16,H*.03,7,au(.22),g8);
-txt(c,(i+1)+'  '+UC(e.pilot),bx2+18,ry,H*.022,you?gold:cream,LF);
+txt(c,(rk>9&&i>7?rk:i+1)+'  '+UC(e.pilot),bx2+18,ry,H*.022,you?gold:cream,LF);
 txt(c,fmt(e.score),bx2+bw2-18,ry,H*.022,you?gold:muted,RT)})}
 var mc=r.medalCats||(root.AP_SYSTEMS?root.AP_SYSTEMS.medalProgress(r.medals||0).byCategory:[]);
 if(mc.length){var px=W*.025,py=H*.24,pw=W*.205,
@@ -780,7 +785,8 @@ txt(c,nm,px+12,cy,fitSize(c,nm,H*.017,pw*.6),cream,LF);
 txt(c,cat.earned+'/'+cat.of,px+pw-12,cy,H*.017,gold,RT);
 bar(c,px+12,cy+H*.011,pw-24,H*.011,cat.earned/cat.of,i%2?magenta:aqua)})}
 if(r.meta){var mt=r.meta,mtxt='PAYOUT +'+fmt(mt.net)+' CR (GROSS '+fmt(mt.gross)+
-' − REPAIRS '+fmt(mt.repairs)+') · WALLET '+fmt(mt.wallet)+' CR · ACHIEVEMENTS '+
+' · STORM ×'+(mt.stormMult||r.stormMult||1)+' − REPAIRS '+fmt(mt.repairs)+
+') · WALLET '+fmt(mt.wallet)+' CR · ACHIEVEMENTS '+
 mt.achCount+'/'+mt.achOf+(mt.achNew&&mt.achNew.length?
 ' ★ '+UC(mt.achNew.join(', ')).replace(/1 (LEG|GHOST)S/g,'1 $1'):'')+
 (mt.nextUpgrade?' · PRESS G: '+UC(mt.nextUpgrade):'');
@@ -814,4 +820,4 @@ txtS(c,'▶  N NEXT LEG · ENTER RETRY',W/2,H*.97,H*.032,cream)}
 root.AP_RENDER={drawChase,drawCockpit,
 drawMap:sc(0,(w,s,p)=>JSON.stringify([s,p,new Date().toISOString().slice(0,13)]),drawMap),
 drawAlmanac:sc(1,(d,t)=>t,drawAlmanac),
-drawResults:sc(2,r=>(r&&r.meta?r.meta.wallet+r.meta.nextId+(r.meta.upgrades||''):'')+'/'+(r&&r.board?r.board.map(e=>e.score):'')+(r&&r.leg?r.leg.weather:'')+'/'+(r&&r.proof?r.proof.passed:'')+'/'+(r&&r.medalCats?r.medalCats.map(e=>e.earned):r&&r.medals||0)+'/'+(r&&r.bestStreak||0)+'/'+(r&&r.score||0),drawResults,0)}})();
+drawResults:sc(2,r=>(r&&r.meta?r.meta.wallet+r.meta.nextId+(r.meta.upgrades||''):'')+'/'+(r&&r.board?(r.board.top||r.board).map(e=>e.score):'')+(r&&r.leg?r.leg.weather:'')+'/'+(r&&r.proof?r.proof.passed:'')+'/'+(r&&r.medalCats?r.medalCats.map(e=>e.earned):r&&r.medals||0)+'/'+(r&&r.bestStreak||0)+'/'+(r&&r.score||0)+'/'+(r&&r.stormMult||0),drawResults,0)}})();

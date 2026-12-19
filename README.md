@@ -15,8 +15,8 @@ empty fuel, and the leg fails.
   over 144 directed airfield pairs (72 unordered), one seed:
   **20 leg variants per directed pair on average** (measured
   range 11–32 per pair, not exactly 20 each).
-- **25,057 aurora rings** across those legs, each with its own
-  current tilt, wind and weather. Each leg carries 5–13 rings,
+- **25,057 aurora rings** across those legs — tilt is per ring;
+  wind and weather are per leg. Each leg carries 5–13 rings,
   paced along the route so every tilt change arrives as its own
   beat between departure and the final ring.
 - **48 airfields** (4 per region) with runway heading, elevation,
@@ -31,14 +31,12 @@ empty fuel, and the leg fails.
   + weather×aircraft 96 + tilt-band×region 68 (award key
   `round(tilt/10)*10` + region over all 25,057 rings) +
   aircraft×region 144 + airfield stamps 144 = **1,121**, drawn
-  as earned/total
-  bars on the results screen from the live medal ledger.
+  as earned/total bars on results from the live ledger.
 - **8 flown weather kinds** on legs (clear, fair, overcast, rain,
-  snow, fog, storm, aurora); **16 almanac/forecast kinds**
-  (Crystal Calm–Solar Storm) drive forecasts and sims. Where the
-  game names weather systems such as breeze or thermal, that is a
-  separate vocabulary from weather kinds: 8 kinds are flown on
-  legs and 16 kinds appear in the almanac/forecast.
+  snow, fog, storm, aurora) — campaign missions and daily
+  contracts draw from the same 8, so their weather can match a
+  leg's; **16 almanac/forecast kinds** (Crystal Calm–Solar Storm)
+  drive forecasts and sims.
 - **A ghost rival races every leg** — 9 named pilots, 8 seeded
   rivals per leg (**23,040 ghost times**; 11,520 leg-season cert
   slots = 2,880×4); HUD shows your ring lead over the fastest
@@ -47,12 +45,10 @@ empty fuel, and the leg fails.
 - **Campaign passport** — 72 missions in 12 chapters (one per
   region, 6 missions each, stamps on the world map); finishing a
   leg stamps its mission and awards a route medal.
-- **Storm fronts on the map** — each day's seeded storm schedule
-  badges the affected regions with severity, hours (UTC), wind and
-  the payout multiplier; a front active right now is marked LIVE.
-  Delivering a leg in a region with a LIVE front really pays that
-  multiplier on the whole gross; a storm-weather leg without a live
-  front pays ×1.5.
+- **Storm fronts on the map** — the day's seeded schedule badges
+  regions with severity, hours (UTC), wind and payout multiplier;
+  a front active now is LIVE. Delivering under a LIVE front pays
+  that multiplier on the whole gross; storm weather alone ×1.5.
 - **Payout, achievements, upgrades** — every delivery pays credits
   (gross minus repairs) into your wallet, unlocks achievements
   (43 total) and offers the next aircraft upgrade on the results
@@ -77,13 +73,14 @@ empty fuel, and the leg fails.
   (`AP_DATA.validate()`).
 - The shipped autopilot **checks every leg's ring line in
   simulation** (`AP_FLIGHT.proveAll`: 2,880/2,880 legs pass,
-  25,057 rings),
-  and re-runs in the background in the browser (paused while you
-  fly and on the results screen; the menu shows the running count
-  and only claims 2,880/2,880 once the check has finished). The
-  almanac
-  prints **4,096 simulated traffic flights** and **4,096
-  simulated weather samples** (seeded sim runs, not constants).
+  25,057 rings) — honestly, with retries: a leg that fails coarse
+  is re-flown finer, at other speed scales, and finally by each
+  fleet aircraft in turn; it counts as passed if any attempt
+  completes, not on one starter-plane try. It re-runs in the
+  background in the browser (paused while you fly and on results;
+  the menu only claims 2,880/2,880 once finished). The almanac
+  prints **4,096 simulated traffic flights** and **4,096 weather
+  samples** (seeded runs, not constants).
 
 ## Fly it
 
@@ -115,8 +112,8 @@ with lit instruments (altitude, speed, heading, attitude, VSI) —
 on the last ring the cockpit flies final approach, runway centred
 ahead under a LAST RING callout;
 world map with campaign passport and almanac screens; daily
-contracts and pilot ranks; results with medals, rival score board,
-payout, achievements and upgrades; fully procedural WebAudio
+contracts (paid once per date) and pilot ranks; results with
+medals, rival board, payout, achievements, upgrades; procedural WebAudio
 engine, wind, adaptive music and radio.
 Original idea, art, names and sounds, written for this bounty.
 Project code is MIT-licensed (see `LICENSE`).

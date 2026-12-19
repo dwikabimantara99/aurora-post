@@ -1,5 +1,5 @@
-/* data: 12 aircraft, 16 almanac weather kinds, 1,121 attainable medals,
-   seeded traffic/weather sims, seasonal calendar, almanac entries. */
+/* data: 12 aircraft · 48 airfields · 288 circuits · 2,880 legs · 8 flown +
+   16 almanac weather · 768 forecast weights · 1,121 medals · 4,096+4,096 sims. */
 (function(){
 'use strict';
 var root=(typeof window!=='undefined')?window:globalThis;
@@ -65,7 +65,7 @@ AIRCRAFT.forEach(a=>{
  a.cargoRating=round(sqrt(a.cargoKg/maxCargo)*100);
  a.agilityRating=round((a.turnRateDegS/24+a.rollRateDegS/180)*50);
  a.economyRating=max(1,round(100-a.fuelPer100Km*.55));
- /* Flown mirrors flight normalization; starter 196/245, spec is input. */
+ /* Flown mirrors flight normalization; starter 196/245. */
  var ms=min(132,max(68,a.maxKmh/3.6*1.32));a.flownMaxKmh=round(ms*3.6);
  a.flownCruiseKmh=round(min(112,max(54,min(a.cruiseKmh/3.6*1.35,ms*.95)))*3.6);
  a.speed=a.cruise=a.flownCruiseKmh;a.range=a.rangeKm;a.cargo=a.cargoKg;a.payload=a.payloadKg
@@ -92,7 +92,7 @@ var WEATHER=zip(
  ['solar-storm','Solar Storm','☀',6,[-26,-14],[10,30],45,45,0,.3,0,1.0,.5,6,2.0,0,'Aurora boils, ring tilt dances.']
  ]);
 var weatherWeights=WEATHER.map(w=>w.freqPct);
-/* Medals: 1,121 measured attainable combinations (see categories). */
+/* Medals: 1,121 measured attainable combinations. */
 var TILT_BANDS=[];
 for(var tb=-40;tb<=40;tb+=10) TILT_BANDS.push(tb);
 var MEDAL_CATEGORIES=zip(['id','name','factors','pointsEach','basis','desc'],[
