@@ -23,7 +23,16 @@ run out of hull, or land dead-stick out of fuel, and the leg fails.
   turbulence, icing, visibility and score multipliers.
 - **A ghost rival races every leg** — 9 named pilots, 8 seeded
   rivals per leg (2,880 legs checked); the HUD chip shows your
-  ring lead over the fastest ghost, results call GHOST BEATEN/WINS.
+  ring lead over the fastest ghost, results call GHOST BEATEN/WINS
+  and rank you on a **rival score board** (8 seeded rivals + YOU,
+  deterministic per leg).
+- **Campaign passport** — 72 missions in 12 chapters (one per
+  region, 6 missions each, stamps on the world map); finishing a
+  leg stamps its mission and awards a route medal.
+- **Payout, achievements, upgrades** — every delivery pays credits
+  (gross minus repairs) into your wallet, unlocks achievements
+  (43 total) and offers the next aircraft upgrade on the results
+  screen; press `G` to buy it and it applies to your next launch.
 - **Fragile cargo**: hitting a shut ring cracks it (−12%); what
   survives pays a cargo bonus on delivery.
 - **768 seasonal forecasts** — 4 seasons × 12 regions × 16 weather
@@ -41,7 +50,8 @@ Open `game/index.html` in a desktop browser. No network, no build.
 - `W/S` pitch · `A/D` bank · `Shift/Ctrl` throttle · mouse steer
 - `C` cockpit · `M` world map · `B` almanac (←/→ tabs) · `P` pause ·
   `U` mute · `Enter` launch
-- Match your bank to the aurora current tilt shown on the HUD;
+- Match your bank to the aurora current tilt shown on the HUD
+  (rings open in tolerance ±22°; the cockpit calls ROLL ±n°);
   thread every ring, watch hull, fuel and fragile cargo, beat
   the ghost rival's time, deliver the mail.
 
@@ -50,8 +60,10 @@ Open `game/index.html` in a desktop browser. No network, no build.
 Flight model with stall, gusts, fuel and hull; procedural world
 with terrain, rivers, towns and runways; chase and cockpit views
 with lit instruments (altitude, speed, heading, attitude, VSI);
-world map and almanac screens; daily contracts and pilot ranks;
-results with medals; fully procedural WebAudio engine, wind, adaptive music and radio.
+world map with campaign passport and almanac screens; daily
+contracts and pilot ranks; results with medals, rival score board,
+payout, achievements and upgrades; fully procedural WebAudio
+engine, wind, adaptive music and radio.
 Original idea, art, names and sounds, written for this bounty.
 Project code is MIT-licensed (see `LICENSE`).
 
