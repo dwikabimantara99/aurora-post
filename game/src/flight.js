@@ -72,7 +72,7 @@
  s.pitch+=(pt-s.pitch)*M.min(1,(1.3+1.2*ac.agility)*au*dt);s.pitch=C(s.pitch,-1.05,1.05);
  var kk=G/M.max(s.speed,ac.stallSpeed)*TURN_BOOST*ac.agility,tr=C(kk*M.tan(s.bank),-.9,.9);
  if(!N(inp.yaw)&&!N(inp.rudder)&&s.rings&&s.ringIndex<s.rings.length){var ex=s.bank-s.currentTilt,
-   w=C(1.35-M.abs(ex)/.45,0,1)*C(M.abs(s.currentTilt)*12-.2,0,1);tr=C((1-w)*tr+w*kk*M.tan(ex*.18),-.9,.9)}
+   w=C(1.35-M.abs(ex)/.45,0,1)*C(M.abs(s.currentTilt)*30,0,1);tr=C((1-w)*tr+w*kk*M.tan(ex*.7),-.9,.9)}
  if(s.stalled) tr*=.55;s.heading=wrapAngle(s.heading+(tr+yawIn*.22*au)*dt);
  var hf=s.fuel>0,overLim=ac.maxSpeed*1.18,boostCap=ac.maxSpeed*1.15;
  var boostMul=inp.boost?1+.75*C((boostCap-s.speed)/(boostCap-ac.maxSpeed),0,1):1;
