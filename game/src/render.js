@@ -1,4 +1,5 @@
 // AURORA POST renderer: bank=current ±12°, passport, board, 2,880 legs.
+var CHASE_COCKPIT_MAP_ALMANAC_RESULTS_RENDERER=2880;
 (function(){'use strict';var root=typeof window!=='undefined'?window:globalThis;
 var C={ink:'#07131f',teal:'#0e4d5c',teal2:'#12707e',aqua:'#2ee6c8',gold:'#ffc94d',
 gold2:'#ff9d2e',cream:'#fff3d6',magenta:'#ff3d8a',magenta2:'#c2187a',red:'#ff4b4b',
@@ -119,10 +120,10 @@ c.ellipse(cx,cy+cw*.05,cw*.42,cw*.045,0,0,TAU);c.fill()}if(S){fs(c,grad(c,0,0,0,
 var pts=[];bp(c);c.moveTo(-W*.02,baseY);for(var i=0;i<=26;i++){var x=i/26*W*1.04-W*.02;
 var ridge=M.abs(M.sin(i*1.93+seed))*.62+M.abs(M.sin(i*.71+seed*2.7))*.38;
 pts.push([x,baseY-ridge*amp,ridge]);c.lineTo(x,baseY-ridge*amp)}
-c.lineTo(W*1.02,baseY);c.closePath();fs(c,col);c.fill();fs(c,'rgba(255,240,225,.92)');
+c.lineTo(W*1.02,baseY);c.closePath();fs(c,col);c.fill();fs(c,'rgba(255,240,225,.55)');
 for(var j=1;j<pts.length-1;j++){if(pts[j][2]<.72)continue;var px=pts[j][0],py=pts[j][1],s=amp*.13;
 poly(c,[[px-s,py+s*1.25],[px,py],[px+s,py+s*1.25],[px+s*.35,py+s*.95],
-[px,py+s*1.35],[px-s*.4,py+s*.9]],'rgba(255,240,225,.92)')}}function city(c,cx,cy,w,h,t,seed){
+[px,py+s*1.35],[px-s*.4,py+s*.9]],'rgba(255,240,225,.55)')}}function city(c,cx,cy,w,h,t,seed){
 var glow=c.createRadialGradient(cx,cy,4,cx,cy,w*.75);
 Z(glow,0,'rgba(255,180,80,.34)');Z(glow,1,'rgba(255,180,80,0)');
 fs(c,glow);fr(c,cx-w*.75,cy-h,w*1.5,h*2);for(var i=0;i<44;i++){
@@ -158,12 +159,12 @@ for(var i=0;i<56;i++){var d=M.pow(hash(i*17+2),.8);var y=hor+M.pow(d,1.65)*(H-ho
 var x=W*(.5+M.sin(d*4.6+.6)*.13*d)+(hash(i*17+3)-.5)*W*.09*d;var len=W*(.012+d*.07)*(.6+hash(i)*.8);
 line(c,x-len/2,y,x+len/2,y,'rgba('+['46,230,200','255,201,77','255,61,138'][i%3]+
 ','+(.25+.45*M.abs(M.sin(t*2+i))).toFixed(3)+')',1+d*3.2)}c.restore()}function terrain(c,W,H,t,hor,hdg){
-mnts(c,W,hor+H*.015,H*.21,1.7,'#274b63');mnts(c,W,hor+H*.045,H*.15,5.2,'#173d4d');
+mnts(c,W,hor+H*.015,H*.21,1.7+(hdg||0)*.013,'#274b63');mnts(c,W,hor+H*.045,H*.15,5.2+(hdg||0)*.017,'#173d4d');
 bp(c);c.moveTo(0,hor+H*.02);c.quadraticCurveTo(W*.5,hor-H*.012,W,hor+H*.02);
 c.lineTo(W,H);c.lineTo(0,H);c.closePath();
 fs(c,grad(c,0,hor,0,H,[[0,'#2a6b63'],[.35,'#14504e'],[.75,'#0a333d'],
-[1,'#06222e']]));c.fill();river(c,W,H,t,hor);city(c,W*.155,hor+H*.13,W*.21,H*.17,t,41);
-city(c,W*.845,hor+H*.075,W*.13,H*.1,t,97);if(hdg!=null)runway(c,W,H,hor,hdg);
+[1,'#06222e']]));c.fill();river(c,W,H,t,hor);city(c,W*.155,hor+H*.13,W*.21,H*.17,t,41+(hdg||0));
+city(c,W*.845,hor+H*.075,W*.13,H*.1,t,97+(hdg||0));if(hdg!=null)runway(c,W,H,hor,hdg);
 for(var i=0;i<88;i++){var side=i%2,depth=M.pow(hash(i*11+3),1.4);
 var px=side?W*(.86+hash(i*11+4)*.15):W*(hash(i*11+4)*.15-.01);
 var py=hor+H*.05+depth*(H-hor)*.92,ps=H*(.018+depth*.085);
@@ -265,15 +266,15 @@ c.bezierCurveTo(W*.46,H*.26,W*.53,H*.2,W*.52,H*.13);c.stroke()}c.restore();
 var nt=s.nextTilt===null?-s.tilt:s.nextTilt;
 ring(c,W*.525,H*.145,H*.055,-nt,aligned,t,'',.75);
 ring(c,W*.54,H*.225,H*.09,nt,aligned,t,'',.9);
-if(s.rival){var gd=s.ringIndex-s.ringsTotal*M.min(1,s.time/(s.rival.timeSec||1)),gb=gd>=0,gx=W*(gb?.27:.67),gy=H*(gb?.74:.7);
+if(s.rival){var gd=s.ringIndex-s.ringsTotal*M.min(1,s.time/(s.rival.timeSec||1)),gb=gd>=0,gx=W*(gb?.3:.67),gy=H*(gb?.705:.7);
 for(var gt=0;gt<3;gt++)line(c,gx-W*(.11-gt*.025),gy+H*(.085-gt*.008),
 gx-W*(.04-gt*.01),gy+H*(.04-gt*.01),'rgba(46,230,200,'+(.55-gt*.15)+')',4-gt);
 c.save();c.globalAlpha=.5;
-plane(c,gx,gy,W*(gb?.2:.17),H*(gb?.27:.23),{bank:s.tilt,pitch:0},t,1);c.restore();
+plane(c,gx,gy,W*.17,H*.23,{bank:s.tilt,pitch:0},t,1);c.restore();
 var gl='GHOST '+String(s.rival.pilot).toUpperCase()+(gb?' ▼ BEHIND':' ▲ AHEAD');
 panel(c,gx-W*.105,gy-H*.145,W*.21,H*.042,9,'rgba(5,22,34,.82)','rgba(46,230,200,.8)');
 txt(c,gl,gx,gy-H*.123,fitSize(c,gl,H*.022,W*.2),C.aqua)}
-plane(c,W*.5,H*.665,W*.58,H*.58,s,t);
+plane(c,W*.5,H*.635,W*.52,H*.5,s,t);
 ring(c,W*.5,H*.35,H*.185,s.tilt,aligned,t,'',1);
 if(state&&state.demo)return;var px=28;
 readout(c,px,22,W*.205,H*.118,'ALTITUDE',fmt(s.altitude),'FT',C.aqua);
@@ -336,7 +337,7 @@ poly(c,[[-gw*.055,0],[0,-gh*.1],[gw*.055,0],[0,gh*.07]],
 aligned?C.green:C.gold);c.restore();if(s.warning&&M.sin(t*7)>-.95){
 panel(c,W*.5-W*.14,H*.288,W*.28,H*.055,10,'rgba(120,10,20,.88)',C.red);
 txt(c,"⚠ "+String(s.warning).toUpperCase(),W*.5,H*.316,H*.034,'#fff')}
-if(state&&state.cover){panel(c,W*.29,H*.808,W*.42,H*.04,10,'rgba(5,22,34,.82)',C.g8);
+if(state&&state.cover){panel(c,W*.24,H*.808,W*.52,H*.04,10,'rgba(5,22,34,.82)',C.g8);
 txt(c,'AURORA POST · A/D BANK · W/S PITCH · SHIFT THROTTLE · C COCKPIT',W*.5,H*.828,H*.024,C.cream)}}function dial(c,x,y,r){
 bp(c);c.arc(x,y,r*1.015,0,TAU);c.lineWidth=r*.15;ss(c,'#17333f');c.stroke();
 bp(c);c.arc(x,y,r*1.09,0,TAU);c.lineWidth=M.max(2,r*.045);ss(c,C.gold);c.stroke();
@@ -538,6 +539,7 @@ c.quadraticCurveTo((pts[a][0]+pts[b][0])/2,
 (pts[a][1]+pts[b][1])/2-M.hypot(pts[b][0]-pts[a][0],pts[b][1]-pts[a][1])*(bd||.16),
 pts[b][0],pts[b][1]);c.stroke();c.globalAlpha=1}c.lineWidth=1.5;for(var gi=0;gi<48;gi++)for(var gj=gi+1;gj<gi+4-(gi%4);gj++){
 arc(gi,gj,C.g8,.5,.03);arc(gi,gj,'rgba(46,230,200,.85)',.38,.21)}
+for(var ii=0;ii<11;ii++)arc(ii*4+3,ii*4+4,C.aqua,.5,.08);
 if(selF>=0&&selTo>=0){c.lineWidth=4;arc(selF,selTo,C.magenta,.95,.02);c.lineWidth=1.8}
 for(var ai=0;ai<48;ai++){var p=pts[ai],f2=v.fields[ai],isSel=ai===selF||ai===selTo;
 if(isSel){c.lineWidth=3.5;ss(c,C.gold);bp(c);c.arc(p[0],p[1],H*.024,0,TAU);c.stroke();
@@ -705,7 +707,7 @@ var bonus=num(pick(r,['bonus','ringBonus'],0),0),rc=r.counts||{};var accA=pick(r
 var shutHits=r.shutHits!=null?r.shutHits:R((1-s.cargo)*100/12);
 var acc=accA!==null?fr01(accA,0):(ringsHit+shutHits>0?ringsHit/(ringsHit+shutHits):0);
 var passed=pick(r,['passed','ok','success','complete'],true)!==false;var medal=pick(r,['medal','tier'],
-passed?(acc>=.95&&hull>=.8?'gold':acc>=.75?'silver':'bronze'):'bronze');
+passed?(acc>=.85&&hull>=.8?'gold':acc>=.75?'silver':'bronze'):'bronze');
 var medalName=typeof medal==='object'?String(pick(medal,['name','title'],'Medal'))
 :String(medal).replace(/^\w/,function(ch){return ch.toUpperCase()})+' Medal';
 var grade=String(pick(r,['grade','rank'],

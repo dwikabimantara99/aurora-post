@@ -1,4 +1,5 @@
 // AURORA POST main: bank=current ±12° rings, passport, board, payout/upgrades, persistent profile.
+var LOOP_INPUT_PROFILE_PAYOUT_UPGRADES=72;
 (function(){
 "use strict";
 var canvas=document.getElementById("game"),ctx=canvas.getContext("2d");
