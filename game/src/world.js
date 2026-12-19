@@ -27,27 +27,27 @@ function makeRng(seed){
     return((t^(t >>> 14)) >>> 0)/4294967296
   }
   return{next,
-    range:function(lo,hi){return lo+next()*(hi-lo)},
-    int:function(lo,hi){return lo+M.floor(next()*(hi-lo+1))},
-    pick:function(arr){return arr[M.floor(next()*arr.length)]},
-    chance:function(p){return next()<p},
-    shuffle:function(arr){
+    range(lo,hi){return lo+next()*(hi-lo)},
+    int(lo,hi){return lo+M.floor(next()*(hi-lo+1))},
+    pick(arr){return arr[M.floor(next()*arr.length)]},
+    chance(p){return next()<p},
+    shuffle(arr){
       for(var i=arr.length-1;i>0;i--){
         var j=M.floor(next()*(i+1)),t=arr[i];arr[i]=arr[j];arr[j]=t
       }
       return arr
     },
-    weighted:function(weights){
+    weighted(weights){
       var total=0,i,roll;
       for(i=0;i<weights.length;i++) total+=weights[i];
       roll=next()*total;
       for(i=0;i<weights.length;i++){roll-=weights[i];if(roll<=0) return i}
       return weights.length-1
     },
-    sample:function(arr,n){
-      var idx=arr.map(function(_,i){return i});this.shuffle(idx);
-      return idx.slice(0,M.min(n,arr.length)).sort(function(x,y){return x-y})
-        .map(function(i){return arr[i]})
+    sample(arr,n){
+      var idx=arr.map((_,i)=>{return i});this.shuffle(idx);
+      return idx.slice(0,M.min(n,arr.length)).sort((x,y)=>{return x-y})
+        .map(i=>{return arr[i]})
     }
   }
 }
@@ -82,7 +82,7 @@ var WEATHER={};
  ['fog','Fog',2.2,.10,.2,.15,1.15,90,260],
  ['storm','Storm',5,.85,1,.25,1.18,300,600],
  ['aurora','Aurora surge',38,.15,0,0,1.22,2600,3400]
-].forEach(function(w){
+].forEach(w=>{
   WEATHER[w[0]]={label:w[1],visKm:w[2],turbulence:w[3],precip:w[4],
     icing:w[5],ringFactor:w[6],cloudBase:[w[7],w[8]]}
 });
@@ -99,7 +99,7 @@ var REGION_DEFS=[
   ['Cindermere Canyon','canyon','arid high',760,860,.85,.15,21000,-50,-16,160,13,19,'red gravel',[40,30,12,6,2,3,5,2],['#8a5a44','#ffc46b','#261826'],['rotor turbulence','rockfall','thermal sink'],'Canyon reads mail first.'],
   ['Lumenlake Basin','lake country','boreal wet',210,340,.25,0,25000,150,4,300,10,4,'gravel',[16,24,22,12,12,10,2,2],['#46655e','#b8f2c9','#122636'],['lake fog','loon flock','rime icing'],'Thousand mirrors, one route.'],
   ['Nocturne Highlands','high moor','alpine',980,920,.80,.05,23000,-35,26,320,19,-4,'stone slabs',[12,20,22,10,18,10,4,4],['#5d5a72','#c9a8ff','#141126'],['mountain wave','rime icing','sudden fog'],'Night sorts the mail.']
-].map(function(d){
+].map(d=>{
   return{name:d[0],biome:d[1],climate:d[2],base:d[3],relief:d[4],ridge:d[5],
     dune:d[6],scale:d[7],water:d[8],tiltBias:d[9],windDir:d[10],windKt:d[11],
     temp:d[12],surface:d[13],wx:d[14],palette:d[15],hazards:d[16],motto:d[17]}
@@ -167,7 +167,7 @@ function buildAirfields(region,seed,usedNames,usedCodes){
     usedNames[place]=true;var code=airfieldCode(rng,place,region,usedCodes);
     var tier=k===0?'hub':(k===3?'strip':'field');
     var elevation=M.round(M.max(rawHeight(region,x,z),region.def.water+16,10));
-    pads.push({x,z,elevation:elevation});
+    pads.push({x,z,elevation});
     var rwy=((M.round((region.def.windDir+rng.range(-25,25))/10)*10)%360+360)%360;
     var services=rng.sample(SERVICES,tier==='hub'?9:tier==='field'?6:3);
     if(services.indexOf('mail depot')<0) services.push('mail depot');
@@ -186,7 +186,7 @@ function buildAirfields(region,seed,usedNames,usedCodes){
     })
   }
   region.terrainHeight=makeTerrainHeight(region,pads);
-  region.airfieldIds=fields.map(function(f){return f.id});region.capital=fields[0].id;
+  region.airfieldIds=fields.map(f=>{return f.id});region.capital=fields[0].id;
   return fields
 }
 function buildLeg(region,route,index,from,to,rng){
@@ -257,16 +257,16 @@ function circuitStops(rng,start){
     visits[start]=1;
     for(step=1;step<=9;step++){
       var cur=stops[step-1],prevStop=step>1?stops[step-2]:-1;
-      var options=[0,1,2,3].filter(function(n){
+      var options=[0,1,2,3].filter(n=>{
         return n!==cur&&n!==prevStop&&!(step===9&&n===start)});
-      options=options.map(function(n){return[visits[n],rng.next(),n]}).sort(function(a,b){return a[0]-b[0]||a[1]-b[1]}).map(function(x){return x[2]});
+      options=options.map(n=>{return[visits[n],rng.next(),n]}).sort((a,b)=>{return a[0]-b[0]||a[1]-b[1]}).map(x=>{return x[2]});
       stops.push(options[0]);visits[options[0]]++
     }
     stops.push(start);var ok=true;
     for(v=0;v<4;v++) if(visits[v]===0) ok=false;
     if(ok) return stops
   }
-  return[0,1,2,3,0,2,1,3,2,1,0].map(function(n){return(n+start)%4})
+  return[0,1,2,3,0,2,1,3,2,1,0].map(n=>{return(n+start)%4})
 }
 function buildRoutes(region,fields,seed){
   var routes=[],r,i;
@@ -278,7 +278,7 @@ function buildRoutes(region,fields,seed){
       distance:0,par:0,difficulty:1,reward:0};
     var start=r%2===0?0:r%4;
     var stops=circuitStops(rng,start),diffSum=0;
-    route.home=fields[start].id;route.stops=stops.map(function(s){return fields[s].id});
+    route.home=fields[start].id;route.stops=stops.map(s=>{return fields[s].id});
     for(i=0;i<10;i++){
       var leg=buildLeg(region,route,i,fields[stops[i]],fields[stops[i+1]],rng);
       route.legs.push(leg);route.distance+=leg.distance;
@@ -287,7 +287,7 @@ function buildRoutes(region,fields,seed){
     route.distanceKm=round1(route.distance/1000);
     route.difficulty=clamp(M.round(diffSum/10),1,5);routes.push(route)
   }
-  region.routeIds=routes.map(function(rt){return rt.id});
+  region.routeIds=routes.map(rt=>{return rt.id});
   return routes
 }
 var regions=[],airfields=[],routes=[],legs=[];
@@ -298,7 +298,7 @@ function generate(seed){
   regions.length=airfields.length=routes.length=legs.length=0;
   regionMap={};fieldMap={};routeMap={};legMap={};
   var usedNames={},usedCodes={};
-  REGION_DEFS.forEach(function(def,i){
+  REGION_DEFS.forEach((def,i)=>{
     var rng=subRng(seed,'region:'+i);
     var region={id:slug(def.name),name:def.name,biome:def.biome,motto:def.motto,palette:def.palette,hazards:def.hazards,
       tiltBias:def.tiltBias,prevailingWind:{dir:def.windDir,kt:def.windKt},
@@ -308,10 +308,10 @@ function generate(seed){
       capital:null,terrainHeight:null};
     regions.push(region);regionMap[region.id]=region;
     var fields=buildAirfields(region,seed,usedNames,usedCodes);
-    fields.forEach(function(f){airfields.push(f);fieldMap[f.id]=f});
-    buildRoutes(region,fields,seed).forEach(function(route){
+    fields.forEach(f=>{airfields.push(f);fieldMap[f.id]=f});
+    buildRoutes(region,fields,seed).forEach(route=>{
       routes.push(route);routeMap[route.id]=route;
-      route.legs.forEach(function(leg){legs.push(leg);legMap[leg.id]=leg})
+      route.legs.forEach(leg=>{legs.push(leg);legMap[leg.id]=leg})
     })
   });
   AP_WORLD.seed=seed;
@@ -324,7 +324,7 @@ function resolveRegion(ref){
   return typeof ref==='number'?regions[ref]||null:regionMap[ref]||null
 }
 function counts(){
-  var rings=0;legs.forEach(function(leg){rings+=leg.rings.length});
+  var rings=0;legs.forEach(leg=>{rings+=leg.rings.length});
   return{regions:regions.length,airfields:airfields.length,routes:routes.length,
     legs:legs.length,rings,routesPerRegion:24,
     legsPerRoute:10,structure:'12x24 routes x10 legs = 2880 legs',seed:AP_WORLD.seed}
@@ -334,27 +334,27 @@ function validate(){
   function check(cond,msg){if(!cond) problems.push(msg)}
   check(regions.length===12&&airfields.length===48,'regions/fields');
   check(routes.length===288&&legs.length===2880,'routes/legs');
-  regions.forEach(function(region){
+  regions.forEach(region=>{
     check(region.airfieldIds.length===4&&region.routeIds.length===24,region.id+' counts');
     check(typeof region.terrainHeight==='function',region.id+' terrain')
   });
-  airfields.forEach(function(f){
+  airfields.forEach(f=>{
     check(!seen[f.id]&&!seen['c:'+f.code]&&!seen['n:'+f.name],'dup '+f.id);
     seen[f.id]=seen['c:'+f.code]=seen['n:'+f.name]=true;
     check(M.abs(regionMap[f.region].terrainHeight(f.x,f.z)-f.elevation)<1,f.id+' pad');
     check(f.runway.heading>=0&&f.runway.heading<360,f.id+' rwy')
   });
-  routes.forEach(function(route){
+  routes.forEach(route=>{
     check(route.legs.length===10,route.id+' legs');
     check(route.stops.length===11&&route.stops[0]===route.stops[10],route.id+' closed');
     var visited={};
-    route.legs.forEach(function(leg,i){
+    route.legs.forEach((leg,i)=>{
       visited[leg.from]=true;
       check(leg.region===route.region&&leg.from!==leg.to,leg.id+' endpoints');
       if(i>0) check(route.legs[i-1].to===leg.from,leg.id+' continuity');
       check(leg.rings.length>=5&&leg.rings.length<=9,leg.id+' rings');
       check(leg.distance>0&&leg.par>0&&WEATHER_KINDS.indexOf(leg.weather)>=0,leg.id+' data');
-      leg.rings.forEach(function(ring){
+      leg.rings.forEach(ring=>{
         check(M.abs(ring.tilt)<=42&&ring.r>=20&&ring.r<=56,leg.id+' ring bounds');
         check(ring.clearance>=100,leg.id+' clearance '+ring.clearance)
       })
@@ -367,20 +367,20 @@ var AP_WORLD={
   regions,airfields,routes,legs,
   seed:DEFAULT_SEED,bounds:null,parCruiseMs:PAR_CRUISE_MS,
   weatherKinds:WEATHER_KINDS.slice(),generate,counts,validate,
-  routeById:function(id){return routeMap[id]||legMap[id]||null},
-  legById:function(id){return legMap[id]||null},
-  airfieldById:function(id){return fieldMap[id]||null},
-  regionById:function(id){return resolveRegion(id)},
-  regionAt:function(x,z){
+  routeById(id){return routeMap[id]||legMap[id]||null},
+  legById(id){return legMap[id]||null},
+  airfieldById(id){return fieldMap[id]||null},
+  regionById(id){return resolveRegion(id)},
+  regionAt(x,z){
     var best=null,bestD=Infinity;
-    regions.forEach(function(region){
+    regions.forEach(region=>{
       var dx=x-region.center.x,dz=z-region.center.z,d=dx*dx+dz*dz;
       if(d<bestD){bestD=d;best=region}});
     return best
   },
-  terrainHeight:function(ref,x,z){var r=resolveRegion(ref);return r?r.terrainHeight(x,z):0},
-  heightAt:function(x,z){var r=AP_WORLD.regionAt(x,z);return r?r.terrainHeight(x,z):0},
-  auroraTiltAt:function(ref,x,z){var r=resolveRegion(ref);return r?round1(auroraTiltAt(r,x,z)):0}
+  terrainHeight(ref,x,z){var r=resolveRegion(ref);return r?r.terrainHeight(x,z):0},
+  heightAt(x,z){var r=AP_WORLD.regionAt(x,z);return r?r.terrainHeight(x,z):0},
+  auroraTiltAt(ref,x,z){var r=resolveRegion(ref);return r?round1(auroraTiltAt(r,x,z)):0}
 };
 root.AP_WORLD=AP_WORLD;
 generate(DEFAULT_SEED)// valid on load

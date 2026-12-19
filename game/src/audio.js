@@ -65,9 +65,9 @@ var PROCEDURAL_WEBAUDIO_NO_SAMPLES_ENGINE_WIND_ADAPTIVE_MUSIC_RADIO_RING_COMBO_C
     var whistle=noiseSrc(),whBp=filt('bandpass',1400,9),whG=gain(.0);
     whistle.connect(whBp);whBp.connect(whG);whG.connect(master);
     [droneA,droneB,sub,fifth,chopLfo,wash,wind,whistle,gust]
-      .forEach(function(n){n.start()});
-    eng={out:out,lp:lp,droneA:droneA,droneB:droneB,sub:sub,fifth:fifth,chopLfo:chopLfo,
-      chopDepth:chopDepth,washBp:washBp,washG:washG,windLp:windLp,windG:windG,whBp:whBp,whG:whG}
+      .forEach(n=>{n.start()});
+    eng={out,lp,droneA,droneB,sub,fifth,chopLfo,
+      chopDepth,washBp,washG,windLp,windG,whBp,whG}
   }
   function setEngine(rpm,wind){
     var r=clamp(rpm>1.5?rpm/3000:(rpm||0),0,1);
@@ -93,8 +93,8 @@ var PROCEDURAL_WEBAUDIO_NO_SAMPLES_ENGINE_WIND_ADAPTIVE_MUSIC_RADIO_RING_COMBO_C
     g.gain.linearRampToValueAtTime(.055+bright*.03,t+dur*.35);
     g.gain.setValueAtTime(.055+bright*.03,t+dur*.7);
     g.gain.linearRampToValueAtTime(0,t+dur*1.25);
-    freqs.forEach(function(f,i){
-      [-4,4].forEach(function(cents){
+    freqs.forEach((f,i)=>{
+      [-4,4].forEach(cents=>{
         var o=osc(i<2?'sine':'triangle',f);
         o.detune.value=cents+(rand()*4-2);
         var og=gain(i<2? .5:.22);
@@ -158,7 +158,7 @@ var PROCEDURAL_WEBAUDIO_NO_SAMPLES_ENGINE_WIND_ADAPTIVE_MUSIC_RADIO_RING_COMBO_C
     combo=(t-lastRing<4)?Math.min(combo+1,7):0;
     lastRing=t;
     var base=3+combo,notes=[0,2,4,6];
-    notes.forEach(function(n,i){
+    notes.forEach((n,i)=>{
       var f=PENTA[clamp(base+n,0,PENTA.length-1)];
       tone(f,t+i*.07,1.1,.16,'sine');
       tone(f*3,t+i*.07,.35,.035,'sine')
@@ -212,12 +212,12 @@ var PROCEDURAL_WEBAUDIO_NO_SAMPLES_ENGINE_WIND_ADAPTIVE_MUSIC_RADIO_RING_COMBO_C
     if(!ctx) return;
     var t=now()+.03;
     alarm(false);
-    [293.66,369.99,440.0,587.33,739.99,880.0].forEach(function(f,i){
+    [293.66,369.99,440.0,587.33,739.99,880.0].forEach((f,i)=>{
       tone(f,t+i*.13,1.5,.15,'triangle');
       tone(f/2,t+i*.13,1.2,.07,'sine')
     });
     padChord([73.42,110.0,146.83,185.0,220.0,293.66],t+.78,3.4,1);
-    [587.33,739.99,880.0,1174.66].forEach(function(f){
+    [587.33,739.99,880.0,1174.66].forEach(f=>{
       tone(f,t+.82,2.6,.1,'triangle')
     });
     for(var i=0;i<6;i++)
@@ -245,7 +245,7 @@ var PROCEDURAL_WEBAUDIO_NO_SAMPLES_ENGINE_WIND_ADAPTIVE_MUSIC_RADIO_RING_COMBO_C
       master.gain.setTargetAtTime(muted?0:.9,now(),.04);
     return muted
   }
-  window.AP_AUDIO={unlock:unlock,setEngine:setEngine,ring:ring,alarm:alarm,ui:ui,
-    victory:victory,toggleMute:toggleMute,radio:radio,setMusic:setMusic,
-    isMuted:function(){return muted},isUnlocked:function(){return !!ctx&&ctx.state==='running'}}
+  window.AP_AUDIO={unlock,setEngine,ring,alarm,ui,
+    victory,toggleMute,radio,setMusic,
+    isMuted(){return muted},isUnlocked(){return !!ctx&&ctx.state==='running'}}
 })();

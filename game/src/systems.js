@@ -17,7 +17,7 @@ for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=M.imul(h,16777619)}return h>>>0}
 function makeRng(seed){var a=hashSeed(seed)||1;
 function next(){a=(a+0x6D2B79F5)|0;var t=M.imul(a^(a>>>15),1|a);
  t=(t+M.imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}
-return{next:next,range:(lo,hi)=>lo+next()*(hi-lo),
+return{next,range:(lo,hi)=>lo+next()*(hi-lo),
  int:(lo,hi)=>lo+M.floor(next()*(hi-lo+1)),
  pick:a=>a[M.floor(next()*a.length)],chance:p=>next()<p}}
 var subRng=(seed,tag)=>makeRng(seed+':'+tag);
@@ -96,7 +96,7 @@ var RANKS=[['Cadet',0,0],['Post Runner',12,800],['Courier',40,2500],['Navigator'
 function rankFor(medals,xp){var cur=RANKS[0],next=null;
 RANKS.forEach((r)=>{if(medals>=r.medals&&xp>=r.xp)cur=r;
  else if(!next&&r.index>cur.index)next=r});
-return{rank:cur,next:next,medalsToNext:next?M.max(0,next.medals-medals):0,
+return{rank:cur,next,medalsToNext:next?M.max(0,next.medals-medals):0,
  xpToNext:next?M.max(0,next.xp-xp):0}}
 function xpForFlight(f){var xp=(f.legs||0)*40+(f.ringsOpened||0)*6;
 if(f.ringsTotal&&f.ringsOpened>=f.ringsTotal)xp+=150;
@@ -134,7 +134,7 @@ var createBoard=seed=>({seed:String(seed||'aurora-post'),boards:{}});
 function seededRivals(board,route,parSec){var rng=subRng(board.seed,'rivals:'+route),
 names=RIVAL.slice(),out=[],i,j,t;
 for(i=names.length-1;i>0;i--){j=rng.int(0,i);t=names[i];names[i]=names[j];names[j]=t}
-for(i=0;i<8;i++)out.push({pilot:names[i],route:route,rival:true,
+for(i=0;i<8;i++)out.push({pilot:names[i],route,rival:true,
  timeSec:round((parSec||600)*rng.range(.92,1.35)),score:round(rng.range(4000,9800)),
  ringsPct:rng.int(55,100)});return out}
 var byScore=(a,b)=>b.score-a.score||a.timeSec-b.timeSec;
@@ -149,11 +149,11 @@ function topScores(board,route,n){
 return(board.boards[route]||seededRivals(board,route,600)).slice().sort(byScore).slice(0,n||10)}
 var ACHIEVEMENTS=[];
 [['legs','Legs',[1,10,100,720,1440,2880]],['routes','Circuits',[1,12,50,144,288]],['rings','Rings',[50,1000,5000,10000]],['perfectRoutes','Perfect',[1,10,25,100,288]],['stormLegs','Storm Legs',[1,10,50]],['nightLegs','Night Legs',[10,50,200]],['contracts','Contracts',[1,10,50,100]],['medals','Medals',[144,432,792,1152,1440]],['creditsEarned','Credits',[1000,10000,100000]],['ghostsBeaten','Ghosts Beaten',[1,10]],['chapters','Chapters',[1,6,12]]].forEach((row)=>{row[2].forEach((at)=>{
- ACHIEVEMENTS.push({id:row[0]+'-'+at,name:at+' '+row[1],metric:row[0],at:at})})});
+ ACHIEVEMENTS.push({id:row[0]+'-'+at,name:at+' '+row[1],metric:row[0],at})})});
 function evaluateAchievements(stats,unlocked){unlocked=unlocked||{};var fresh=[];
 ACHIEVEMENTS.forEach((a)=>{if(!unlocked[a.id]&&(stats[a.metric]||0)>=a.at){
  unlocked[a.id]=1;fresh.push(a)}});
-return{unlocked:unlocked,newly:fresh,count:Object.keys(unlocked).length,of:ACHIEVEMENTS.length}}
+return{unlocked,newly:fresh,count:Object.keys(unlocked).length,of:ACHIEVEMENTS.length}}
 var CHATTER={takeoff:['{callsign}, wind {wind} knots, runway yours.',
  '{callsign} airborne over {region}. Boring weather wished.'],
 ring:['Ring open, {callsign}. Wings level, as asked. {rings} rings.'],
@@ -200,7 +200,7 @@ var ringPct=f.ringsTotal?(f.ringsOpened||0)/f.ringsTotal:0,
 return{gross,repairs,net:M.max(0,gross-repairs),
  ringPct:round(ringPct*100),multiplier:r1(mult*100)/100}}
 function buyUpgrade(w,id){var up=find(UPGRADES,id);if(!up)return{ok:false,reason:'unknown upgrade'};
-var tier=w.upgrades[id]||0;if(tier>=up.maxTier)return{ok:false,reason:'max tier',tier:tier};
+var tier=w.upgrades[id]||0;if(tier>=up.maxTier)return{ok:false,reason:'max tier',tier};
 var paid=spend(w,up.costs[tier]);if(!paid.ok)return paid;
 w.upgrades[id]=tier+1;return{ok:true,id,tier:tier+1,cost:up.costs[tier],credits:w.credits}}
 function applyUpgrades(base,w){var out=Object.assign({},base);

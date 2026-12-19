@@ -32,7 +32,7 @@ function aircraft(){var a=data&&data.aircraft;
 function launch(){
   var leg=currentLeg(),rings=leg&&leg.rings,r=rings&&rings[0];
   // Ring1 half tilt+wider, ring2 3/4; spawn 140m.
-  if(rings){rings=rings.map(function(q,i){var f=i?.75:.5;
+  if(rings){rings=rings.map((q,i)=>{var f=i?.75:.5;
     return i<2?{...q,tilt:q.tilt*f,tiltRad:q.tiltRad*f,
       r:q.r*(i?1:1.15)}:q});
     leg={...leg,rings};r=rings[0]}
@@ -46,7 +46,7 @@ function launch(){
   state.leg=leg;state.warning="";state.cargo=100;state.shutHits=0;paused=false;screen="fly";
   bankTgt=opts.bank||0;wasOpen=false;
   state.rival=sys&&leg?sys.seededRivals(sys.createBoard("aurora"),leg.id,leg.par)
-    .sort(function(a,b){return a.timeSec-b.timeSec})[0]:null;
+    .sort((a,b)=>{return a.timeSec-b.timeSec})[0]:null;
   if(audio){audio.unlock&&audio.unlock();audio.ui&&audio.ui()}
 }
 function finish(ok){
@@ -86,7 +86,7 @@ function finish(ok){
     totalRings:leg&&leg.rings?leg.rings.length:0,hull:state?state.hull:0,
     fuel:state?state.fuel:0,cargo:state?state.cargo:0,
     rival:state?state.rival:null,bonus:ok&&state?M.round(state.cargo)*5:0,
-    beaten:beaten,board:board,meta:meta,mission:mission,xpGain:xpGain,
+    beaten,board,meta,mission,xpGain,
     medals:profile?profile.medals.count:0,passport:passport(),
     proof,counts:world&&world.counts?world.counts():null,shutHits:shut,
     accuracy:hit+shut?hit/(hit+shut):0,daily:dc?dc.title:null,pilotRank:rankName()};
@@ -116,7 +116,7 @@ function step(dt){
   var leg=state.leg||currentLeg();
   Object.assign(envObj,{leg,wind:leg&&leg.wind,weather:leg&&leg.weather,world});
   flight.step(state,input(dt),dt,envObj);
-  (state.events||[]).forEach(function(e){
+  (state.events||[]).forEach(e=>{
     if(e.type==="ring"&&e.perfect) warn("PERFECT — CARGO SAFE",1.6);
     if(!audio) return;
     if(e.type==="ring"){audio.ring&&audio.ring();
@@ -222,11 +222,11 @@ canvas.addEventListener("mousemove",function(e){var r=canvas.getBoundingClientRe
   mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height});
 canvas.addEventListener("pointerdown",function(){mouse.down=true;if(audio) audio.unlock&&audio.unlock()});
 addEventListener("mouseup",function(){mouse.down=false});
-window.AP_GAME={launch,finish,passport:passport,setScreen:function(s){screen=s},
-  screen:function(){return screen},state:function(){return state||demoState()},
-  result:function(){return result},proof:function(){return proof},
-  traffic:function(){return traffic},weatherSim:function(){return weatherSim},
-  legIndex:function(i){if(i!=null) legIndex=i;return legIndex}};
+window.AP_GAME={launch,finish,passport,setScreen(s){screen=s},
+  screen(){return screen},state(){return state||demoState()},
+  result(){return result},proof(){return proof},
+  traffic(){return traffic},weatherSim(){return weatherSim},
+  legIndex(i){if(i!=null) legIndex=i;return legIndex}};
 var q=new URLSearchParams(location.search);
 if(q.get("leg")) legIndex=+q.get("leg")||0;
 if(q.get("screen")){
