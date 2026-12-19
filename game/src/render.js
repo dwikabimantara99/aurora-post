@@ -24,10 +24,10 @@ toDeg(pick(rings[ri+1],['tiltRad','tilt'],0)):null
 if(ring&&pos.x!==undefined){var ndx=ring.x-pos.x,ndz=ring.z-pos.z
 nav={d:M.sqrt(ndx*ndx+ndz*ndz+(ring.y-pos.y)*(ring.y-pos.y)),
 b:(M.atan2(ndx,ndz)*180/PI+360)%360}}
-var wind=st.wind||leg.wind||{},alt=Q(['altitude','alt'],pos.y),
+var ac=st.aircraft||{},wind=st.wind||leg.wind||{},alt=Q(['altitude','alt'],pos.y),
 spd=Q(['speed','airspeed']),hdg=Q(['heading','hdg','yaw'])
 if(abs(hdg)<=12.57)hdg=hdg*180/PI
-return{altitude:alt*3.281,speed:spd*1.944,heading:((hdg%360)+360)%360,pitch:toDeg(P(['pitch'],0)),bank:toDeg(P(['bank','roll'],0)),bankTarget:st.bankTarget==null?null:toDeg(st.bankTarget),vspeed:Q(['vspeed']),throttle:fr01(P(['throttle'],.65),.65),tilt:toDeg(P(['tilt'],0)),ringScale:Q(['ringScale']),ringDist:Q(['ringDist'],nav?nav.d:0),ringIndex:ri,ringsTotal:R(Q(['ringsTotal'],leg.rings?leg.rings.length:0)),score:Q(['score']),hull:capFrac(P(['hull'],1),st.aircraft&&st.aircraft.hull,1),fuel:capFrac(P(['fuel'],1),st.aircraft&&st.aircraft.fuelL,1),heat:fr01(st.heat||0,0),time:Q(['time']),weather:P(['weather'],leg.weather||''),windSpeed:Q(['windSpeed'],wind.kt||wind.speed||0),windDir:Q(['windDir'],wind.dir||0),aligned:st.ringOpen!==undefined?st.ringOpen:st.aligned,from:leg.fromName||'',to:leg.toName||'',routeName:'',plane:st.aircraft&&st.aircraft.name||'',rpm:Q(['rpm']),warning:P(['warning'],''),nav,nextTilt,tilts:rings.slice(ri,ri+6).map(q=>toDeg(pick(q,['tiltRad','tilt'],0))),cargo:fr01(st.cargo===undefined?1:st.cargo/100,1),rival:st.rival||null,ghostNow:st.ghostNow||null,pos,stallKt:st.aircraft&&st.aircraft.stallKmh?st.aircraft.stallKmh*.54:45,stalled:!!st.stalled}}
+return{altitude:alt*3.281,speed:spd*1.944,heading:((hdg%360)+360)%360,pitch:toDeg(P(['pitch'],0)),bank:toDeg(P(['bank','roll'],0)),bankTarget:st.bankTarget==null?null:toDeg(st.bankTarget),vspeed:Q(['vspeed']),throttle:fr01(P(['throttle'],.65),.65),tilt:toDeg(ring?pick(ring,['tiltRad','tilt'],0):P(['currentTilt','tilt'],0)),ringScale:Q(['ringScale']),ringDist:Q(['ringDist'],nav?nav.d:0),ringIndex:ri,ringsTotal:R(Q(['ringsTotal'],leg.rings?leg.rings.length:0)),score:Q(['score']),hull:capFrac(P(['hull'],1),ac.hull,1),fuel:capFrac(P(['fuel'],1),ac.fuelCapacity||ac.fuelL,1),heat:fr01(st.heat||0,0),time:Q(['time']),weather:P(['weather'],leg.weather||''),windSpeed:Q(['windSpeed'],wind.kt||wind.speed||0),windDir:Q(['windDir'],wind.dir||0),aligned:st.ringOpen!==undefined?st.ringOpen:st.aligned,from:leg.fromName||'',to:leg.toName||'',routeName:'',plane:ac.name||'',rpm:Q(['rpm']),warning:P(['warning'],''),nav,nextTilt,tilts:rings.slice(ri,ri+6).map(q=>toDeg(pick(q,['tiltRad','tilt'],0))),cargo:fr01(st.cargo===undefined?1:st.cargo/100,1),rival:st.rival||null,ghostNow:st.ghostNow||null,pos,stallKt:ac.stallSpeed?ac.stallSpeed*1.944:ac.stallKmh?ac.stallKmh*.54:45,stalled:!!st.stalled}}
 function alignedOf(s){return s.aligned!==undefined?!!s.aligned:
 abs(s.bank-s.tilt)<=11.8}
 function ringOff(s,W){if(!s.nav)return 0
@@ -261,10 +261,10 @@ pn(c,W/2-mw/2,H*.238,mw,H*.038,9);txt(c,msg,W/2,H*.258,H*.022,cr)}
 if(s.tilts.length){var lx=W-168,ly=H*.245;pn(c,lx,ly,140,H*(.085+s.tilts.length*.041),12,a5(.82),g8);
 txt(c,'RING TILTS',lx+70,ly+H*.026,H*.023,gold);
 for(var li=0;li<s.tilts.length;li++){var lv=s.tilts[li],lry=ly+H*(.068+li*.041),lc=lx+67;
-txt(c,ST(s.ringIndex+li+1),lx+14,lry,H*.02,mu,LF);
+txt(c,ST(s.ringIndex+li+1)+(s.ringIndex+li<2?'W':''),lx+14,lry,H*.02,s.ringIndex+li<2?aqua:mu,LF);
 var la=clamp(lv,-50,50)*PI/180,dx=cos(la)*26,dy=sin(la)*26;
 line(c,lc-dx,lry-dy,lc+dx,lry+dy,li?gold:mg,5);disc(c,lc,lry,4,cr);
-txt(c,(lv>0?'+':'')+R(lv)+'°',lx+128,lry,H*.021,cr,RT)}txt(c,'1-2 WARM-UP',lx+70,lry+H*.041,16,aqua)}
+txt(c,(lv>0?'+':'')+R(lv)+'°',lx+128,lry,H*.021,cr,RT)}txt(c,s.ringIndex<2?'W = WARM-UP':'',lx+70,lry+H*.041,16,aqua)}
 var bw=W*.205,by=H*.79,pay='CARGO +5/% · COOL BOOST +10/S <72% HEAT';
 pn(c,px,H*.746,bw,H*.036,9,a5(.88),g8);
 txt(c,pay,px+bw/2,H*.764,fitSize(c,pay,H*.021,bw-16),gold);
@@ -292,7 +292,7 @@ al?n9:am(.8));
 txt(c,al?'✓ RING OPEN ±12°':'RING SHUT ±12°',
 W/2,gy+gh*.17,H*.033,al?green:gold);
 txt(c,'BANK '+(s.bank>0?'+':'')+R(s.bank)+'°',gx+16,gy+gh*.42,H*.034,gold,LF);
-txt(c,'CURRENT '+(s.tilt>0?'+':'')+R(s.tilt)+'°',gx+gw-16,gy+gh*.42,
+txt(c,(s.ringIndex<2?'WARM-UP ':'CURRENT ')+(s.tilt>0?'+':'')+R(s.tilt)+'°',gx+gw-16,gy+gh*.42,
 H*.034,mg,RT);txtS(c,'★ PERFECT ±6° +40',gx+gw*.42,gy+gh*.55,17,green);
 var ty=gy+gh*.68,tx0=gx+gw*.09,tw=gw*.82;
 function toX(deg){return tx0+(clamp(deg,-45,45)+45)/90*tw}
@@ -361,13 +361,13 @@ poly(c,[[W,0],[W*.955,0],[W*.925,H*.62],[W,H*.62]],'#0a1c28');
 fr(c,0,0,W,H*.055);
 line(c,W*.045,H*.055,W*.075,H*.62,au(.75),3);
 line(c,W*.955,H*.055,W*.925,H*.62,au(.75),3);fs(c,A('10,28,40',.92));
-rr(c,W*.09,H*.065,W*.15,H*.075,10);FL(c);rr(c,W*.745,H*.065,W*.18,H*.075,10);FL(c);txt(c,'BANK '+(s.bank>=0?'+':'')+R(s.bank)+'°',W*.165,H*.103,H*.034,al?green:mg);txt(c,'CURRENT '+(s.tilt>=0?'+':'')+R(s.tilt)+'°',W*.835,H*.103,H*.034,aqua);
+rr(c,W*.09,H*.065,W*.15,H*.075,10);FL(c);rr(c,W*.745,H*.065,W*.18,H*.075,10);FL(c);txt(c,'BANK '+(s.bank>=0?'+':'')+R(s.bank)+'°',W*.165,H*.103,H*.034,al?green:mg);txt(c,(s.ringIndex<2?'WARM-UP ':'CURRENT ')+(s.tilt>=0?'+':'')+R(s.tilt)+'°',W*.835,H*.103,H*.034,aqua);
 txt(c,'AURORA POST',W/2,H*.028,H*.03,gold);
 var routeTxt=(s.from&&s.to)?ST(s.from)+' → '+ST(s.to):'MAIL RUN';
 var routeW=w9(c,H*.024,routeTxt)+32;
 pn(c,W/2-routeW/2,H*.082-H*.021,routeW,H*.042,9,a5(.72));
 txt(c,routeTxt,W/2,H*.082,fitSize(c,routeTxt,H*.024,W*.4),mu);
-var err=R(s.tilt-s.bank),guide='ROLL Δ '+(err>=0?'+':'')+err+'° '+(al?
+var err=R(s.tilt-s.bank),guide=(s.ringIndex<2?'WARM-UP ':'')+'ROLL Δ '+(err>=0?'+':'')+err+'° '+(al?
 '— HOLD BANK ±12°':(err>0?'RIGHT':'LEFT')+' — MATCH THE CURRENT');
 var gw2=w9(c,H*.03,guide)+40;
 pn(c,W/2-gw2/2,H*.132,gw2,H*.052,10,a5(.88),
@@ -709,7 +709,7 @@ e:ST(pick(e,['text','title','name','line'],'')||''))
 'River of light = current. Ride it.'];lines.slice(0,7).forEach((ln,i)=>{var ly=y+h*(.36+i*.105);
 disc(c,x+10,ly,4.5,mg);ink(c,ln,x+28,ly,min(H*.03,w*.036));
 line(c,x,ly+H*.032,x+w,ly+H*.032,A('120,85,40',.3),1.4)})}
-var ast='ALMANAC '+(ti+1)+'/4 · 12 AIRCRAFT · 16 WEATHER · 1,121 MEDALS · 23,040 GHOSTS · 4,096 TRAFFIC · 768 WEIGHTS';
+var ast='ALMANAC '+(ti+1)+'/4 · 12 AIRCRAFT · 16 WEATHER · 1,121 MEDALS · 23,040 RIVAL TIMES · 4,096 TRAFFIC · 768 WEIGHTS';
 txt(c,ast,W/2,H*.972,fitSize(c,ast,H*.02,W*.94),mu)}
 function drawResults(c,W,H,result){var r=result||{},s=sView(r.state||r),
 P=(k,d)=>pick(r,k,d),Q=(k,d,e)=>np(r,k,d,e),
@@ -798,7 +798,7 @@ cards.forEach((card,i)=>{var cw=W*.27,ch=H*.088;
 var cx=W*.065+(i%3)*(cw+W*.03),cy=H*.64+floor(i/3)*(ch+H*.014);pn(c,cx,cy,cw,ch,14,a4(.9));
 txt(c,card[0],cx+cw/2,cy+ch*.26,H*.023,mu);txt(c,card[1],cx+cw/2,cy+ch*.68,H*.052,card[2])});
 pn(c,W*.065,H*.84,W*.87,H*.07,14,a4(.98),g8);
-[[fmt(r.proof?r.proof.passed:0),
+[[fmt(r.proof?r.proof.passed:0)+'/2,880',
 'LEGS AUTOPILOT-OK',aqua],[fmt(rc.rings),'RINGS',mg],
 [fmt(rc.medals||cap),'MAX MEDALS',gold]]
 .forEach((b,i)=>{var bx=W*(.21+i*.29);txt(c,b[0],bx,H*.862,H*.04,b[2]);

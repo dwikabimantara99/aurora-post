@@ -79,9 +79,12 @@ warm-up: gentler tilt, wider mouth, labelled WARM-UP in flight.
   (`AP_DATA.validate()`).
 - The shipped autopilot **checks every leg's ring line in
   simulation** (`AP_FLIGHT.proveAll`: 2,880/2,880 legs pass,
-  25,057 rings) — honestly, with retries: a leg that fails coarse
-  is re-flown finer, at other speed scales, and finally by each
-  fleet aircraft in turn; any completing attempt passes it.
+  25,057 rings) — honestly, with retries in the same aircraft: a
+  leg that fails coarse is re-flown finer and at other speed
+  scales. A leg only another fleet aircraft can finish is marked
+  `fallback-only` and never counted as passed. Per-aircraft
+  variance is real: the heaviest freighter fails about 23% of
+  legs in sim, the starter fails none.
   It re-runs in the
   background in the browser (paused while you fly and on results;
   the menu only claims 2,880/2,880 once finished). The almanac
