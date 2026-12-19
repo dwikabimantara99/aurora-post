@@ -25,6 +25,11 @@ run out of hull, or land dead-stick out of fuel, and the leg fails.
   airfield categories, defined in `game/src/data.js`.
 - **16 weather kinds**, from Crystal Calm to Solar Storm, with
   turbulence, icing, visibility and score multipliers.
+- **A ghost rival races every leg** — 9 named pilots, 8 seeded
+  rivals per leg (2,880 legs checked); the HUD chip shows your
+  ring lead over the fastest ghost, results call GHOST BEATEN/WINS.
+- **Fragile cargo**: hitting a shut ring cracks it (−12%); what
+  survives pays a cargo bonus on delivery.
 - The shipped autopilot **flies every leg in simulation** at load
   (`AP_FLIGHT.proveAll`) and the traffic/weather simulators run
   thousands of flights and samples; the almanac prints the results.
@@ -37,7 +42,8 @@ Open `game/index.html` in a desktop browser. No network, no build.
 - `C` cockpit · `M` world map · `B` almanac (←/→ tabs) · `P` pause ·
   `U` mute · `Enter` launch
 - Match your bank to the aurora current tilt shown on the HUD;
-  thread every ring, watch hull and fuel, land the mail.
+  thread every ring, watch hull, fuel and fragile cargo, beat
+  the ghost rival's time, land the mail.
 
 ## Systems
 
