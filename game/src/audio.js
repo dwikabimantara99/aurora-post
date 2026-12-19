@@ -71,7 +71,7 @@
   function setEngine(rpm, wind) {
     var r = clamp(rpm > 1.5 ? rpm / 3000 : (rpm || 0), 0, 1);
     var w = clamp(wind > 1.5 ? wind / 30 : (wind || 0), 0, 1);
-    rpmS += (r - rpmS) * .5; windS += (w - windS) * .5;
+    var k=r+w?.5:1;rpmS+=(r-rpmS)*k;windS+=(w-windS)*k;
     if (!ctx || !eng) return;
     var t = now(), tc = .09, f = 34 + rpmS * 86;
     function ramp(p, v) { p.setTargetAtTime(v, t, tc); }
@@ -134,7 +134,7 @@
     if (schedTimer || !ctx) return;
     nextBar = now() + .1;
     schedTimer = setInterval(function () {
-      if (!ctx || muted) { nextBar = Math.max(nextBar, now() + .1); return; }
+      if(!ctx)return;nextBar=Math.max(nextBar,now()+.05);if(muted)return;
       while (nextBar < now() + .6) { scheduleBar(nextBar); nextBar += BAR; }
     }, 180);
   }
@@ -233,7 +233,7 @@
       noiseBuf = makeNoise();
       buildVerb(); buildEngine(); startMusic();
     }
-    if (ctx.state === 'suspended') ctx.resume();
+    if (ctx.state !== 'running') ctx.resume();
     unlocked = true;
     setEngine(rpmS, windS);
     return true;
@@ -246,5 +246,5 @@
   }
   window.AP_AUDIO={unlock:unlock,setEngine:setEngine,ring:ring,alarm:alarm,ui:ui,
     victory:victory,toggleMute:toggleMute,radio:radio,setMusic:setMusic,
-    isMuted:function(){return muted;},isUnlocked:function(){return unlocked;}};
+    isMuted:function(){return muted;},isUnlocked:function(){return !!ctx&&ctx.state==='running';}};
 })();

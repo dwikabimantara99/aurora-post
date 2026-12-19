@@ -76,7 +76,7 @@ function step(dt) {
   if (state.stalled) state.warning = "STALL";
   else if (state.fuel <= 0) state.warning = "FUEL EMPTY — GLIDE";
   else if (state.time > warnUntil) state.warning = "";
-  if (audio && audio.setEngine) audio.setEngine(state.throttle || 0, (state.speed || 0) * .35);
+  if (audio) audio.setEngine(state.rpm || 0, Math.min(1, (state.speed || 0) / state.aircraft.maxSpeed));
   var rings = leg && leg.rings;
   if (rings && state.ringIndex >= rings.length) finish(true);
   else if (state.crashed || state.hull <= 0) finish(false);
@@ -103,7 +103,7 @@ function menu() {
   ctx.font = "700 24px system-ui,sans-serif"; ctx.fillStyle = "#8ff5c8";
   ctx.fillText("AUTOPILOT-PROVEN 2,880/2,880 · 17,460 RINGS · GHOST RIVAL EVERY LEG", W / 2, 300);
   ctx.font = "500 22px system-ui,sans-serif"; ctx.fillStyle = "#d7f5e8";
-  ctx.fillText("ENTER launch · W/S pitch · A/D bank · Shift/Ctrl throttle · C cockpit · M map · B almanac", W / 2, H - 92);
+  ctx.fillText("ENTER launch · W/S pitch · A/D bank · Shift/Ctrl throttle · C cockpit · M map · B almanac · U mute", W / 2, H - 92);
   var leg = currentLeg();
   if (leg) ctx.fillText("Leg " + (((legIndex % 2880) + 2880) % 2880 + 1) + ": " + leg.fromName + " → " + leg.toName + " · " + aircraft().name, W / 2, H - 52);
 }
@@ -116,6 +116,7 @@ function frame(now) {
   else if (screen === "map") render.drawMap(ctx, W, H, world, legIndex);
   else if (screen === "almanac") render.drawAlmanac(ctx, W, H, data, tab);
   else if (screen === "results") render.drawResults(ctx, W, H, result);
+  if (audio && (screen === "menu" || screen === "results" || paused)) { audio.setEngine(0, 0); audio.alarm(false); }
   if (paused && (screen === "fly" || screen === "cockpit")) {
     ctx.fillStyle = "rgba(3,10,16,.45)"; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = "center"; ctx.fillStyle = "#ffe9a8";
@@ -124,7 +125,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 addEventListener("keydown", function (e) {
-  keys[e.code] = true;
+  keys[e.code] = true; if (e.repeat) return; if (audio) audio.unlock();
   if (/^(Space|Arrow)/.test(e.code)) e.preventDefault();
   if (e.code === "Enter" && (screen === "menu" || screen === "results")) launch();
   else if (e.code === "KeyC" && state) screen = screen === "cockpit" ? "fly" : "cockpit";
@@ -148,7 +149,7 @@ canvas.addEventListener("mousemove", function (e) {
   mouse.x = (e.clientX - r.left) * W / r.width;
   mouse.y = (e.clientY - r.top) * H / r.height;
 });
-canvas.addEventListener("mousedown", function () { mouse.down = true; if (audio) audio.unlock && audio.unlock(); });
+canvas.addEventListener("pointerdown", function () { mouse.down = true; if (audio) audio.unlock && audio.unlock(); });
 addEventListener("mouseup", function () { mouse.down = false; });
 window.AP_GAME = { launch, finish,
   setScreen: function (s) { screen = s; }, screen: function () { return screen; },
