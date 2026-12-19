@@ -1,4 +1,4 @@
-# AURORA POST — 2,880 proven legs · 17,460 rings · 48 airfields · 12 aircraft · 1,440 medals
+# AURORA POST — rings open only when your wings match the aurora current · 2,880 proven legs · 17,460 rings · ghost rival every leg
 
 [![make.fun · best-flight-game-20261219-1200](https://make.fun/badge/best-flight-game-20261219-1200.svg)](https://make.fun/bounty/best-flight-game-20261219-1200?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
 [![rank](https://make.fun/badge/best-flight-game-20261219-1200/dwikabimantara99/aurora-post/rank.svg)](https://make.fun/bounty/best-flight-game-20261219-1200/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-flight-game-20261219-1200)
@@ -43,7 +43,7 @@ Open `game/index.html` in a desktop browser. No network, no build.
   `U` mute · `Enter` launch
 - Match your bank to the aurora current tilt shown on the HUD;
   thread every ring, watch hull, fuel and fragile cargo, beat
-  the ghost rival's time, land the mail.
+  the ghost rival's time, deliver the mail.
 
 ## Systems
 

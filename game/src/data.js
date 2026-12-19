@@ -64,29 +64,29 @@ AIRCRAFT.forEach(function (a) {
   a.speedRating = Math.round(a.cruiseKmh / maxCruise * 100);
   a.cargoRating = Math.round(Math.sqrt(a.cargoKg / maxCargo) * 100);
   a.agilityRating = Math.round((a.turnRateDegS / 24 + a.rollRateDegS / 180) * 50);
-  a.economyRating = Math.max(1, Math.round(100 - a.fuelPer100Km * 0.55));
+  a.economyRating = Math.max(1, Math.round(100 - a.fuelPer100Km * .55));
   a.speed = a.cruise = a.cruiseKmh; a.range = a.rangeKm; a.cargo = a.cargoKg; a.payload = a.payloadKg;
 });
 var WEATHER = zip(
   ['id','name','glyph','freqPct','tempC','windKmh','gustKmh','visibilityKm','precipMmH','turbulence',
    'icing','aurora','ringStability','hazard','scoreMult','hullDps','desc'],
   [
-  ['crystal-calm','Crystal Calm','○',8,[-14,-2],[0,8],12,60,0,0.05,0,0.9,0.98,0,1.0,0,'Still and perfect; rings hang like coins.'],
-  ['aurora-clear','Aurora Clear','✦',14,[-18,-6],[5,18],24,50,0,0.12,0,1.0,0.95,1,1.1,0,'Strong aurora, tilt easy to read.'],
-  ['high-cirrus','High Cirrus','≋',10,[-22,-10],[15,35],42,40,0,0.2,0.05,0.7,0.9,1,1.1,0,'Ice-feather clouds, crosswind aloft.'],
-  ['sea-breeze','Sea Breeze','≈',9,[-2,8],[12,28],36,35,0,0.25,0,0.45,0.85,2,1.15,0,'Bumps you on final to coastal strips.'],
-  ['valley-fog','Valley Fog','☁',6,[-6,2],[0,10],14,1.2,0,0.08,0.15,0.1,0.8,5,1.4,0,'Airfield vanishes; rings glow through.'],
-  ['drizzle','Cold Drizzle','☂',7,[0,7],[8,22],30,9,1.5,0.22,0.1,0.2,0.82,3,1.25,0,'Grey rain; windscreen never clears.'],
-  ['rain-shower','Rain Shower','☔',8,[2,11],[15,38],52,6,8,0.45,0,0.15,0.7,5,1.5,0.05,'Hard rain cells, hidden downdraughts.'],
-  ['thunderstorm','Thunderstorm','⚡',4,[6,16],[25,60],95,4,25,0.9,0.2,0.05,0.45,9,2.2,0.6,'Lightning; rings swing like lanterns.'],
-  ['hail-squall','Hail Squall','❄',2,[-2,6],[30,65],100,3,18,0.85,0.35,0.05,0.4,10,2.5,1.2,'Ice shot; hull and pride suffer.'],
-  ['snow-flurry','Snow Flurry','✻',6,[-12,-3],[10,30],44,5,3,0.35,0.25,0.35,0.72,4,1.4,0.02,'Snow streaks, horizon goes soft.'],
-  ['blizzard','Blizzard','❆',3,[-24,-12],[45,85],120,0.6,12,0.8,0.5,0.02,0.35,10,2.5,0.4,'Whiteout; directions negotiable.'],
-  ['rime-fog','Rime Fog','✧',4,[-16,-7],[4,16],22,1.8,0.4,0.15,0.9,0.15,0.75,7,1.8,0.15,'Fog feathers wings, steals lift.'],
-  ['katabatic','Katabatic Wind','➤',6,[-20,-8],[40,80],105,30,0,0.65,0.05,0.6,0.55,7,1.8,0.1,'Cold air pours off the ice cap.'],
-  ['dust-haze','Dust Haze','▒',4,[8,20],[18,42],58,3.5,0,0.4,0,0.08,0.68,5,1.5,0.08,'Grit turns noon to dusk.'],
-  ['smoke-drift','Smoke Drift','♨',3,[10,24],[6,24],34,2.5,0,0.38,0,0.05,0.65,6,1.6,0.05,'Smoke layers valleys, thermals punch.'],
-  ['solar-storm','Solar Storm','☀',6,[-26,-14],[10,30],45,45,0,0.3,0,1.0,0.5,6,2.0,0,'Aurora boils, ring tilt dances.']
+  ['crystal-calm','Crystal Calm','○',8,[-14,-2],[0,8],12,60,0,.05,0,.9,.98,0,1.0,0,'Still and perfect; rings hang like coins.'],
+  ['aurora-clear','Aurora Clear','✦',14,[-18,-6],[5,18],24,50,0,.12,0,1.0,.95,1,1.1,0,'Strong aurora, tilt easy to read.'],
+  ['high-cirrus','High Cirrus','≋',10,[-22,-10],[15,35],42,40,0,.2,.05,.7,.9,1,1.1,0,'Ice-feather clouds, crosswind aloft.'],
+  ['sea-breeze','Sea Breeze','≈',9,[-2,8],[12,28],36,35,0,.25,0,.45,.85,2,1.15,0,'Bumps you on final to coastal strips.'],
+  ['valley-fog','Valley Fog','☁',6,[-6,2],[0,10],14,1.2,0,.08,.15,.1,.8,5,1.4,0,'Airfield vanishes; rings glow through.'],
+  ['drizzle','Cold Drizzle','☂',7,[0,7],[8,22],30,9,1.5,.22,.1,.2,.82,3,1.25,0,'Grey rain; windscreen never clears.'],
+  ['rain-shower','Rain Shower','☔',8,[2,11],[15,38],52,6,8,.45,0,.15,.7,5,1.5,.05,'Hard rain cells, hidden downdraughts.'],
+  ['thunderstorm','Thunderstorm','⚡',4,[6,16],[25,60],95,4,25,.9,.2,.05,.45,9,2.2,.6,'Lightning; rings swing like lanterns.'],
+  ['hail-squall','Hail Squall','❄',2,[-2,6],[30,65],100,3,18,.85,.35,.05,.4,10,2.5,1.2,'Ice shot; hull and pride suffer.'],
+  ['snow-flurry','Snow Flurry','✻',6,[-12,-3],[10,30],44,5,3,.35,.25,.35,.72,4,1.4,.02,'Snow streaks, horizon goes soft.'],
+  ['blizzard','Blizzard','❆',3,[-24,-12],[45,85],120,.6,12,.8,.5,.02,.35,10,2.5,.4,'Whiteout; directions negotiable.'],
+  ['rime-fog','Rime Fog','✧',4,[-16,-7],[4,16],22,1.8,.4,.15,.9,.15,.75,7,1.8,.15,'Fog feathers wings, steals lift.'],
+  ['katabatic','Katabatic Wind','➤',6,[-20,-8],[40,80],105,30,0,.65,.05,.6,.55,7,1.8,.1,'Cold air pours off the ice cap.'],
+  ['dust-haze','Dust Haze','▒',4,[8,20],[18,42],58,3.5,0,.4,0,.08,.68,5,1.5,.08,'Grit turns noon to dusk.'],
+  ['smoke-drift','Smoke Drift','♨',3,[10,24],[6,24],34,2.5,0,.38,0,.05,.65,6,1.6,.05,'Smoke layers valleys, thermals punch.'],
+  ['solar-storm','Solar Storm','☀',6,[-26,-14],[10,30],45,45,0,.3,0,1.0,.5,6,2.0,0,'Aurora boils, ring tilt dances.']
   ]);
 var weatherWeights = WEATHER.map(function (w) { return w.freqPct; });
 /* Medals from real combinations: 288+288 routes, 16 weather×12 regions, 16 weather×12
@@ -106,8 +106,8 @@ MEDAL_CATEGORIES.forEach(function (c, i) { c.count = c.factors[0] * c.factors[1]
   c.tier = ['bronze','gold','silver','aurora','gold','silver','bronze'][i]; });
 var MEDAL_TOTAL = sum(MEDAL_CATEGORIES, function (c) { return c.count; });
 var MEDAL_POINTS = sum(MEDAL_CATEGORIES, function (c) { return c.points; });
-var MEDAL_TIERS = [['bronze','Bronze Postmark',0.10],['silver','Silver Postmark',0.30],
-  ['gold','Gold Postmark',0.55],['aurora','Aurora Postmark',0.80],
+var MEDAL_TIERS = [['bronze','Bronze Postmark',.10],['silver','Silver Postmark',.30],
+  ['gold','Gold Postmark',.55],['aurora','Aurora Postmark',.80],
   ['postmaster','Postmaster',1.0]
 ].map(function (t) { return { id:t[0], name:t[1], at:t[2], medals:Math.ceil(t[2]*MEDAL_TOTAL) }; });
 var medals = MEDAL_CATEGORIES;
@@ -159,8 +159,8 @@ function simulateTraffic(seed, n) {
     var region = Math.floor(r() * WORLD.regions);
     from = Math.floor(r() * WORLD.airfields);
     do { to = Math.floor(r() * WORLD.airfields); } while (to === from);
-    var distKm = 60 + Math.pow(r(), 1.4) * Math.min(a.rangeKm * 0.85, 2600);
-    var headwind = (w.windKmh[0] + r() * (w.windKmh[1] - w.windKmh[0])) * (r() * 1.4 - 0.7);
+    var distKm = 60 + Math.pow(r(), 1.4) * Math.min(a.rangeKm * .85, 2600);
+    var headwind = (w.windKmh[0] + r() * (w.windKmh[1] - w.windKmh[0])) * (r() * 1.4 - .7);
     var groundKmh = Math.max(a.stallKmh * 1.15, a.cruiseKmh - headwind);
     var durMin = distKm / groundKmh * 60 + 12;
     var win = traffic.peakWindows[pickW(r, windowW)];
@@ -169,9 +169,9 @@ function simulateTraffic(seed, n) {
     slots[slotKey] = (slots[slotKey] || 0) + 1;
     var delay = Math.max(0, slots[slotKey] - traffic.slotCapacityPer10Min) * 6 + r() * 4 + w.hazard * r() * 1.5;
     if (slots[slotKey] > traffic.slotCapacityPer10Min) tot.held++;
-    var load = 0.35 + r() * 0.6;
+    var load = .35 + r() * .6;
     var ringsTried = traffic.ringsPerLeg * (1 + Math.floor(r() * 3));
-    var ringSkill = Math.min(0.99, (0.55 + a.handling * 0.04) * w.ringStability + r() * 0.08);
+    var ringSkill = Math.min(.99, (.55 + a.handling * .04) * w.ringStability + r() * .08);
     var ringsOpened = Math.round(ringsTried * ringSkill);
     byAircraft[a.id]++; byRegion[region]++; byWeather[w.id]++;
     departures[from]++; arrivals[to]++;
@@ -180,7 +180,7 @@ function simulateTraffic(seed, n) {
     tot.passengers += Math.round(a.seats * load); tot.cargoKg += Math.round(a.cargoKg * load);
     tot.delayMin += delay; if (delay <= 15) tot.onTime++;
     tot.ringsTried += ringsTried; tot.ringsOpened += ringsOpened;
-    tot.score += Math.round(ringsOpened * 100 * w.scoreMult); tot.hullWear += w.hullDps * durMin * 0.6;
+    tot.score += Math.round(ringsOpened * 100 * w.scoreMult); tot.hullWear += w.hullDps * durMin * .6;
   }
   events.sort(function (x, y) { return x[0] - y[0] || y[1] - x[1]; });
   var concurrent = 0, peak = 0, area = 0, lastT = events.length ? events[0][0] : 0;
@@ -234,7 +234,7 @@ function simulateWeather(seed, n) {
     s.wind += w.windKmh[0] + r() * (w.windKmh[1] - w.windKmh[0]);
     s.temp += w.tempC[0] + r() * (w.tempC[1] - w.tempC[0]);
     s.vis += w.visibilityKm; s.turb += w.turbulence; s.hazard += w.hazard; s.aurora += w.aurora;
-    if (w.hazard <= 7) s.flyable++; if (w.aurora >= 0.6) s.auroraSeen++;
+    if (w.hazard <= 7) s.flyable++; if (w.aurora >= .6) s.auroraSeen++;
     if (w.hazard >= 9) { stormRun++; if (stormRun > longestStorm) longestStorm = stormRun; }
     else stormRun = 0;
   }
@@ -321,9 +321,9 @@ function almanac() { if(_alm) return _alm;
     validation:validate()
   };
   data.entries = [
-    'Autopilot-proven 2,880/2,880 legs · 17,460 rings · 1,440 medals',
+    'Ghost rival on every leg · shut ring cracks cargo -12%',
     L(t.flights) + ' simulated flights · ' + L(t.totalDistanceKm) + ' km · ' + t.onTimePct + '% on time',
-    'Peak ' + t.peakConcurrent + ' aircraft airborne · rings opened ' + t.ringOpenPct + '%',
+    '12 aircraft · 16 weather kinds · medals in 5 categories',
     L(w.samples) + ' weather samples · flyable ' + w.flyablePct + '% · aurora visible ' + w.auroraVisiblePct + '%',
     'Fastest: ' + data.summary.fleet.fastest.aircraft + ' ' + data.summary.fleet.fastest.value + ' km/h',
     'A ring opens only when your bank matches the aurora current.' ];

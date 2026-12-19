@@ -19,7 +19,7 @@ function aircraft() {
 }
 function launch() {
   var leg = currentLeg(), rings = leg && leg.rings, r = rings && rings[0];
-  var r2 = (rings && rings[1]) || r, opts = { leg: leg, throttle: 0.75 };
+  var r2 = (rings && rings[1]) || r, opts = { leg, throttle: .75 };
   if (r) {
     var dx = r.x - r2.x, dz = r.z - r2.z, dl = Math.hypot(dx, dz) || 1;
     opts.pos = { x: r.x + dx / dl * 340, y: r.y || 220, z: r.z + dz / dl * 340 };
@@ -33,7 +33,7 @@ function launch() {
 }
 function finish(ok) {
   var leg = currentLeg();
-  result = { ok: ok, leg: leg, aircraft: aircraft(),
+  result = { ok, leg, aircraft: aircraft(),
     time: state ? state.time : 0, score: state ? state.score : 0,
     rings: state ? state.ringIndex : 0,
     totalRings: leg && leg.rings ? leg.rings.length : 0,
@@ -41,7 +41,7 @@ function finish(ok) {
     cargo: state ? state.cargo : 0, rival: state ? state.rival : null,
     beaten: !!(ok && state && state.rival && state.time < state.rival.timeSec),
     bonus: ok && state ? Math.round(state.cargo) * 5 : 0,
-    proof: proof, counts: world && world.counts ? world.counts() : null };
+    proof, counts: world && world.counts ? world.counts() : null };
   screen = "results"; paused = false;
   if (audio) { audio.setEngine && audio.setEngine(0, 0); audio.alarm && audio.alarm(false);
     if (ok) audio.victory && audio.victory(); else audio.alarm && audio.alarm(); }
@@ -53,7 +53,7 @@ function input() {
     bank: (keys.KeyD || keys.ArrowRight ? 1 : 0) - (keys.KeyA || keys.ArrowLeft ? 1 : 0)
       + (mouse.down ? (mouse.x - W / 2) / (W / 2) : 0),
     throttleDelta: ((keys.ShiftLeft || keys.ShiftRight ? 1 : 0)
-      - (keys.ControlLeft || keys.ControlRight ? 1 : 0)) * 0.6,
+      - (keys.ControlLeft || keys.ControlRight ? 1 : 0)) * .6,
     boost: !!keys.Space
   };
 }
@@ -61,7 +61,7 @@ function warn(msg, secs) { state.warning = msg; warnUntil = state.time + (secs |
 function step(dt) {
   if (!state) return;
   var leg = currentLeg();
-  flight.step(state, input(), dt, { leg: leg, wind: leg && leg.wind,
+  flight.step(state, input(), dt, { leg, wind: leg && leg.wind,
     weather: leg && leg.weather, world: world });
   (state.events || []).forEach(function (e) {
     if (!audio) return;
@@ -76,23 +76,23 @@ function step(dt) {
   if (state.stalled) state.warning = "STALL";
   else if (state.fuel <= 0) state.warning = "FUEL EMPTY — GLIDE";
   else if (state.time > warnUntil) state.warning = "";
-  if (audio && audio.setEngine) audio.setEngine(state.throttle || 0, (state.speed || 0) * 0.35);
+  if (audio && audio.setEngine) audio.setEngine(state.throttle || 0, (state.speed || 0) * .35);
   var rings = leg && leg.rings;
   if (rings && state.ringIndex >= rings.length) finish(true);
   else if (state.crashed || state.hull <= 0) finish(false);
   else if (state.landed && state.fuel <= 0 && state.speed < 3) finish(false);
 }
 function demoState() {
-  var t = performance.now() / 1000, tilt = Math.sin(t * 0.5) * 0.35;
-  return state || { pos: { x: 0, y: 460, z: 0 }, heading: 0.4, pitch: 0.04,
-    bank: tilt, speed: 64, altitude: 460, vspeed: 2.1, throttle: 0.78,
-    currentTilt: tilt, ringIndex: 3, score: 1240, hull: 0.96, fuel: 0.82, cargo: 88,
+  var t = performance.now() / 1000, tilt = Math.sin(t * .5) * .35;
+  return state || { pos: { x: 0, y: 460, z: 0 }, heading: .4, pitch: .04,
+    bank: tilt, speed: 64, altitude: 460, vspeed: 2.1, throttle: .78,
+    currentTilt: tilt, ringIndex: 3, score: 1240, hull: .96, fuel: .82, cargo: 88,
     rival: { pilot: "Sanna Rook", timeSec: 329 },
     time: t % 90, leg: currentLeg(), demo: true };
 }
 function menu() {
   render.drawChase(ctx, W, H, demoState(), world);
-  ctx.fillStyle = "rgba(3,10,16,0.78)"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "rgba(3,10,16,.78)"; ctx.fillRect(0, 0, W, H);
   ctx.textAlign = "center"; ctx.fillStyle = "#ffe9a8";
   ctx.font = "700 74px Georgia,serif"; ctx.fillText("AURORA POST", W / 2, 150);
   ctx.fillStyle = "#b8ffe0"; ctx.font = "600 25px system-ui,sans-serif";
@@ -108,7 +108,7 @@ function menu() {
   if (leg) ctx.fillText("Leg " + (((legIndex % 2880) + 2880) % 2880 + 1) + ": " + leg.fromName + " → " + leg.toName + " · " + aircraft().name, W / 2, H - 52);
 }
 function frame(now) {
-  var dt = Math.min(0.05, (now - last) / 1000); last = now;
+  var dt = Math.min(.05, (now - last) / 1000); last = now;
   if ((screen === "fly" || screen === "cockpit") && !paused) step(dt);
   if (screen === "menu") menu();
   else if (screen === "fly") render.drawChase(ctx, W, H, state, world);
@@ -117,7 +117,7 @@ function frame(now) {
   else if (screen === "almanac") render.drawAlmanac(ctx, W, H, data, tab);
   else if (screen === "results") render.drawResults(ctx, W, H, result);
   if (paused && (screen === "fly" || screen === "cockpit")) {
-    ctx.fillStyle = "rgba(3,10,16,0.45)"; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = "rgba(3,10,16,.45)"; ctx.fillRect(0, 0, W, H);
     ctx.textAlign = "center"; ctx.fillStyle = "#ffe9a8";
     ctx.font = "700 54px system-ui,sans-serif"; ctx.fillText("PAUSED — P resume", W / 2, H / 2);
   }
@@ -150,7 +150,7 @@ canvas.addEventListener("mousemove", function (e) {
 });
 canvas.addEventListener("mousedown", function () { mouse.down = true; if (audio) audio.unlock && audio.unlock(); });
 addEventListener("mouseup", function () { mouse.down = false; });
-window.AP_GAME = { launch: launch, finish: finish,
+window.AP_GAME = { launch, finish,
   setScreen: function (s) { screen = s; }, screen: function () { return screen; },
   state: function () { return state || demoState(); },
   result: function () { return result; }, proof: function () { return proof; }, traffic: function () { return traffic; },

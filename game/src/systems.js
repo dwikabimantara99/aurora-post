@@ -30,11 +30,11 @@ var MISSION_KIND=[['post-run','Deliver the post'],['ring-line','Thread the auror
 function campaign(seed){seed=seed==null?'aurora-post':seed;
 var chapters=REGIONS.map((reg,ri)=>{var rng=subRng(seed,'chapter:'+ri),missions=[],m,k;
  for(m=0;m<6;m++){var routes=[];for(k=0;k<4;k++)routes.push(routeId(ri,m*4+k));
-  var kind=MISSION_KIND[(m+ri)%6],diff=1+ri*0.35+m*0.18;
+  var kind=MISSION_KIND[(m+ri)%6],diff=1+ri*.35+m*.18;
   missions.push({id:'ch'+pad2(ri+1)+'-m'+(m+1),kind:kind[0],
    title:kind[1]+' '+(m+1),routes,legs:40,
    cargo:rng.pick(CARGO),weather:rng.pick(WEATHER),
-   parFactor:r2(clamp(1.25-ri*0.02-m*0.03,0.85,1.25)),
+   parFactor:r2(clamp(1.25-ri*.02-m*.03,.85,1.25)),
    minRingPct:kind[0]==='perfect-circuit'?100:kind[0]==='ring-line'?70:40,
    maxDamage:kind[0]==='perfect-circuit'?0:25,
    rewardCredits:round(180*diff+rng.int(0,60)),rewardXp:round(120*diff)});}
@@ -57,11 +57,11 @@ function dailyContracts(dateKey,count){var key=String(dateKey||'1970-01-01');
 count=clamp(count||5,1,12);var rng=subRng('daily',key),used={},out=[],i=0;
 while(out.length<count&&i++<200){var ri=rng.int(0,11),id=routeId(ri,rng.int(0,23));
  if(used[id])continue;used[id]=1;
- var kind=CONTRACT_KIND[rng.int(0,7)],legs=rng.int(3,10),diff=1+ri*0.12+rng.range(0,0.8);
+ var kind=CONTRACT_KIND[rng.int(0,7)],legs=rng.int(3,10),diff=1+ri*.12+rng.range(0,.8);
  out.push({id:'daily-'+key+'-'+(out.length+1),kind:slug(kind[0]),title:kind[0]+' — '+REGIONS[ri][0],
   region:slug(REGIONS[ri][0]),route:id,legs,cargo:rng.pick(CARGO),
-  weather:rng.pick(WEATHER),night:rng.chance(0.35),minRingPct:rng.pick([40,50,60,70,80]),
-  maxDamage:rng.pick([0,10,20,30]),parFactor:r2(clamp(1.2-diff*0.08,0.8,1.15)),
+  weather:rng.pick(WEATHER),night:rng.chance(.35),minRingPct:rng.pick([40,50,60,70,80]),
+  maxDamage:rng.pick([0,10,20,30]),parFactor:r2(clamp(1.2-diff*.08,.8,1.15)),
   rewardCredits:round(90*legs*kind[1]*diff),rewardXp:round(45*legs*kind[1]*diff),
 });}
 return out;}
@@ -70,7 +70,7 @@ if((r.legsDone||0)<c.legs)fails.push('legs '+(r.legsDone||0)+'/'+c.legs);
 if((r.ringPct||0)<c.minRingPct)fails.push('rings '+(r.ringPct||0)+'%<'+c.minRingPct+'%');
 if((r.damage||0)>c.maxDamage)fails.push('damage '+r.damage+'>'+c.maxDamage);
 if(r.parSec&&r.timeSec>r.parSec*c.parFactor)fails.push('over par');
-return{passed:!fails.length,fails,payout:fails.length?round(c.rewardCredits*0.15):c.rewardCredits};}
+return{passed:!fails.length,fails,payout:fails.length?round(c.rewardCredits*.15):c.rewardCredits};}
 var MEDAL_CATEGORIES=[['route-postmark',288,10],['route-perfect',288,25],['weather-region',192,15],['weather-aircraft',192,15],['tilt-region',192,20],['aircraft-region',144,12],['airfield-stamps',144,8]]
 .map(c=>({id:c[0],count:c[1],pointsEach:c[2],points:c[1]*c[2]}));
 var MEDAL_TOTAL=MEDAL_CATEGORIES.reduce((s,c)=>s+c.count,0);
@@ -135,7 +135,7 @@ function seededRivals(board,route,parSec){var rng=subRng(board.seed,'rivals:'+ro
 names=RIVAL.slice(),out=[],i,j,t;
 for(i=names.length-1;i>0;i--){j=rng.int(0,i);t=names[i];names[i]=names[j];names[j]=t;}
 for(i=0;i<8;i++)out.push({pilot:names[i],route:route,rival:true,
- timeSec:round((parSec||600)*rng.range(0.92,1.35)),score:round(rng.range(4000,9800)),
+ timeSec:round((parSec||600)*rng.range(.92,1.35)),score:round(rng.range(4000,9800)),
  ringsPct:rng.int(55,100)});return out;}
 var byScore=(a,b)=>b.score-a.score||a.timeSec-b.timeSec;
 function submitScore(board,e0){
@@ -170,18 +170,18 @@ return subRng(seed,'chatter:'+context).pick(CHATTER[context]||CHATTER.idle)
    cargo:'letters',credits:500,tilt:10}[k]||k;});}
 function stormSchedule(seed,dayKey){var out=[];
 REGIONS.forEach((reg,ri)=>{var rng=subRng(seed,'storm:'+dayKey+':'+ri);
- if(!rng.chance(0.38))return;
+ if(!rng.chance(.38))return;
  var startHour=rng.int(0,20),endHour=Math.min(24,startHour+rng.int(1,5)),severity=rng.int(1,5),sev=severity;
  out.push({region:slug(reg[0]),
   startHour,endHour,severity,windKt:18+sev*rng.int(5,9),gustKt:28+sev*rng.int(7,12),
-  turbulence:r1(0.4+sev*0.35),visKm:r1(Math.max(0.4,6-sev*1.1)),
-  payoutMultiplier:r1(1+sev*0.25),ringFactor:r1(Math.max(0.45,1-sev*0.11))});});
+  turbulence:r1(.4+sev*.35),visKm:r1(Math.max(.4,6-sev*1.1)),
+  payoutMultiplier:r1(1+sev*.25),ringFactor:r1(Math.max(.45,1-sev*.11))});});
 return out;}
 function stormAt(seed,dayKey,regionIdx,hour){var list=stormSchedule(seed,dayKey),i,
 id=slug(REGIONS[clamp(regionIdx|0,0,11)][0]);
 for(i=0;i<list.length;i++)if(list[i].region===id&&hour>=list[i].startHour&&hour<list[i].endHour)return list[i];
 return null;}
-var UPGRADES=[['Engine','cruiseKmh',0.04],['Propeller','climbMs',0.06],['Fuel Tank','fuelL',0.12],['Hull','hull',0.10],['Flaps','stallKmh',-0.05],['Radio','stormBonus',0.08],['Cargo','cargoKg',0.15],['De-ice','icingResist',0.15]]
+var UPGRADES=[['Engine','cruiseKmh',.04],['Propeller','climbMs',.06],['Fuel Tank','fuelL',.12],['Hull','hull',.10],['Flaps','stallKmh',-.05],['Radio','stormBonus',.08],['Cargo','cargoKg',.15],['De-ice','icingResist',.15]]
 .map((u,i)=>{return{id:slug(u[0]),name:u[0],stat:u[1],perTier:u[2],maxTier:5,
  costs:[0,1,2,3,4].map(t=>round((300+i*90)*Math.pow(1.9,t)))};});
 var createWallet=start=>({credits:start||250,earned:0,spent:0,upgrades:{}});
@@ -192,8 +192,8 @@ if(w.credits<amount)return{ok:false,reason:'need '+amount+', have '+w.credits};
 w.credits-=amount;w.spent+=amount;return{ok:true,credits:w.credits,amount};}
 function flightPayout(f){
 var ringPct=f.ringsTotal?(f.ringsOpened||0)/f.ringsTotal:0,
- mult=1+ringPct*0.6+(f.perfect?0.5:0)+(f.stormSev||0)*0.25,
- gross=round(((f.legs||0)*55+(f.distanceKm||0)*0.9+(f.cargoKg||0)*0.12)*mult),
+ mult=1+ringPct*.6+(f.perfect?.5:0)+(f.stormSev||0)*.25,
+ gross=round(((f.legs||0)*55+(f.distanceKm||0)*.9+(f.cargoKg||0)*.12)*mult),
  repairs=round((f.damage||0)*14);
 return{gross,repairs,net:Math.max(0,gross-repairs),
  ringPct:round(ringPct*100),multiplier:r1(mult*100)/100};}
