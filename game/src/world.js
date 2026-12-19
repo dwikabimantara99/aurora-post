@@ -232,7 +232,7 @@ function buildLeg(region, route, index, from, to, rng) {
     lastTilt = tilt; tiltSum += Math.abs(tilt);
     var ahead = pathAt(Math.min(1, t + 0.02));
     rings.push({ x: Math.round(p.x), y: y, z: Math.round(p.z),
-      r: Math.round(clamp(rng.range(27, 38) * wx.ringFactor, 20, 48)),
+      r: Math.round(clamp(rng.range(34, 46) * wx.ringFactor, 26, 56)),
       tilt: tilt, tiltRad: Math.round(tilt * DEG * 10000) / 10000,
       heading: Math.round(bearingOf(ahead.x - p.x, ahead.z - p.z)), clearance: y - Math.round(ground) });
   }
