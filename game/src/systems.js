@@ -1,4 +1,4 @@
-(()=>{var root=typeof window<'u'?window:globalThis,{abs,ceil,cos,floor,imul,max,min,pow,round:rd,sin,sqrt}=Math,clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v,pad2=n=>(n<10?'0':'')+n,r1=x=>rd(x*10)/10,r2=x=>rd(x*100)/100,slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-'),find=(a,id)=>a.find(x=>x.id===id),K=Object.keys,J=JSON.stringify,A=Array.isArray,P=JSON.parse,S=String,TY=(v,t)=>typeof v==t,D='aurora-post',W=root.AP_WORLD,
+(()=>{var root=typeof window<'u'?window:globalThis,{abs,cos,floor,imul,max,min,pow,round:rd,sin,sqrt}=Math,clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v,pad2=n=>(n<10?'0':'')+n,r1=x=>rd(x*10)/10,r2=x=>rd(x*100)/100,slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-'),find=(a,id)=>a.find(x=>x.id===id),K=Object.keys,J=JSON.stringify,A=Array.isArray,P=JSON.parse,S=String,TY=(v,t)=>typeof v==t,D='aurora-post',W=root.AP_WORLD,
 hashSeed=seed=>{var s=S(seed??D),h=2166136261,i;
 for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=imul(h,16777619)}return h>>>0},
 makeRng=seed=>{var a=hashSeed(seed)||1,
@@ -7,8 +7,7 @@ t=(t+imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
 return{next,range:(lo,hi)=>lo+next()*(hi-lo),int:(lo,hi)=>lo+floor(next()*(hi-lo+1)),
 pick:a=>a[floor(next()*a.length)],chance:p=>next()<p}},
 subRng=(seed,tag)=>makeRng(seed+':'+tag),
-routeId=(ri,rt)=>slug(REGIONS[clamp(ri|0,0,11)][0])+'-'+pad2(clamp(rt|0,0,23)+1),
-legId=(ri,rt,li)=>routeId(ri,rt)+'-l'+pad2(clamp(li|0,0,9)+1);
+routeId=(ri,rt)=>slug(REGIONS[clamp(ri|0,0,11)][0])+'-'+pad2(clamp(rt|0,0,23)+1);
 var REGIONS=[['Where Light Leans',0],['Letters over Cold Water',12],['The Glass Remembers',30],['The Pines Keep Time',55],['White Ground, Honest Wind',85],['The River Signs Parcels',120],['Cold Is Slow Light',165],['Grass Bends, Post Arrives',215],['Islands Are Stamps',275],['The Canyon Reads First',345],['Thousand Mirrors, One Route',435],['Night Sorts the Mail',550]]
 .map((r,i)=>[W.regions[i].name,r[0],r[1]]);
 var CARGO=W.cargoKinds.slice(0,8),

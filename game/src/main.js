@@ -15,21 +15,23 @@ try{LS.setItem(K1+".bak",rawSave)}catch(e){}}
 else{var bakSave=LS.getItem(K1+".bak");
 if(okSave(bakSave))pf=sys.deserializeProfile(bakSave)}}catch(e){}
 if(!pf)pf=sys.createProfile("aurora");
+var evictN=0;
 function trySet(key,pay){
-try{LS.setItem(key,pay);return true}catch(e){}
-var ev=[],gs=[];
-try{for(var i=0;i<LS.length;i++){var k=LS.key(i);
+var q=e=>e&&(e.name==="QuotaExceededError"||e.code===22||e.code===1014),ev=[];
+var back=()=>ev.forEach(x=>{try{LS.setItem(x[0],x[1])}catch(e){}});
+try{LS.setItem(key,pay);return true}catch(e){if(!q(e))return false}
+try{var gs=[],bak=LS.getItem(K1+".bak"),victims=[];
+if(bak)victims.push([K1+".bak",bak]);
+for(var i=0;i<LS.length;i++){var k=LS.key(i);
 if(k&&k.indexOf("ap-g:")===0&&k!==key){var v=LS.getItem(k)||"",
 m=/"savedAt":(\d+)/.exec(v);gs.push([m?+m[1]:0,k,v])}}
 gs.sort((a,b)=>a[0]-b[0]);
-for(var j=0;j<gs.length;j++){ev.push([gs[j][1],gs[j][2]]);
-LS.removeItem(gs[j][1]);
-try{LS.setItem(key,pay);return true}catch(e){}}
-if(key===K1){var bak=LS.getItem(K1+".bak");LS.removeItem(K1+".bak");
-try{LS.setItem(key,pay);return true}catch(e){
-if(bak)try{LS.setItem(K1+".bak",bak)}catch(x){}}}
-ev.forEach(x=>{try{LS.setItem(x[0],x[1])}catch(e){}});
-return false}catch(e){return false}}
+gs.forEach(g=>victims.push([g[1],g[2]]));
+for(var j=0;j<victims.length;j++){ev.push(victims[j]);
+LS.removeItem(victims[j][0]);
+try{LS.setItem(key,pay);evictN+=ev.length;return true}
+catch(e){if(!q(e)){back();return false}}}
+back();return false}catch(e){back();return false}}
 function save(){return trySet(K1,sys.serializeProfile(pf))}
 function syncPf(){try{var np=sys.deserializeProfile(LS.getItem(K1));
 if(!np)return;var mx=(a,b)=>Object.keys(b).forEach(k=>a[k]=M.max(a[k]||0,b[k]));
@@ -204,14 +206,15 @@ daily:dc?dc.title.split(" — ")[0]+" · "+dc.route+" "+di.progress+"/"+dc.legs+
 (cv&&cv.paid?" · +"+cv.paid+" CR PAID"+(cv.passed?"":" (15% locked: "+cv.fails.join(", ")+")"):
 cv&&cv.repeat?" · DONE TODAY +0 CR":""):null,
 pilotRank:rankName()};
-sc="results";paused=false;var saved=save()||save();
+sc="results";paused=false;var ev0=evictN,saved=save()||save();
 if(saved&&ghostPayload)result.ghostSaved=trySet(ghostPayload[0],ghostPayload[1])?ghostPayload[2]:-1;
 if(!saved)result.saveFail=1;
+if(evictN>ev0)result.evicted=evictN-ev0;
 audio.setEngine(0,0);audio.alarm(false);
 if(ok)audio.victory();else audio.alarm()
 }
 function input(dt){
-var mb=st.aircraft.maxBank,K=(a,b)=>keys[a]||keys[b]?1:0,
+var mb=st.aircraft.maxBank,K=(a,b)=>keys[a]||keys[b||a]?1:0,
 roll=K("KeyD","ArrowRight")-K("KeyA","ArrowLeft");
 if(!isFinite(bankTgt))bankTgt=0;
 bankTgt+=roll*mb*.8*dt;
@@ -219,10 +222,10 @@ if(mouse.down)bankTgt=(mouse.x-W/2)/(W/2)*mb;
 bankTgt=M.max(-mb,M.min(mb,bankTgt));st.bankTarget=bankTgt;
 inpObj.pitch=K("KeyW","ArrowUp")-K("KeyS","ArrowDown")-(mouse.down?(mouse.y-H/2)/(H/2):0);
 if(roll||mouse.down)level=false;inpObj.level=level;inpObj.bank=bankTgt/mb;
-inpObj.throttleDelta=(K("ShiftLeft","ShiftRight")-K("KeyZ","KeyZ"))*.6;
+inpObj.throttleDelta=(K("ShiftLeft","ShiftRight")-K("KeyZ"))*.6;
 inpObj.boost=!!keys.Space;
 inpObj.flapStep=pend.flap||0;inpObj.gearToggle=!!pend.gear;pend={};
-inpObj.trimDelta=K("Period","Period")-K("Comma","Comma");
+inpObj.trimDelta=K("Period")-K("Comma");
 inpObj.deice=!!keys.KeyI;
 inpObj.apHdg=roll||mouse.down?null:apH;
 inpObj.apAlt=M.abs(inpObj.pitch)>.04?null:apA;
@@ -382,7 +385,9 @@ else if(C==="KeyN"&&sc==="results"){legIndex++;
 if(!launch())legIndex--,sc="results"}
 else if(C==="KeyG"&&sc==="results"&&result&&result.meta&&result.meta.nextId){
 syncPf();if(sys.buyUpgrade(pf.wallet,result.meta.nextId).ok){
-var nx=upNext();result.meta.wallet=pf.wallet.credits;save();
+var nx=upNext(),ev1=evictN;result.meta.wallet=pf.wallet.credits;
+if(!save())result.saveFail=1;
+if(evictN>ev1)result.evicted=(result.evicted||0)+evictN-ev1;
 result.meta.upgrades=upList();
 result.meta.nextUpgrade=upTxt(nx);
 result.meta.nextId=nx?nx.id:null}}
