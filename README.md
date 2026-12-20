@@ -13,7 +13,7 @@ fleet coarse autopilot passes
 Ride the river of light over twelve regions, match the
 tilt of the current with your bank, and every ring on the leg
 opens. Capture is a plane crossing, not a sphere: you must cross
-the ring's plane inside a mouth 1.15× its drawn radius, bank
+the ring's plane inside a mouth 1.15× its world radius, bank
 within ±12° of tilt (raw bank, no filter). Miss the tilt and the
 ring stays shut: hitting it damages hull and cracks cargo. **Threading the final ring
 ends the leg in a successful delivery immediately — there is no
@@ -45,7 +45,7 @@ the unsoftened rings.
   rises or sinks on screen with its real altitude difference.
 - **1,121 medals** in 7 categories, counted as combinations that
   actually occur in the 2,880 legs (93/68 verified against the seeded world):
-  leg postmark 288 + leg perfection 288 + weather×region 93
+  circuit postmark 288 + circuit perfection 288 + weather×region 93
   + weather×aircraft 96 + tilt-band×region 68 (award key
   `round(tilt/10)*10` + region over all 25,057 rings) +
   aircraft×region 144 + airfield stamps 144 = **1,121**, drawn
@@ -92,8 +92,8 @@ the unsoftened rings.
   wallet, unlocks achievements
   (43 total) and offers the next aircraft upgrade on the results
   screen; press `G` to buy it and it applies to your next launch.
-  Stats feed from each delivery: distinct legs completed
-  (leg postmarks), storm-weather legs, night
+  Stats feed from each delivery: distinct circuits completed
+  (circuit postmarks), storm-weather legs, night
   legs (aurora weather or Nocturne Highlands), and chapters
   with all 6 missions stamped. Upgrades change real numbers:
   most feed the flight model (Engine +4% cruise/max, +7%

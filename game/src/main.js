@@ -1,4 +1,4 @@
-//main AP_GAME: state/input/save recovery, launch/finish flow, background proof scheduler
+//AP_GAME: state/input/save recovery, launch/finish flow, background proof scheduler
 (function(){
 "use strict";
 var canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),
@@ -64,9 +64,9 @@ if(e.key===K1&&e.newValue&&sc!=="fly"&&sc!=="cockpit"&&sc!=="results"){try{
 if(JSON.parse(e.newValue).v===1)pf=sys.deserializeProfile(e.newValue)}catch(x){}}
 if(e.key==="ap-daily")refreshDaily()});
 var sc="menu",prev=[],paused=false,tab=0,keys={},mouse={x:W/2,y:H/2,down:false},
-legIndex=0,aircraftIndex=0,proof=null,st=null,result=null,PK="aurora-post-proof-v1",
+legIndex=0,aircraftIndex=0,proof=null,st=null,result=null,PK="aurora-post-proof-v2",
 proofCache=(()=>{try{var raw=LS.getItem(PK);if(raw&&raw.length<160){var p=JSON.parse(raw),c=world.counts();
-if(p&&p.v===1&&p.seed===c.seed&&p.legs===c.legs&&p.rings===c.rings&&p.passed===c.legs&&p.failed===0)
+if(p&&p.v===2&&p.seed===c.seed&&p.legs===c.legs&&p.rings===c.rings&&p.passed===c.legs&&p.failed===0)
 return{legs:c.legs,passed:c.legs,failed:0,cached:1}}}catch(e){}return null})(),
 last=performance.now(),warnUntil=0,bankTgt=0,level=false,wasOpen=false,engOff=false,inpObj={bankAbs:1},envObj={},apH=null,apA=null,pend={},
 fly=()=>sc==="fly"||sc==="cockpit",clr=()=>{keys={};mouse.down=false},
@@ -98,7 +98,7 @@ opts.pos={x:r.x+dx/dl*400,y:r.y||220,z:r.z+dz/dl*400};
 opts.heading=M.atan2(-dx,-dz);opts.bank=r.tiltRad||0
 }
 st=flight.create(sys.applyUpgrades(aircraft(),pf.wallet),opts);
-st.leg=leg;st.liveStorm=liveFront||null;st.cellSev=liveFront?liveFront.severity:leg.weather==="storm"?3:0;st.tier=sys.tierOf(leg,aircraft(),st.cellSev);apH=apA=null;pend={};st.warning="";st.cargo=100;st.shutHits=0;st._finished=false;
+st.leg=leg;st.liveStorm=liveFront||null;st.cellSev=liveFront?liveFront.severity:leg.weather==="storm"?3:0;st.tier=sys.tierOf(leg,aircraft(),st.cellSev);apH=apA=null;pend={};st.warning="";st.cargo=100;st.shutHits=0;st._miss=0;st._missN=0;st._finished=false;
 clr();
 st.streak=0;st.bestStreak=0;st.streakBonus=0;paused=false;sc="fly";
 warnUntil=0;bankTgt=opts.bank||0;level=false;wasOpen=false;
@@ -114,7 +114,7 @@ return true
 function finish(ok){
 if(!st||st._finished)return;st._finished=true;syncPf();
 var leg=st.leg||currentLeg();
-var hit=st.ringIndex,shut=st.shutHits||0,dc=dc0;
+var hit=st.ringIndex,shut=(st.shutHits||0)+(st._missN||0),dc=dc0;
 var board=null,meta=null,mission=null,cv=null;
 var dmg=M.max(0,st.aircraft.hull-st.hull);
 var beaten=!!(ok&&st.rival&&st.time<st.rival.timeSec);
@@ -226,7 +226,7 @@ bankTgt+=roll*mb*.8*dt;
 if(mouse.down)bankTgt=(mouse.x-W/2)/(W/2)*mb;
 bankTgt=M.max(-mb,M.min(mb,bankTgt));st.bankTarget=bankTgt;
 inpObj.pitch=K("KeyW","ArrowUp")-K("KeyS","ArrowDown")-(mouse.down?(mouse.y-H/2)/(H/2):0);
-if(roll||mouse.down)level=false;inpObj.level=level;inpObj.bank=bankTgt/mb;
+if(roll||mouse.down)level=false;inpObj.level=level;inpObj.bank=apH!==null&&!roll&&!mouse.down?0:bankTgt/mb;
 inpObj.throttleDelta=(K("ShiftLeft","ShiftRight")-K("KeyZ"))*.6;
 inpObj.boost=!!keys.Space;
 inpObj.flapStep=pend.flap||0;inpObj.gearToggle=!!pend.gear;pend={};
@@ -444,7 +444,7 @@ if(res.ok)proof.passed++;else proof.failed++;
 proofIdx++;proofTry=0}
 }
 if(proofIdx>=legs.length){clearInterval(proofTimer);
-if(!proof.failed)try{var c2=world.counts();LS.setItem(PK,JSON.stringify({v:1,seed:c2.seed,
+if(!proof.failed)try{var c2=world.counts();LS.setItem(PK,JSON.stringify({v:2,seed:c2.seed,
 legs:proof.legs,rings:c2.rings,passed:proof.passed,failed:0}))}catch(e){}}
 },16)
 })();

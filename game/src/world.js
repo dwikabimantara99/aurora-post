@@ -1,4 +1,4 @@
-//world AP_WORLD: seeded 12 regions/48 airfields/288 circuits/2,880 legs/25,057 rings, terrain height
+//AP_WORLD: seeded 12 regions/48 airfields/288 circuits/2,880 legs/25,057 rings, terrain height
 (function(){
 'use strict';
 var root=globalThis,

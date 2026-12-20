@@ -1,4 +1,4 @@
-//data AP_DATA: 12 aircraft, 16 weather (8 flown), 1,121 medals, 4,096 traffic + 4,096 weather sims, forecasts, almanac
+//AP_DATA: 12 aircraft, 16 weather (8 flown), 1,121 medals, 4,096 traffic + 4,096 weather sims, forecasts, almanac
 (()=>{var root=globalThis,{abs,exp,floor,imul,max,min,pow,round,sqrt}=Math,WORLD={regions:12,airfields:48,routes:288,legs:2880},
 hashSeed=seed=>{var s=String(seed==null?'aurora-post':seed),h=2166136261>>>0,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=imul(h,16777619)}return h>>>0},rng=seed=>{var a=hashSeed(seed);return()=>{a|=0;a=(a+0x6D2B79F5)|0;var t=imul(a^(a>>>15),1|a);t=(t+imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}},pickW=(r,w)=>{var total=0,i,x;for(i=0;i<w.length;i++)total+=w[i];x=r()*total;for(i=0;i<w.length;i++){x-=w[i];if(x<0)return i}return w.length-1},r1=x=>round(x*10)/10,sum=(arr,f)=>arr.reduce((s,x)=>s+(f?f(x):x),0),zip=(f,rows)=>rows.map(r=>Object.fromEntries(f.split(' ').map((k,i)=>[k,r[i]])));
 var AIRCRAFT=zip('id name seats cargoKg engines powerKw wingspanM lengthM emptyKg mtowKg cruiseKmh maxKmh stallKmh rangeKm ceilingM climbMs bankLimitDeg fuelL burnLph hull handling stability priceCredits unlockMedals color',[
@@ -37,8 +37,8 @@ var WEATHER=zip('id name freqPct tempC windKmh visibilityKm turbulence icing aur
 ['solar-storm','Solar Storm',6,[-26,-14],[10,30],45,.3,0,1,.5,6,2,0,'Tilt dances.']]);
 var weatherWeights=WEATHER.map(w=>w.freqPct),
 MEDAL_CATEGORIES=zip('id name factors pointsEach desc',[
-['route-postmark','Leg Postmark',[288,1],10,'Complete a leg.'],
-['route-perfect','Leg Perfection',[288,1],25,'Every ring opened.'],
+['route-postmark','Circuit Postmark',[288,1],10,'Complete a leg in a circuit.'],
+['route-perfect','Circuit Perfection',[288,1],25,'Perfect leg in a circuit.'],
 ['weather-region','Weather over Regions',[93,1],15,'Flown weather, each region.'],
 ['weather-aircraft','Weather over Aircraft',[8,12],15,'Flown weather, each aircraft.'],
 ['tilt-region','Tilt Bands',[68,1],20,'Each tilt band/region.'],
