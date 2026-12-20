@@ -7,39 +7,39 @@ var AIRCRAFT=zip('id name maker role seats cargoKg engines engineType powerKw wi
  ['skerry-skimmer','Skerry Skimmer SS-4','Brineworks','Seaplane',6,500,1,'piston',300,13,9.6,1500,2400,210,255,82,1200,4500,5,14,60,55,4,340,55,380,320,85,6,9,1600,55,'#118ab2','Fjords are runways.'],
  ['veilglider','Veilglider VG-5','Solenne','Motor glider',2,80,1,'piston',60,18,7.2,420,650,155,210,55,1400,6500,3.5,12,45,50,4,90,9,300,260,55,7,10,1400,70,'#cdb4db','Sips fuel.'],
  ['twin-harrow','Twin Harrow TH-6','Halvern Works','Light twin',6,650,2,'piston',360,13.5,9.8,1750,2850,285,335,95,1650,7000,7,15,80,60,4.5,520,78,480,430,80,7,8,3200,110,'#f4a261','One engine sulks.'],
- ['fjord-runner','Fjord Runner FR-7','Driftline','Turboprop commuter',19,1400,2,'turboprop',1100,19,15.5,4200,6800,365,420,105,2100,8000,9,13,65,55,4,1600,240,650,580,90,6,9,6800,170,'#2a9d8f','Workhorse of the twelve regions.'],
+ ['fjord-runner','Fjord Runner FR-7','Driftline','Turboprop commuter',19,1400,2,'turboprop',1100,19,15.5,4200,6800,365,420,105,2100,8000,9,13,65,55,4,1600,240,650,580,90,6,9,6800,170,'#2a9d8f','Workhorse.'],
  ['night-parcel','Night Parcel NP-8','Emberfall Freight','Cargo turboprop',2,3800,2,'turboprop',1600,22,18,6500,11500,340,395,100,2400,7500,8,11,50,50,3.5,2600,350,780,700,110,5,9,9500,240,'#6d6875','Flying warehouse.'],
- ['cinder-swift','Cinder Swift CS-9','Vostrel','Light jet',6,600,2,'turbofan',1300,13,12.5,3800,6200,620,720,150,2750,12000,18,17,120,70,5,2400,520,900,820,75,9,7,15000,330,'#e76f51','Urgent letters; rings like thrown coins.'],
- ['aurora-lance','Aurora Lance AL-10','Northlight Atelier','Fast courier jet',2,250,2,'turbofan',2200,11,14,5200,8600,780,920,165,3100,13500,26,22,160,80,7,3400,760,1050,940,70,10,6,24000,450,'#00f5d4','Chases the aurora current itself.'],
+ ['cinder-swift','Cinder Swift CS-9','Vostrel','Light jet',6,600,2,'turbofan',1300,13,12.5,3800,6200,620,720,150,2750,12000,18,17,120,70,5,2400,520,900,820,75,9,7,15000,330,'#e76f51','Urgent letters.'],
+ ['aurora-lance','Aurora Lance AL-10','Northlight Atelier','Fast courier jet',2,250,2,'turbofan',2200,11,14,5200,8600,780,920,165,3100,13500,26,22,160,80,7,3400,760,1050,940,70,10,6,24000,450,'#00f5d4','Chases the current.'],
  ['vaultwing','Vaultwing Freighter VF-11','Vault & Vine','Heavy freighter',4,18000,4,'turboprop',5600,34,29,21000,38000,430,490,125,4200,9000,10,9,40,45,3,13500,1250,1250,1100,140,4,10,38000,600,'#b08968','Turns like a cathedral.'],
 ['ringrider','Ringrider RR-12','Northlight Atelier','Experimental tiltwing',2,180,2,'electric tiltwing',840,12.5,10.5,1900,2900,460,560,70,1800,10000,20,24,180,85,8,900,210,120,110,65,10,8,55000,800,'#fee440','Wing tilts with the current.']]);
 AIRCRAFT.forEach(a=>{var mr=a.maxKmh/3.6*1.32,raw=a.cruiseKmh/3.6*1.35;
 a.flownMaxKmh=round(max(68,mr<=118?mr:118+sqrt(mr-118)*2.2)*3.6);
 a.flownCruiseKmh=round(min(145,max(54,raw<=112?raw:112+sqrt(raw-112)*1.2))*3.6)});
 var WEATHER=zip('id name glyph freqPct tempC windKmh gustKmh visibilityKm precipMmH turbulence icing aurora ringStability hazard scoreMult hullDps desc',[
- ['crystal-calm','Crystal Calm','○',8,[-14,-2],[0,8],12,60,0,.05,0,.9,.98,0,1,0,'Still and perfect; rings hang like coins.'],
+ ['crystal-calm','Crystal Calm','○',8,[-14,-2],[0,8],12,60,0,.05,0,.9,.98,0,1,0,'Still; rings hang like coins.'],
  ['aurora-clear','Aurora Clear','✦',14,[-18,-6],[5,18],24,50,0,.12,0,1,.95,1,1.1,0,'Strong aurora, tilt easy to read.'],
- ['high-cirrus','High Cirrus','≋',10,[-22,-10],[15,35],42,40,0,.2,.05,.7,.9,1,1.1,0,'Ice-feather clouds, crosswind aloft.'],
- ['sea-breeze','Sea Breeze','≈',9,[-2,8],[12,28],36,35,0,.25,0,.45,.85,2,1.15,0,'Bumps you on final to coastal strips.'],
- ['valley-fog','Valley Fog','☁',6,[-6,2],[0,10],14,1.2,0,.08,.15,.1,.8,5,1.4,0,'Airfield vanishes; rings glow through.'],
+ ['high-cirrus','High Cirrus','≋',10,[-22,-10],[15,35],42,40,0,.2,.05,.7,.9,1,1.1,0,'Ice clouds, crosswind.'],
+ ['sea-breeze','Sea Breeze','≈',9,[-2,8],[12,28],36,35,0,.25,0,.45,.85,2,1.15,0,'Bumps on coastal final.'],
+ ['valley-fog','Valley Fog','☁',6,[-6,2],[0,10],14,1.2,0,.08,.15,.1,.8,5,1.4,0,'Field vanishes; rings glow.'],
  ['drizzle','Cold Drizzle','☂',7,[0,7],[8,22],30,9,1.5,.22,.1,.2,.82,3,1.25,0,'Grey rain; windscreen never clears.'],
- ['rain-shower','Rain Shower','☔',8,[2,11],[15,38],52,6,8,.45,0,.15,.7,5,1.5,.05,'Hard rain cells, hidden downdraughts.'],
- ['thunderstorm','Thunderstorm','⚡',4,[6,16],[25,60],95,4,25,.9,.2,.05,.45,9,2.2,.6,'Lightning; rings swing like lanterns.'],
+ ['rain-shower','Rain Shower','☔',8,[2,11],[15,38],52,6,8,.45,0,.15,.7,5,1.5,.05,'Rain cells, downdraughts.'],
+ ['thunderstorm','Thunderstorm','⚡',4,[6,16],[25,60],95,4,25,.9,.2,.05,.45,9,2.2,.6,'Lightning; rings swing.'],
  ['hail-squall','Hail Squall','❄',2,[-2,6],[30,65],100,3,18,.85,.35,.05,.4,10,2.5,1.2,'Ice shot; hull and pride suffer.'],
- ['snow-flurry','Snow Flurry','✻',6,[-12,-3],[10,30],44,5,3,.35,.25,.35,.72,4,1.4,.02,'Snow streaks, horizon goes soft.'],
+ ['snow-flurry','Snow Flurry','✻',6,[-12,-3],[10,30],44,5,3,.35,.25,.35,.72,4,1.4,.02,'Snow streaks, soft horizon.'],
  ['blizzard','Blizzard','❆',3,[-24,-12],[45,85],120,.6,12,.8,.5,.02,.35,10,2.5,.4,'Whiteout; directions negotiable.'],
- ['rime-fog','Rime Fog','✧',4,[-16,-7],[4,16],22,1.8,.4,.15,.9,.15,.75,7,1.8,.15,'Fog feathers wings, steals lift.'],
- ['katabatic','Katabatic Wind','➤',6,[-20,-8],[40,80],105,30,0,.65,.05,.6,.55,7,1.8,.1,'Cold air pours off the ice cap.'],
+ ['rime-fog','Rime Fog','✧',4,[-16,-7],[4,16],22,1.8,.4,.15,.9,.15,.75,7,1.8,.15,'Fog feathers wings.'],
+ ['katabatic','Katabatic Wind','➤',6,[-20,-8],[40,80],105,30,0,.65,.05,.6,.55,7,1.8,.1,'Cold air off the ice cap.'],
  ['dust-haze','Dust Haze','▒',4,[8,20],[18,42],58,3.5,0,.4,0,.08,.68,5,1.5,.08,'Grit turns noon to dusk.'],
- ['smoke-drift','Smoke Drift','♨',3,[10,24],[6,24],34,2.5,0,.38,0,.05,.65,6,1.6,.05,'Smoke layers valleys, thermals punch.'],
+ ['smoke-drift','Smoke Drift','♨',3,[10,24],[6,24],34,2.5,0,.38,0,.05,.65,6,1.6,.05,'Smoke layers, thermals.'],
 ['solar-storm','Solar Storm','☀',6,[-26,-14],[10,30],45,45,0,.3,0,1,.5,6,2,0,'Aurora boils, ring tilt dances.']]);
 var weatherWeights=WEATHER.map(w=>w.freqPct),TILT_BANDS=[-40,-30,-20,-10,0,10,20,30,40],
 MEDAL_CATEGORIES=zip('id name factors pointsEach basis desc',[
 ['route-postmark','Route Postmark',[288,1],10,'288 routes × 1 completion','Complete a route.'],
 ['route-perfect','Route Perfection',[288,1],25,'288 routes × 1 flawless run','Every ring opened.'],
-['weather-region','Weather over Regions',[93,1],15,'93 flown weather×region combos present in 2,880 legs (8 flown kinds × 12 regions = 96 possible; 3 absent in flown legs)','Flown weather, each region it occurs in.'],
+['weather-region','Weather over Regions',[93,1],15,'93 weather×region combos in 2,880 legs (96 possible, 3 absent)','Flown weather, each region it occurs in.'],
 ['weather-aircraft','Weather over Aircraft',[8,12],15,'8 flown kinds × 12 aircraft','Flown weather, each aircraft.'],
-['tilt-region','Tilt Bands',[68,1],20,'68 tilt-band×region combos present in 25,057 rings (award key round(tilt/10)*10+region, bands -40°..40° step 10°, ring tilt clamped ±42°)','Each occurring tilt band/region.'],
+['tilt-region','Tilt Bands',[68,1],20,'68 tilt-band×region combos in 25,057 rings (bands -40°..40° step 10°)','Each occurring tilt band/region.'],
 ['aircraft-region','Fleet over Regions',[12,12],12,'12 aircraft × 12 regions','Each aircraft/region.'],
 ['airfield-stamps','Airfield Stamps',[48,3],8,'48 airfields × 3 stamps (arrive/depart/perfect)','Three stamps everywhere.']]);
 MEDAL_CATEGORIES.forEach((c,i)=>{c.count=c.factors[0]*c.factors[1];c.points=c.count*c.pointsEach;
@@ -190,5 +190,4 @@ return _alm=data};
 var byId=(list,id)=>list.find(x=>x.id===id)||null;
 root.AP_DATA={aircraft:AIRCRAFT,medals,weatherKinds:WEATHER,traffic,seasons:SEASONS,
 seasonalCalendar,almanac,simulateTraffic,simulateWeather,world:WORLD,tiltBands:TILT_BANDS,
-medalProgress,validate,aircraftById:id=>byId(AIRCRAFT,id),weatherById:id=>byId(WEATHER,id),
-pickWeather:r=>WEATHER[pickW(r||Math.random,weatherWeights)],rng}})();
+medalProgress,validate,aircraftById:id=>byId(AIRCRAFT,id),rng}})();

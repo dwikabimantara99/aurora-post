@@ -13,9 +13,10 @@ if(sys&&!pf)pf=sys.createProfile("aurora");
 function save(){try{if(pf)localStorage.setItem("aurora-post-v1",sys.serializeProfile(pf));return true}catch(e){return false}}
 function saveGhost(key,payload){
 try{localStorage.setItem(key,payload);return true}catch(e){}
-try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);
-if(k&&k.indexOf("ap-g:")===0&&k!==key)localStorage.removeItem(k)}
-localStorage.setItem(key,payload);return true}catch(e){return false}}
+try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+if(k&&k.indexOf("ap-g:")===0&&k!==key){localStorage.removeItem(k);i--;
+try{localStorage.setItem(key,payload);return true}catch(e){}}}
+return false}catch(e){return false}}
 function rankName(){return pf?sys.rankFor(pf.medals.count,pf.xp).rank.name:null}
 function upNext(){var nx=null;sys.UPGRADES.forEach(u=>{var t=pf.wallet.upgrades[u.id]||0;
 if(t<u.maxTier&&(!nx||u.costs[t]<nx.cost))nx={id:u.id,name:u.name,tier:t+1,cost:u.costs[t]}});return nx}
@@ -88,6 +89,8 @@ var hit=st?st.ringIndex:0,shut=st?st.shutHits||0:0,dc=dc0;
 var board=null,meta=null,mission=null,cv=null;
 var dmg=M.max(0,((st&&st.aircraft&&st.aircraft.hull)||aircraft().hull||0)-(st?st.hull:0));
 var beaten=!!(ok&&st&&st.rival&&st.time<st.rival.timeSec);
+var rep=!!(ok&&pf&&leg&&pf.board.boards[leg.id]&&
+pf.board.boards[leg.id].some(e=>!e.rival));
 var bonus=ok&&st?M.round(st.cargo)*5:0,
 heatBonus=ok&&st&&st.boostSec>=3&&st.peakHeat<=.72?
 M.round(M.min(st.boostSec,15)*10):0,
@@ -103,6 +106,7 @@ stormMult=front?front.payoutMultiplier:leg.weather==="storm"?1.5:1}
 var perf=!!(ok&&leg&&!shut&&hit>=leg.rings.length);
 var xpGain=ok&&pf?sys.xpForFlight({legs:1,ringsOpened:hit,
 ringsTotal:leg?leg.rings.length:0,perfect:perf,storm:stormMult>1,damage:dmg}):0;
+if(rep)xpGain>>=1;
 if(pf)pf.xp+=xpGain;
 if(sys&&pf&&leg){
 board=ok?sys.submitScore(pf.board,{route:leg.id,parSec:leg.par,pilot:"YOU",
@@ -132,6 +136,7 @@ var pay=sys.flightPayout({legs:1,ringsOpened:hit,ringsTotal:leg.rings.length,
 distanceKm:leg.distanceKm||0,
 cargoKg:sys.applyUpgrades(aircraft(),pf.wallet).cargoKg||0,damage:dmg,
 perfect:perf,stormMult});
+if(rep)pay.net>>=1;
 sys.earn(pf.wallet,pay.net);
 pf.stats.legs++;pf.stats.rings+=hit;
 pf.stats.routes=Object.keys(pf.medals.earned)
@@ -143,7 +148,7 @@ pf.stats.chapters=sys.campaignProgress(camp,pf.missionsDone,0)
 pf.stats.creditsEarned+=pay.net;pf.stats.medals=pf.medals.count;
 if(beaten)pf.stats.ghostsBeaten++;
 var ach=sys.evaluateAchievements(pf.stats,pf.achievements),nxt=upNext();
-meta={gross:pay.gross,repairs:pay.repairs,net:pay.net,stormMult:pay.stormMult,
+meta={gross:pay.gross,repairs:pay.repairs,net:pay.net,rep,stormMult:pay.stormMult,
 wallet:pf.wallet.credits,achCount:ach.count,achOf:ach.of,
 achNew:ach.newly.map(a=>a.name),
 nextUpgrade:nxt?nxt.name+" tier "+nxt.tier+" · "+nxt.cost+" cr":null,
@@ -173,12 +178,12 @@ medalCats:pf?sys.medalProgress(pf.medals).byCategory:null,
 proof,counts:world&&world.counts?world.counts():null,shutHits:shut,
 accuracy:hit+shut?hit/(hit+shut):0,
 daily:dc?dc.title.split(" — ")[0]+" · "+dc.route+" "+di.progress+"/"+dc.legs+
-(cv&&cv.paid?" · +"+cv.paid+" CR PAID"+(cv.passed?"":" (15%: "+cv.fails.join(", ")+")"):
+(cv&&cv.paid?" · +"+cv.paid+" CR PAID"+(cv.passed?"":" (15% locked: "+cv.fails.join(", ")+")"):
 cv&&cv.repeat?" · DONE TODAY +0 CR":""):null,
 pilotRank:rankName()};
 sc="results";paused=false;var saved=save();
 if(ghostPayload)result.ghostSaved=saveGhost(ghostPayload[0],ghostPayload[1])?ghostPayload[2]:-1;
-if(!saved)save();
+if(!saved&&!save())result.saveFail=1;
 if(audio){audio.setEngine&&audio.setEngine(0,0);audio.alarm&&audio.alarm(false);
 if(ok)audio.victory&&audio.victory();else audio.alarm&&audio.alarm()}
 }
@@ -276,7 +281,7 @@ mt((proof&&proof.passed>=2880?"AUTOPILOT-CHECKED 2,880/2,880":
 ctx.fillStyle="#ffd98a";
 if(dc0){var dn=sys.dailyPaid[dc0.id],dp=dn?dc0.legs:pf&&pf.dc&&pf.dc.id===dc0.id?pf.dc.n:0,
 dct="DAILY CONTRACT: "+dc0.title+" · "+dp+"/"+dc0.legs+" legs · "+
-(dn?"DONE TODAY · +0 CR REPEAT":dc0.rewardCredits+" cr ("+M.round(dc0.rewardCredits*.15)+" if terms missed)")+
+(dn?"DONE TODAY · +0 CR REPEAT":dc0.rewardCredits+" cr ("+M.round(dc0.rewardCredits*.15)+" once if terms missed, locks today)")+
 " · RANK "+rankName()+" · PASSPORT "+(passport()||{}).done+"/72";
 mt(dct,346,render.fitSize(ctx,dct,24,W*.94),"#ffd98a")}
 ctx.fillStyle="rgba(5,22,34,.85)";ctx.fillRect(W*.14,376,W*.72,64);
@@ -292,7 +297,7 @@ var leg=currentLeg(),lk=leg?legLock():null;
 if(leg){var mf=missionFor(leg.route),lt2="Leg "+(((legIndex%2880)+2880)%2880+1)+": "+leg.fromName+" → "+leg.toName+" · "+aircraft().name+
 (mf?" · MISSION "+mf.title+" ("+mf.cargo+", "+mf.weather+") "+
 (pf&&pf.missionsDone[mf.id]?"STAMPED":"+"+mf.rewardCredits+" CR if rings≥"+mf.minRingPct+"% dmg≤"+mf.maxDamage+
-" & time≤par×"+mf.parFactor+" (15% if missed)"):"")+
+" & time≤par×"+mf.parFactor+" (15% ONCE if missed-locks)"):"")+
 (pf&&aircraft().unlockMedals>pf.medals.count?
 " · LOCKED — needs "+aircraft().unlockMedals+" medals (←/→ change)":"")+
 (lk?" · CHAPTER LOCKED — "+lk:"")+

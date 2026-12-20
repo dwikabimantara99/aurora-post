@@ -1,4 +1,4 @@
-(()=>{var root=typeof window<'u'?window:globalThis,{abs,ceil,cos,floor,imul,max,min,pow,round:rd,sin,sqrt}=Math,WORLD={regions:12,routesPerRegion:24,legsPerRoute:10,airfieldsPerRegion:4,routes:288,legs:2880,airfields:48},clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v,pad2=n=>(n<10?'0':'')+n,r1=x=>rd(x*10)/10,r2=x=>rd(x*100)/100,slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-'),find=(a,id)=>a.find(x=>x.id===id),K=Object.keys,J=JSON.stringify,A=Array.isArray,P=JSON.parse,S=String,D='aurora-post',W=root.AP_WORLD,
+(()=>{var root=typeof window<'u'?window:globalThis,{abs,ceil,cos,floor,imul,max,min,pow,round:rd,sin,sqrt}=Math,WORLD={regions:12,routesPerRegion:24,legsPerRoute:10,routes:288,legs:2880,airfields:48},clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v,pad2=n=>(n<10?'0':'')+n,r1=x=>rd(x*10)/10,r2=x=>rd(x*100)/100,slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-'),find=(a,id)=>a.find(x=>x.id===id),K=Object.keys,J=JSON.stringify,A=Array.isArray,P=JSON.parse,S=String,D='aurora-post',W=root.AP_WORLD,
 hashSeed=seed=>{var s=S(seed??D),h=2166136261,i;
 for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=imul(h,16777619)}return h>>>0},
 makeRng=seed=>{var a=hashSeed(seed)||1,
@@ -224,13 +224,15 @@ q0.dc=1;
 q.name=S(q.name).slice(0,40);
 K(q).forEach(k=>{if(!(k in q0))delete q[k]});
 q.dc=O(q.dc)===q.dc&&typeof q.dc.id=='string'?
-{id:q.dc.id.slice(0,10),n:min(99,floor(N(q.dc.n,0)))}:void 0;
+{id:q.dc.id.slice(0,24),n:min(99,floor(N(q.dc.n,0)))}:void 0;
 K(u).forEach(k=>u[k]=min(5,floor(N(u[k],0))));
 K(bd).forEach(k=>{var a=bd[k];bd[k]=A(a)?a.filter(x=>O(x)===x&&!x.rival).slice(0,50).map(x=>(x.score=N(x.score,0),x.timeSec=N(x.timeSec,0),x)):void 0});
-var perCat={};
+var perCat={},routes={};for(var a=288;a--;)routes[routeId(a/24|0,a%24)]=1;
+m.points=0;
 K(m.earned).forEach(k=>{var cat=MC.find(c=>k.startsWith(c.id+':'));
-if(!m.earned[k]||!cat||(perCat[cat.id]=(perCat[cat.id]||0)+1)>cat.count)
-delete m.earned[k]});
+if(!m.earned[k]||!cat||(cat.id[0]=='r'&&!routes[k.slice(cat.id.length+1)])||
+(perCat[cat.id]=(perCat[cat.id]||0)+1)>cat.count)
+delete m.earned[k];else m.points+=cat.pointsEach});
 K(q.achievements).forEach(k=>{if(!AC.some(a=>a.id===k))delete q.achievements[k]});
 K(q.missionsDone).forEach(k=>{if(!q.missionsDone[k]||
 !/^ch(0[1-9]|1[0-2])-m[1-6]$/.test(k))delete q.missionsDone[k]});

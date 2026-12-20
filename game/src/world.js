@@ -350,7 +350,7 @@ return{ok:pb.length===0,counts:counts(),problems:pb.slice(0,20)}
 }
 var AP_WORLD={
 regions:RGS,airfields:AF,routes:RTS,legs:LGS,
-seed:DS,bounds:null,parCruiseMs:PC,
+parCruiseMs:PC,
 weatherKinds:WK.slice(),generate,counts,validate,
 routeById:id=>TM[id]||LM[id]||null,
 legById:id=>LM[id]||null,
@@ -364,8 +364,7 @@ if(d<bd){bd=d;best=rg}});
 return best
 },
 terrainHeight(ref,x,z){var r=rv(ref);return r?r.terrainHeight(x,z):0},
-heightAt(x,z){var r=AP_WORLD.regionAt(x,z);return r?r.terrainHeight(x,z):0},
-auroraTiltAt(ref,x,z){var r=rv(ref);return r?r1(at(r,x,z)):0}
+heightAt(x,z){var r=AP_WORLD.regionAt(x,z);return r?r.terrainHeight(x,z):0}
 };
 root.AP_WORLD=AP_WORLD;
 generate(DS)

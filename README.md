@@ -3,8 +3,10 @@
 **Aurora rings only open when your wings match the aurora
 current — bank equals the current tilt.** Ride the river of light over twelve regions, match the
 tilt of the current with your bank, and every ring on the leg
-opens. Miss the tilt and the ring stays shut: hitting a shut ring
-damages your hull and cracks the cargo. **Threading the final ring
+opens. Capture is a plane crossing, not a sphere: you must cross
+the ring's plane inside a mouth 1.15× its drawn radius, bank
+within ±12° of tilt (raw bank, no filter). Miss the tilt and the
+ring stays shut: hitting it damages hull and cracks cargo. **Threading the final ring
 ends the leg in a successful delivery immediately — there is no
 landing or rollout to fly afterwards.** Hull gone, or landed with
 empty fuel, and the leg fails. The first two rings of each leg are
@@ -59,10 +61,10 @@ WARM-UP in flight.
 - **Campaign passport** — 72 missions in 12 chapters (one per
   region, 6 missions each, stamps on the world map); finishing
   any leg of a mission's routes stamps that mission once and
-  pays its reward (46,014 cr + 29,160 XP across all 72) —
+  pays its reward (46,053 cr + 29,160 XP across all 72) —
   full if the leg meets the mission terms (ring %, damage cap,
-  par factor, shown on the menu leg line), 15% if terms are
-  missed, nothing on a repeat stamp. Cargo/weather on a mission
+  par factor, shown on the menu leg line), 15% once if terms
+  are missed (that locks the stamp), nothing on a repeat. Cargo/weather on a mission
   are flavour, not terms. Aircraft unlock by medal count; a
   chapter needs its medal count plus 4 stamped missions in the
   previous chapter (chapter 1 and the trainer start open).
@@ -73,7 +75,9 @@ WARM-UP in flight.
   a front active now is LIVE. Delivering under a LIVE front pays
   that multiplier on the whole gross; storm weather alone ×1.5.
 - **Payout, achievements, upgrades** — every delivery pays credits
-  (gross minus repairs) into your wallet, unlocks achievements
+  (gross minus repairs; re-flying a leg you already completed
+  pays half credits and half XP, labelled REPEAT 50%) into your
+  wallet, unlocks achievements
   (43 total) and offers the next aircraft upgrade on the results
   screen; press `G` to buy it and it applies to your next launch.
   Stats feed from each delivery: distinct routes completed
@@ -129,8 +133,9 @@ Open `game/index.html` in a desktop browser. No network, no build.
   (bank/pitch follow the cursor)
 - `Space` boost (full throttle plus extra thrust) · `X` level the
   wings (bank target back to 0). Hands off holds your last bank —
-  nothing auto-matches the ring tilt for you (a gentle heading
-  assist only keeps the nose from drifting off the route).
+  nothing auto-matches the ring tilt for you (a heading assist
+  capped at 55% weight damps route drift while your bank is
+  near the current tilt; the rest of the turn is yours).
   Boost is a budget,
   not a held key: it burns **3.2× fuel** and builds engine heat
   (HEAT bar) — past 72% the hull slowly cooks, at 100% boost cuts
@@ -139,9 +144,9 @@ Open `game/index.html` in a desktop browser. No network, no build.
   BOOST +10 pts per boost-second** (3 s+, peak heat ≤72%, cap
   +150), totalled with cargo/peak-heat on the results payoff
   strip; a saved ghost gets its own banner there. Fuel burn
-  follows speed squared past cruise, so fast flight costs: a
-  cruising leg burns roughly a fifth of the tank (held boost can
-  drain most of it on a long leg). Diving past 114% of sustained
+  follows speed squared past cruise, so fast flight costs: the
+  trainer burns roughly a fifth of its tank per leg, bigger
+  airframes 5–10% (held boost can drain most of it). Diving past 114% of sustained
   max overspeeds the airframe and damages the hull — boost alone
   never reaches it. The wing stalls in steep climbing turns or at
   idle throttle — nose down and add power to recover.

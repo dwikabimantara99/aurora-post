@@ -776,7 +776,8 @@ txt(c,gt2,W/2,gs?H*.158:H*.165,fitSize(c,gt2,H*.03,W*.94),r.beaten?green:mg);
 if(gs)txt(c,gs,W/2,H*.188,fitSize(c,gs,H*.027,W*.94),r.ghostSaved>0?gold:mu)}
 var ms=[r.mission&&'MISSION '+UC(r.mission.title||r.mission)+
 (r.mission.isNew?' STAMPED +'+r.mission.reward+' CR +'+r.mission.xp+' XP'+
-(r.mission.terms?'':' (TERMS MISSED 15%)'):' ALREADY STAMPED'),
+(r.mission.terms?'':' (TERMS MISSED 15% LOCKED)'):' ALREADY STAMPED'),
+r.saveFail&&'SAVE FAILED - PROGRESS NOT KEPT',
 r.xpGain&&'+'+r.xpGain+' XP GAIN',
 r.bestStreak>1&&'★ BEST STREAK x'+r.bestStreak+' +'+(r.streakBonus||0)+' PTS'].filter(Boolean).join(' · ');
 if(ms)txt(c,ms,W/2,gs?H*.222:H*.21,fitSize(c,ms,H*.024,W*.9),aqua);
@@ -792,8 +793,8 @@ txt(c,'BOARD-SCORE',bx2+bw2/2,by2+H*.032,H*.028,aqua);
 (rk>9?bd.slice(0,8).concat(bd[rk-1]):bd.slice(0,9)).forEach((e,i)=>{
 var ry=by2+H*(.07+i*.03),you=e.pilot==='YOU';
 if(you)pn(c,bx2+8,ry-H*.015,bw2-16,H*.03,7,au(.22),g8);
-txt(c,(rk>9&&i>7?rk:i+1)+'  '+UC(e.pilot),bx2+18,ry,H*.022,you?gold:cr,LF);
-txt(c,fmt(e.score),bx2+bw2-18,ry,H*.022,you?gold:mu,RT)})}
+txt(c,(rk>9&&i>7?rk:i+1)+'  '+UC(e.pilot),bx2+18,ry,H*.025,you?gold:cr,LF);
+txt(c,fmt(e.score),bx2+bw2-18,ry,H*.025,you?gold:mu,RT)})}
 var mc=r.medalCats||(root.AP_SYSTEMS?root.AP_SYSTEMS.medalProgress(r.medals||0).byCategory:[]);
 if(mc.length){var px=W*.025,py=H*.24,pw=W*.205,
 tot=mc.reduce((a,cat)=>a+cat.earned,0),cap=mc.reduce((a,cat)=>a+cat.of,0);
@@ -802,11 +803,11 @@ txt(c,'MEDALS',px+pw/2,py+H*.032,H*.024,gold);
 txt(c,tot+' / '+fmt(cap)+' MEDALS · '+mc.length+' CATS',px+pw/2,py+H*.062,H*.019,aqua);
 mc.forEach((cat,i)=>{var cy=py+H*(.095+i*.036),
 nm=UC(cat.id.replace(/-/g,' '));
-txt(c,nm,px+12,cy,fitSize(c,nm,H*.017,pw*.6),cr,LF);
-txt(c,cat.earned+'/'+cat.of,px+pw-12,cy,H*.017,gold,RT);
+txt(c,nm,px+12,cy,fitSize(c,nm,H*.021,pw*.68),cr,LF);
+txt(c,cat.earned+'/'+cat.of,px+pw-12,cy,H*.021,gold,RT);
 bar(c,px+12,cy+H*.011,pw-24,H*.011,cat.earned/cat.of,i%2?mg:aqua)})}
 if(r.meta){var mt=r.meta,sm=mt.stormMult||r.stormMult||1,
-mtxt='PAYOUT +'+fmt(mt.net)+' CR (GROSS '+fmt(mt.gross)+
+mtxt='PAYOUT +'+fmt(mt.net)+' CR'+(mt.rep?' REPEAT 50%':'')+' (GROSS '+fmt(mt.gross)+
 (sm>1?' · STORM ×'+sm+' INCL.':'')+' − REPAIRS '+fmt(mt.repairs)+
 ') · WALLET '+fmt(mt.wallet)+' CR · ACHIEVEMENTS '+
 mt.achCount+'/'+mt.achOf+(mt.achNew&&mt.achNew.length?
@@ -838,7 +839,7 @@ var strip='PAYOFF · CARGO '+R(s.cargo*100)+'% → +'+fmt(bonus||0)+' PTS'+
 ' — PULSE 3S+ UNDER 72% FOR +10/S')+
 ' · '+wLabel(s.weather||legObj.weather)+' · TRAFFIC SIM 4,096';
 fs(c,a4(.94));fr(c,0,H*.914,W,H*.086);
-txt(c,strip,W/2,H*.929,fitSize(c,strip,H*.019,W*.92),gold);
+txt(c,strip,W/2,H*.929,fitSize(c,strip,H*.023,W*.92),gold);
 if(r.daily){var dy='DAILY: '+UC(r.daily);
 txt(c,dy,W*.035,H*.97,fitSize(c,dy,H*.021,W*.3),aqua,LF)}
 if(r.pilotRank)txt(c,'RANK '+UC(r.pilotRank),W*.965,H*.97,H*.021,gold,RT);

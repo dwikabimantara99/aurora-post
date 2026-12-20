@@ -33,8 +33,7 @@
  out.x=a*sn(t*1.1+s.pos.x*.004);out.z=a*cs(t*.9+s.pos.z*.005);out.y=a*.35*sn(t*1.7+(s.pos.x+s.pos.z)*.006);
  out.roll=profile.turbulence*.3*sn(t*2.9+s.pos.x*.013)*sn(t*1.3+s.pos.z*.007);return out}
  var RT=ring=>!ring?0:N(ring.tiltRad)?ring.tiltRad:N(ring.tilt)?(ab(ring.tilt)>1.6?ring.tilt*PI/180:ring.tilt):0,
- RR=ring=>ring&&N(ring.r)&&ring.r>0?ring.r:56,BE=(s,ring)=>{var t=RT(ring),e=ab(wrapAngle(s.bank-t));
- return s._bf===undefined||e>RING_TOL+.08?e:mn(e,ab(wrapAngle(s._bf-t)))},
+ RR=ring=>ring&&N(ring.r)&&ring.r>0?ring.r:56,BE=(s,ring)=>ab(wrapAngle(s.bank-RT(ring))),
  RS=(d,r)=>C(.24*pow(170/mx(d,170),.62)*C((r||56)/56,.8,1.25),.03,.26),
  isRingOpen=(s,ring)=>!!ring&&BE(s,ring)<=RING_TOL;function create(aircraft,opts){
  opts=opts||{};var ac=NA(aircraft);var rings=opts.rings||(opts.leg&&opts.leg.rings)||null,pos=opts.pos||{};var s={
@@ -82,11 +81,10 @@
  var gust=GA(s,pr,s._gu);s.gust.x=gust.x;s.gust.y=gust.y;s.gust.z=gust.z;
  var bt=inp.level?0:inp.bankAbs&&N(inp.bank)?rollIn*ac.maxBank:ab(rollIn)>.04?rollIn*ac.maxBank:s.bank,pt=pitchIn*ac.maxPitch;if(s.stalled) pt=mn(pt,-.45);
  s.bank+=(bt-s.bank)*mn(1,(1.6+1.5*ac.agility)*au/ac.stability*dt);s.bank=C(s.bank+gust.roll*dt*(s.stalled?1.6:1),-1.5,1.5);
- s._bf=s._bf===undefined?s.bank:s._bf+(s.bank-s._bf)*mn(1,dt*10);
  s.pitch+=(pt-s.pitch)*mn(1,(1.3+1.2*ac.agility)*au*dt);s.pitch=C(s.pitch,-1.05,1.05);
  var kk=G/mx(s.speed,ac.stallSpeed)*TURN_BOOST*ac.agility,tr=C(kk*tan(s.bank),-.9,.9);
  if(!N(inp.yaw)&&!N(inp.rudder)&&s.rings&&s.ringIndex<s.rings.length){var ex=s.bank-s.currentTilt,
-   w=C(1.35-ab(ex)/.45,0,1)*C(ab(s.currentTilt)*30,0,1);tr=C((1-w)*tr+w*kk*tan(ex*.7),-.9,.9)}
+   w=.55*C(1.35-ab(ex)/.45,0,1)*C(ab(s.currentTilt)*30,0,1);tr=C((1-w)*tr+w*kk*tan(ex*.7),-.9,.9)}
  if(s.stalled) tr*=.55;s.heading=wrapAngle(s.heading+(tr+yawIn*.22*au)*dt);
  var hf=s.fuel>0,overLim=ac.maxSpeed*1.14,boostCap=ac.maxSpeed*1.12,
  boostMul=bst?1+.75*C((boostCap-s.speed)/(boostCap-ac.maxSpeed),0,1)*(1-.6*s.heat):1,
@@ -113,21 +111,28 @@
  else s._ot=0;var horiz=s.speed*cs(s.pitch);var sink=s.stalled?(ss-s.speed)*.55+5:
    mx(0,ac.stallSpeed*1.15-s.speed)*.22;var cc=ac.climbRate*(.9+s.throttle*1.4)*(hf?1:.25);
  s.vspeed=C(s.speed*sn(s.pitch)-sink,-42,mx(6,cc))+gust.y*.3;var vx=sn(s.heading)*horiz+wind.x+gust.x*.75;var vz=cs(s.heading)*horiz+wind.z+gust.z*.75;
- s.groundSpeed=sq(vx*vx+vz*vz);if(!s.crashed){s.pos.x+=vx*dt;s.pos.z+=vz*dt;s.pos.y+=s.vspeed*dt}
+ s.groundSpeed=sq(vx*vx+vz*vz);s._px=s.pos.x;s._py=s.pos.y;s._pz=s.pos.z;
+ if(!s.crashed){s.pos.x+=vx*dt;s.pos.z+=vz*dt;s.pos.y+=s.vspeed*dt}
  var ceiling=N(env.ceiling)?env.ceiling:(ac.ceiling||6000);if(s.pos.y>ceiling){s.pos.y=ceiling;s.vspeed=mn(s.vspeed,0)}s.time+=dt;s._rc=mx(0,s._rc-dt);
  var rings=s.rings,next=rings&&s.ringIndex<rings.length?rings[s.ringIndex]:null,
  tt=N(env.currentTilt)?env.currentTilt:(next?RT(next):s.currentTilt);
  s.currentTilt+=(tt-s.currentTilt)*mn(1,1.6*dt);s.alignment=next?C(1-BE(s,next)/RING_TOL,0,1):0;
  s.ringOpen=isRingOpen(s,next);if(next&&!s.crashed) CR(s,next);CG(s,env);s.altitude=s.pos.y;s.headingDeg=((s.heading*180/PI)%360+360)%360}
  function CR(s,ring){var ry=ring.y||0;var dx=s.pos.x-ring.x,dy=s.pos.y-ry,dz=s.pos.z-ring.z;
- var dist=sq(dx*dx+dy*dy+dz*dz),r=RR(ring);s.ringDist=dist;s.ringScale=RS(dist,r);if(!(dist<=r)) return;var err=BE(s,ring);if(err<=RING_TOL){var perfect=err<=RING_PERFECT;
+ var dist=sq(dx*dx+dy*dy+dz*dz),r=RR(ring);s.ringDist=dist;s.ringScale=RS(dist,r);
+ var hd=N(ring.heading)?ring.heading*PI/180:s.heading,nx=sn(hd),nz=cs(hd);
+ var px=(s._px===undefined?s.pos.x:s._px)-ring.x,py=(s._py===undefined?s.pos.y:s._py)-ry,
+ pz=(s._pz===undefined?s.pos.z:s._pz)-ring.z,pa=px*nx+pz*nz,al=dx*nx+dz*nz;
+ if(!(pa<0&&al>=0))return;var f=pa/(pa-al),cx=px+(dx-px)*f,cy=py+(dy-py)*f,cz=pz+(dz-pz)*f;
+ if(sq(cx*cx+cy*cy+cz*cz)>r*1.15)return;
+ var err=BE(s,ring);if(err<=RING_TOL){var perfect=err<=RING_PERFECT;
    var gained=rd(100+60*(1-err/RING_TOL)+(perfect?40:0)+mn(30,s.speed*.3));s.score+=gained;s.ringIndex+=1;
    s.events.push({type:'ring',index:s.ringIndex-1,gained,perfect,BE:err,tilt:RT(ring),
     ringsLeft:(s.rings?s.rings.length:0)-s.ringIndex})}else{
    var first=s._sh!==s.ringIndex;s._sh=s.ringIndex;var impact=first?5+s.speed*.09:0;
    if(first)dmg(s,impact,'closedRing');s.speed*=.7;
-   if(dist<=.001){dx=-sn(s.heading);dy=0;dz=-cs(s.heading);dist=1}
-   var push=r*1.8/dist;s.pos.x=ring.x+dx*push;s.pos.y=ry+dy*push;s.pos.z=ring.z+dz*push;
+   s.pos.x=ring.x+cx-nx*r;s.pos.y=ry+cy;s.pos.z=ring.z+cz-nz*r;
+   s._px=s.pos.x;s._py=s.pos.y;s._pz=s.pos.z;
    s.events.push({type:'ringClosed',index:s.ringIndex,BE:err,tilt:RT(ring),damage:impact})}}
  function CG(s,env){var groundY=N(env.groundY)?env.groundY:0;if(typeof env.terrainHeight=='function'){
    var th=env.terrainHeight(s.pos.x,s.pos.z);if(N(th)) groundY=mx(groundY,th)}
@@ -150,7 +155,7 @@
    if(dr<D*.95&&ab(her)<1.05) blend=1}var he=wrapAngle(hd-s.heading);var sb=C(he*1.7,-ac.maxBank*.92,ac.maxBank*.92);
  var bd=sb+(C(tilt,-ac.maxBank,ac.maxBank)-sb)*blend;
 var gain=mn(5.2,mx(2.3,4/ac.maxBank));
-inp.roll=C((bd-s.bank)*gain,-1,1);inp.yaw=C(he*.3*(1-blend),-.6,.6);var pd=C(at2(dy,mx(horiz,45)),-.42,.42);
+inp.roll=C((bd-s.bank)*gain,-1,1);inp.yaw=C(he*.85,-1,1);var pd=C(at2(dy,mx(horiz,45)),-.42,.42);
  if(s.speed<ac.stallSpeed*1.35) pd=mn(pd,-.05);inp.pitch=C((pd-s.pitch)*2.1-s.vspeed*.004,-1,1);
  var sf=ab(her)>1.1?.7:(ab(her)>.6?.84:1);if(ab(lat-ld)>130) sf=mn(sf,.86);
  sf=mn(sf,C(1.25-ab(dy)/mx(horiz,60),.6,1));var sc=mn(ac.cruiseSpeed,78)*C(ac.agility,.68,1)*
