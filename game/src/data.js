@@ -37,8 +37,8 @@ var WEATHER=zip('id name freqPct tempC windKmh visibilityKm turbulence icing aur
 ['solar-storm','Solar Storm',6,[-26,-14],[10,30],45,.3,0,1,.5,6,2,0,'Tilt dances.']]);
 var weatherWeights=WEATHER.map(w=>w.freqPct),
 MEDAL_CATEGORIES=zip('id name factors pointsEach desc',[
-['route-postmark','Route Postmark',[288,1],10,'Complete a route.'],
-['route-perfect','Route Perfection',[288,1],25,'Every ring opened.'],
+['route-postmark','Leg Postmark',[288,1],10,'Complete a leg.'],
+['route-perfect','Leg Perfection',[288,1],25,'Every ring opened.'],
 ['weather-region','Weather over Regions',[93,1],15,'Flown weather, each region.'],
 ['weather-aircraft','Weather over Aircraft',[8,12],15,'Flown weather, each aircraft.'],
 ['tilt-region','Tilt Bands',[68,1],20,'Each tilt band/region.'],

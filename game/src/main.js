@@ -253,7 +253,8 @@ if(st.streak>1){var sb=st.streak*10;
 st.streakBonus=(st.streakBonus||0)+sb;st.score+=sb;
 warn((e.perfect?"★ PERFECT ":"★ ")+"STREAK x"+st.streak+" +"+sb,1.6)}
 else if(e.perfect)warn("★ PERFECT — CARGO SAFE",1.6);else st.warning="";
-A.ring();if(e.perfect)A.ui()}
+st.radioMsg=sys.chatter(leg.id+st.ringIndex,leg.weather==="storm"?"storm":"ring",{rings:st.ringIndex,wind:leg.wind.kt});
+A.ring();A.radio();if(e.perfect)A.ui()}
 else if(e.type==="ringClosed"){st.streak=0;if(e.damage>0){st.cargo=M.max(0,st.cargo-12);
 st.shutHits=(st.shutHits||0)+1}var be=M.round((e.tilt-st.bank)*57.3);
 warn((e.damage>0?"CARGO CRACKED":"RING SHUT")+" — "+(e.index<2?"WARM-UP ":"")+"BANK "+(be>0?"RIGHT ":"LEFT ")+
@@ -263,7 +264,7 @@ else if(e.type==="stallRecover"){st.warning="";A.alarm(false)}
 else if(e.type==="fuelEmpty"){warn("FUEL EMPTY — GLIDE",9);A.radio()}
 else if(e.type==="overheat"){warn("ENGINE HOT — EASE BOOST",4);A.alarm()}
 else if(e.type==="boostCut"){warn("BOOST CUT — COOLING",4);A.alarm()}
-else if(e.type==="landed"){warn("LANDED",4);A.radio()}
+else if(e.type==="landed"){warn("LANDED",4);st.radioMsg=sys.chatter(leg.id,"idle",{});A.radio()}
 else if(e.type==="overspeed"){warn("OVERSPEED");A.alarm()}
 });
 var ring=st.rings&&st.rings[st.ringIndex];
