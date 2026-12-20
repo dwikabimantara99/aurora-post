@@ -54,7 +54,7 @@ if(!b)return{complete:1,left:0};
 var t=null;if(b.id[0]=='r')for(var a=0;a<12&&!t;a++)for(var d=0;d<24;d++)
 if(!e[b.id+':'+routeId(a,d)]){t=routeId(a,d);break}
 return{category:b.id,earned:b.earned,of:b.of,left:b.of-b.earned,target:t}},
-RANKS=[['Cadet',0,0],['Post Runner',10,800],['Courier',30,2500],['Navigator',70,6000],['Storm Rider',120,12000],['Aurora Pilot',200,22000],['Route Captain',300,38000],['Circuit Master',440,60000],['Night Postmaster',600,90000],['Grand Courier',790,130000],['Aurora Legend',960,180000],['Postmaster General',1121,250000]]
+RANKS=[['Cadet',0,0],['Runner',10,800],['Courier',30,2500],['Navigator',70,6000],['Storm Rider',120,12000],['Aurora Pilot',200,22000],['Captain',300,38000],['Master',440,60000],['Postmaster',600,90000],['Grand Courier',790,130000],['Legend',960,180000],['Postmaster General',1121,250000]]
 .map((r,i)=>({id:slug(r[0]),name:r[0],medals:r[1],xp:r[2],index:i})),
 rankFor=(medals,xp)=>{var cur=RANKS[0];
 RANKS.forEach(r=>{if(medals>=r.medals&&xp>=r.xp)cur=r});return{rank:cur}},

@@ -32,11 +32,13 @@ LS.removeItem(victims[j][0]);
 try{LS.setItem(key,pay);evictN+=ev.length;return true}
 catch(e){if(!q(e)){back();return false}}}
 back();return false}catch(e){back();return false}}
-function save(){var pay=sys.serializeProfile(pf);
-try{var old=LS.getItem(K1);
+function save(){var pay=sys.serializeProfile(pf),deg=pay.length>6e5;
+if(deg){var q=sys.deserializeProfile(pay);q.board.boards={};pay=sys.serializeProfile(q)}
+if(pay.length>6e5)return false;
+if(!deg)try{var old=LS.getItem(K1);
 if(old&&old!==pay&&old.length<=1048576&&JSON.parse(old).v===1)
 LS.setItem(K1+".bak",sys.serializeProfile(sys.deserializeProfile(old)))}catch(e){}
-return trySet(K1,pay)}
+return trySet(K1,pay,1)}
 function syncPf(){try{var np=sys.deserializeProfile(LS.getItem(K1));
 if(!np)return;var mx=(a,b)=>Object.keys(b).forEach(k=>a[k]=M.max(a[k]||0,b[k]));
 Object.assign(pf.missionsDone,np.missionsDone);
@@ -197,6 +199,7 @@ pf.stats.creditsEarned+=cv.paid;if(cv.passed)pf.stats.contracts++;
 var dxp=cv.payout>0?M.round((dc.rewardXp||0)*(cv.passed?1:.15)):0;pf.xp+=dxp;xpGain+=dxp;if(cv.paid>0||cv.repeat)pd.done=dc.id.slice(6,16)}}
 var ach=sys.evaluateAchievements(pf.stats,pf.achievements),nxt=upNext();
 meta={gross:ok?pay.gross:0,repairs:ok?pay.repairs:0,net:ok?pay.net:0,
+earn:(ok?pay.net:0)+(mission?mission.reward:0)+(cv?cv.paid||0:0),
 ...(ok?{rep}:{}),stormMult:ok?pay.stormMult:1,wallet:pf.wallet.credits,
 achCount:ach.count,achOf:ach.of,achNew:ach.newly.map(a=>a.name),
 nextUpgrade:upTxt(nxt),upgrades:upList(),nextId:nxt?nxt.id:null}
@@ -238,7 +241,7 @@ inpObj.throttleDelta=(K("ShiftLeft","ShiftRight")-K("KeyZ"))*.6;
 inpObj.boost=!!keys.Space;
 inpObj.flapStep=pend.flap||0;inpObj.gearToggle=!!pend.gear;pend={};
 inpObj.trimDelta=K("Period")-K("Comma");
-inpObj.deice=!!keys.KeyI;
+inpObj.deice=!!keys.KeyI;inpObj.brake=!!keys.KeyV;
 if(roll||mouse.down)apH=null;if(M.abs(inpObj.pitch)>.04)apA=null;
 st.apHdg=inpObj.apHdg=apH;st.apAlt=inpObj.apAlt=apA;
 if(apH!==null&&!roll&&!mouse.down)bankTgt=st.bank;
@@ -336,12 +339,12 @@ dct="DAILY CONTRACT: "+dc0.title+" · "+dp+"/"+dc0.legs+" legs · "+
 mt(dct,346,render.fitSize(ctx,dct,24,W*.94),"#ffd98a")}
 ctx.fillStyle="rgba(5,22,34,.85)";ctx.fillRect(W*.14,376,W*.72,64);
 ctx.strokeStyle="#ffc94d";ctx.strokeRect(W*.14,376,W*.72,64);
-var a1="ALMANAC [B] · "+data.aircraft.length+" AIRCRAFT · 16 WEATHER · 7 MEDAL CATS · RECORDS",
-a2="23,040 RIVAL TIMES · 4,096 TRAFFIC SIM · 768 FORECAST WEIGHTS · 43 ACHIEVEMENTS";
+var a1="ALMANAC [B] · 12 AIRCRAFT · 16 WEATHER · MEDALS · RECORDS",
+a2="23,040 RIVAL TIMES · 4,096 TRAFFIC · 768 WEIGHTS · 43 ACHIEVEMENTS";
 var as=M.min(render.fitSize(ctx,a1,21,W*.68),render.fitSize(ctx,a2,21,W*.68));
 mt(a1,400,as,"#b8ffe0");mt(a2,428,as,"#b8ffe0");
-mt("ENTER launch · W/S pitch · A/D bank · Space boost · Shift/Z throttle · X level · C cockpit · M map · B almanac · U mute",H-118,20,"#d7f5e8");
-mt("F flaps · G gear · ,/. trim · I de-ice · H/J autopilot HDG/ALT · X level+AP off",H-88,20,"#d7f5e8");
+mt("ENTER launch · W climb/S dive · A/D bank holds (X level) · hold mouse steer · P pause",H-118,20,"#d7f5e8");
+mt("Space boost · Shift/Z throttle · C cockpit · M map · B almanac · U mute · F/G flap/gear · ,/. trim · I de-ice · H/J AP",H-88,20,"#d7f5e8");
 var leg=currentLeg(),lk=leg?legLock():null;
 if(leg){var mf=missionFor(leg.route),lt2="Leg "+(((legIndex%2880)+2880)%2880+1)+": "+leg.fromName+" → "+leg.toName+" · "+aircraft().name+
 (mf?" · MISSION "+mf.title+" ("+mf.cargo+", "+mf.weather+") "+
@@ -411,10 +414,10 @@ else if((sc==="menu"||sc==="map")&&/^(Page|ArrowDown|ArrowUp)/.test(C))
 legIndex+=C==="PageDown"?100:C==="PageUp"?-100:C==="ArrowDown"?1:-1
 });
 on("keyup",e=>keys[e.code]=false);
-on("visibilitychange",()=>{if(document.hidden){clr();
-if(st&&fly())paused=true;audio.suspend&&audio.suspend()}});
-on("blur",()=>{clr();
-if(st&&fly())paused=true});
+var away=()=>{clr();
+if(st&&(fly()||prev[0]==="fly"||prev[0]==="cockpit"))paused=true};
+on("visibilitychange",()=>{if(document.hidden){away();audio.suspend&&audio.suspend()}});
+on("blur",away);
 var trackMouse=e=>{if(!e)return;var r=canvas.getBoundingClientRect();
 if(!(r.width>0&&r.height>0))return;
 mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height;
