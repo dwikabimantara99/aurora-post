@@ -335,7 +335,7 @@ function frame(now){
 requestAnimationFrame(frame);
 var dt=M.min(.1,M.max(0,(now-last)/1000));last=now;frameDt=dt*1000;
 if(fly()&&!paused){
-acc+=dt;var n=0;while(acc>=1/60&&n<4){step(1/60);acc-=1/60;n++}
+acc+=dt;var n=0;while(acc>=1/60&&n<4&&fly()){step(1/60);acc-=1/60;n++}
 if(n===4)acc=0}else acc=0;
 if(sc==="menu")menu();
 else if(sc==="fly")render.drawChase(ctx,W,H,st,world);
@@ -384,15 +384,16 @@ legIndex+=C==="PageDown"?100:C==="PageUp"?-100:C==="ArrowDown"?1:-1
 });
 on("keyup",e=>keys[e.code]=false);
 on("visibilitychange",()=>{if(document.hidden){clr();
-if(st&&sc!=="menu"&&sc!=="results")paused=true}});
+if(st&&fly())paused=true;audio.suspend&&audio.suspend()}});
 on("blur",()=>{clr();
-if(st&&sc!=="menu"&&sc!=="results")paused=true});
-var trackMouse=e=>{var r=canvas.getBoundingClientRect();
+if(st&&fly())paused=true});
+var trackMouse=e=>{if(!e)return;var r=canvas.getBoundingClientRect();
 if(!(r.width>0&&r.height>0))return;
 mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height;
 if(!isFinite(mouse.x))mouse.x=W/2;if(!isFinite(mouse.y))mouse.y=H/2};
 ["mousemove","pointermove"].forEach(t=>canvas.addEventListener(t,trackMouse));
 canvas.addEventListener("pointerdown",e=>{if(e&&e.button)return;
+trackMouse(e);try{canvas.setPointerCapture(e.pointerId)}catch(x){}
 if(paused){paused=false;if(st&&st.stalled)audio.alarm(true);return}
 audio.unlock();
 if(sc==="menu"||sc==="results"){mouse.x=W/2;mouse.y=H/2;launch()}

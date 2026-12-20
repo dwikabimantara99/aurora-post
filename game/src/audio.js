@@ -107,4 +107,5 @@ toggleMute=()=>{MU=!MU;
 if(x&&A)A.gain.setTargetAtTime(MU?0:.9,W(),.04);
 if(!MU&&AF)alarm(true);return MU};
 window.AP_AUDIO={unlock,setEngine,ring,alarm,ui,victory,toggleMute,radio,setMusic,
+suspend:()=>{if(x&&x.suspend)x.suspend()},
 isMuted:()=>MU,isUnlocked:()=>!!x&&x.state==='running'}})();

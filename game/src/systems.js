@@ -69,7 +69,7 @@ if(f.ringsTotal&&f.ringsOpened>=f.ringsTotal)xp+=150;
 if(f.perfect)xp+=200;if(f.storm)xp=rd(xp*1.5);return max(0,xp-(f.damage||0)*3)},
 createRecorder=(route,hz)=>({route:route||'unknown',hz:clamp(hz||10,1,30),samples:[],lastT:-1e9}),
 recordSample=(rec,t,s)=>{
-if(!isFinite(t)||t<0||rec.samples.length>=3600||t-rec.lastT<1/rec.hz-1e-9)return false;
+if(!isFinite(t)||t<0||rec.samples.length>=7200||t-rec.lastT<1/rec.hz-1e-9)return false;
 var f=v=>isFinite(v)?v:0;rec.lastT=t;s=s||{};
 rec.samples.push([r2(t),rd(f(s.x)),rd(f(s.y)),rd(f(s.z)),
 r1(f(s.heading)),r1(f(s.pitch)),r1(f(s.roll??s.bank)),rd(f(s.speed)),
@@ -84,7 +84,7 @@ score:g.score,hz:g.hz,d:g.samples.map(s=>{
 var d=[s[0],s[1]-prev[0],s[2]-prev[1],s[3]-prev[2],...s.slice(4)];
 prev=[s[1],s[2],s[3]];return d})})},
 decodeGhost=str=>{var g=typeof str=='string'?P(str):str,prev=[0,0,0];
-if(!g||typeof g.route!='string'||!A(g.d)||!g.d.length||g.d.length>3600||
+if(!g||typeof g.route!='string'||g.route.length>64||!A(g.d)||!g.d.length||g.d.length>7200||
 typeof g.timeSec!='number'||!isFinite(g.timeSec)||g.timeSec<0||g.timeSec>3600)throw Error('ghost');
 g.samples=g.d.map(s=>{if(!A(s)||s.length<10||s.some(v=>typeof v!='number'||!isFinite(v))||
 s[0]<0||s[0]>3600||abs(s[4])>720||abs(s[5])>180||abs(s[6])>180||
@@ -220,16 +220,18 @@ var q0=createProfile(p.seed,typeof p.name=='string'?p.name:0),q=F(q0,p),u=q.wall
 q0.dc=1;
 q.name=S(q.name).slice(0,40);q.seed=S(q.seed).slice(0,32);
 q.board.seed=S(q.board.seed).slice(0,32);
-K(q).forEach(k=>{if(!(k in q0))delete q[k]});
+K(q).forEach(k=>{if(!Object.hasOwn(q0,k))delete q[k]});
 [q.wallet,q.stats,q.board,q.medals].forEach((o,i)=>{var t=[q0.wallet,q0.stats,q0.board,q0.medals][i];
-if(o&&typeof o=='object')K(o).forEach(k=>{if(!(k in t))delete o[k]})});
+if(o&&typeof o=='object')K(o).forEach(k=>{if(!Object.hasOwn(t,k))delete o[k]})});
 K(q.achievements).forEach(k=>{if(!q.achievements[k])delete q.achievements[k]});
 q.dc=O(q.dc)===q.dc&&typeof q.dc.id=='string'?
-{id:q.dc.id.slice(0,24),n:min(10,floor(N(q.dc.n,0)))}:void 0;
+{id:q.dc.id.slice(0,48),n:min(10,floor(N(q.dc.n,0)))}:void 0;
 K(u).forEach(k=>{if(UG.some(g=>g.id===k))u[k]=min(5,floor(N(u[k],0)));else delete u[k]});
+K(bd).slice(2880).forEach(k=>delete bd[k]);
 K(bd).forEach(k=>{var a=bd[k];if(!A(a)||k.length>48||!/^[a-z0-9-]+$/.test(k)){delete bd[k];return}
-bd[k]=a.filter(x=>O(x)===x&&!x.rival).slice(0,50).map(x=>({pilot:S(x.pilot||'YOU').slice(0,24),
-score:N(x.score,0),timeSec:N(x.timeSec,0),ringsPct:N(x.ringsPct,0)}))});
+bd[k]=a.filter(x=>O(x)===x&&!x.rival).slice(0,1).map(x=>({pilot:S(x.pilot||'YOU').slice(0,24),
+score:min(1e6,N(x.score,0)),timeSec:min(3600,N(x.timeSec,0)),
+ringsPct:min(100,max(0,N(x.ringsPct,0)))}))});
 var perCat={},routes={};for(var a=288;a--;)routes[routeId(a/24|0,a%24)]=1;
 m.points=0;
 var regs={};REGIONS.forEach(r=>regs[slug(r[0])]=1);
