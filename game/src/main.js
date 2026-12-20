@@ -47,6 +47,7 @@ Object.assign(pf.medals.earned,np.medals.earned);
 pf.xp=M.max(pf.xp,np.xp);
 pf.wallet.credits+=M.max(0,np.wallet.earned-pf.wallet.earned)-M.max(0,np.wallet.spent-pf.wallet.spent);
 ["earned","spent"].forEach(k=>pf.wallet[k]=M.max(pf.wallet[k],np.wallet[k]));
+pf.wallet.credits=M.min(1e7,M.max(0,250+pf.wallet.earned-pf.wallet.spent));
 mx(pf.wallet.upgrades,np.wallet.upgrades);mx(pf.stats,np.stats);
 Object.keys(np.board.boards).forEach(k=>{var a=pf.board.boards[k],b=np.board.boards[k];
 if(b&&b[0]&&(!a||!a[0]||b[0].score>a[0].score))pf.board.boards[k]=b});
@@ -331,7 +332,7 @@ mt("Rings open when your wings match the current",196,25,"#b8ffe0");
 mt((c.legs||2880).toLocaleString("en-US")+" LEGS · "+(c.airfields||48)+" AIRFIELDS · 12 AIRCRAFT · 1,121 MEDALS",258,34,"#fff");
 mt((proof&&proof.passed>=2880?"AUTOPILOT-CHECKED 2,880/2,880":
 "AUTOPILOT CHECKING LEGS "+(proof?proof.passed+proof.failed:0)+"/2,880")+
-" · 25,057 RINGS · GHOST RIVAL EVERY LEG",300,24,"#8ff5c8");
+" · PACE RIVAL EVERY LEG · THEN YOUR GHOST",300,24,"#8ff5c8");
 if(dc0){var dn=sys.dailyPaid[dc0.id.slice(6,16)]||(pf.dc&&pf.dc.done===dc0.id.slice(6,16)),dp=dn?dc0.legs:pf.dc&&pf.dc.id===dc0.id?pf.dc.n:0,
 dct="DAILY CONTRACT: "+dc0.title+" · "+dp+"/"+dc0.legs+" legs · "+
 (dn?"DONE TODAY · +0 CR REPEAT":dc0.rewardCredits+" cr ("+M.round(dc0.rewardCredits*.15)+" once if terms missed, locks today)")+
@@ -339,7 +340,7 @@ dct="DAILY CONTRACT: "+dc0.title+" · "+dp+"/"+dc0.legs+" legs · "+
 mt(dct,346,render.fitSize(ctx,dct,24,W*.94),"#ffd98a")}
 ctx.fillStyle="rgba(5,22,34,.85)";ctx.fillRect(W*.14,376,W*.72,64);
 ctx.strokeStyle="#ffc94d";ctx.strokeRect(W*.14,376,W*.72,64);
-var a1="ALMANAC [B] · 12 AIRCRAFT · 16 WEATHER · MEDALS · RECORDS",
+var a1="ALMANAC [B] · 12 AIRCRAFT · 8 FLOWN WEATHER · MEDALS · RECORDS",
 a2="23,040 RIVAL TIMES · 4,096 TRAFFIC · 768 WEIGHTS · 43 ACHIEVEMENTS";
 var as=M.min(render.fitSize(ctx,a1,21,W*.68),render.fitSize(ctx,a2,21,W*.68));
 mt(a1,400,as,"#b8ffe0");mt(a2,428,as,"#b8ffe0");
