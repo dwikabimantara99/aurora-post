@@ -6,8 +6,8 @@ shut — hitting it cracks your cargo. Thread the final ring and the
 mail is delivered instantly: no landing, no rollout. Proof,
 measured: 2,880 autopilot-checked legs (2,880/2,880) · 48 airfields in
 12 regions · 25,057 rings · 1,121 medals · 23,040 seeded rival
-times · 276,480 leg×aircraft×rival ghost matchups (2,880 legs ×
-12 aircraft × 8 rivals; fleet coarse autopilot passes
+times (fastest of 8 rivals races you in any of 12 aircraft;
+fleet coarse autopilot passes
 34,559/34,560 leg-aircraft pairs).
 
 Ride the river of light over twelve regions, match the
@@ -43,7 +43,7 @@ warm-up: 1.5x bank tolerance on rings 1-2 (ring 1 also a
   rain/snow/fog/overcast are visible in flight, and the ring
   rises or sinks on screen with its real altitude difference.
 - **1,121 medals** in 7 categories, counted as combinations that
-  actually occur in the 2,880 legs (measured, not factorised):
+  actually occur in the 2,880 legs (93/68 verified against the seeded world):
   route postmark 288 + route perfection 288 + weather×region 93
   + weather×aircraft 96 + tilt-band×region 68 (award key
   `round(tilt/10)*10` + region over all 25,057 rings) +
@@ -125,7 +125,7 @@ warm-up: 1.5x bank tolerance on rings 1-2 (ring 1 also a
   Per-aircraft variance is measured, not hidden: one coarse
   autopilot attempt per leg-aircraft (dtFar .13/dtNear 1/18,
   no retries, base aircraft, completion not cleanliness —
-  0 passes clip a shut ring) over all 2,880 legs fails
+  1 pass clips a shut ring and recovers) over all 2,880 legs fails
   just 1 of 34,560 leg-flights fleet-wide (one storm timeout:
   the Vaultwing heavy freighter in 59 kt crosswind on
   cryovane-glacier-03-l07 is the honest weak spot).
@@ -168,7 +168,7 @@ Open `game/index.html` in a desktop browser. No network, no build.
   strip; a saved ghost gets its own banner there. Fuel burn
   follows speed squared past cruise, so fast flight costs: the
   trainer burns roughly a fifth of its tank per leg, bigger
-  airframes 5–10% (held boost can drain most of it). Diving past 114% of sustained
+  airframes 2–15% depending on type (held boost can drain most of it). Diving past 114% of sustained
   max overspeeds the airframe and damages the hull — boost alone
   never reaches it. The wing stalls in steep climbing turns or at
   idle throttle — nose down and add power to recover.
