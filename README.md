@@ -1,7 +1,15 @@
-# AURORA POST — rings open only when your wings match the aurora current · 2,880 autopilot-checked legs · 25,057 rings · 1,121 medals · ghost rival every leg
+# AURORA POST — bank your wings to the aurora current or the ring stays shut
 
-**Aurora rings only open when your wings match the aurora
-current — bank equals the current tilt.** Ride the river of light over twelve regions, match the
+Race a ghost rival through aurora rings that only open when your
+bank matches the current's tilt. Miss the tilt and the ring stays
+shut — hitting it cracks your cargo. Thread the final ring and the
+mail is delivered instantly: no landing, no rollout. Proof,
+measured: 2,880 autopilot-checked legs (2,880/2,880) · 48 airfields in
+12 regions · 25,057 rings · 1,121 medals · 276,480 ghost races
+(2,880 legs × 12 aircraft × 8 seeded rivals, every combination
+flyable).
+
+Ride the river of light over twelve regions, match the
 tilt of the current with your bank, and every ring on the leg
 opens. Capture is a plane crossing, not a sphere: you must cross
 the ring's plane inside a mouth 1.15× its drawn radius, bank
