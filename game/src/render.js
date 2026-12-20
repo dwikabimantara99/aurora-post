@@ -359,7 +359,7 @@ SV(c);GC(c,'lighter');var sg2=RG(c,W/2,H*.34,10,W/2,H*.34,H*.42);
 Z(sg2,0,A('255,150,60',.75));Z(sg2,.55,A('255,90,120',.36));
 Z(sg2,1,A('255,90,120',0));fs(c,sg2);AR(c,W/2,H*.34,H*.42);FL(c);RS(c);
 disc(c,W/2+ringOff(s,W),H*.37,H*.04,'#ff9a3c');disc(c,W/2+ringOff(s,W),H*.37,H*.028,aw(.85));
-ring(c,W/2+ringOff(s,W),H*clamp(.37-clamp(s.dy,-220,220)*.00035,.32,.39),H*min(.29,(s.ringScale||.056)*1.7),s.tilt,al,t,
+ring(c,W/2+ringOff(s,W),H*clamp(.39-clamp(s.dy,-220,220)*.00035,.34,.41),H*min(.26,(s.ringScale||.056)*1.7),s.tilt,al,t,
 s.ringIndex>=s.ringsTotal-1&&!s.rival?'LAST RING · RWY '+s.rwy:'',1,.32);
 poly(c,[[0,0],[W*.045,0],[W*.075,H*.62],[0,H*.62]],'#0a1c28');
 poly(c,[[W,0],[W*.955,0],[W*.925,H*.62],[W,H*.62]],'#0a1c28');
@@ -548,12 +548,12 @@ tf(c,lab,bx+bw3/2,by+H*.02,H*.022,bw3-12,live?cr:aqua)});
 if(selLab){var hx=(selLab[2][0]+selLab[3][0])/2+W*.085,
 hyy=(selLab[2][1]+selLab[3][1])/2-H*.04,
 ht=selLeg.rings&&selLeg.rings[0]?selLeg.rings[0].tiltRad*57.2958:-28;
-ring(c,hx,hyy+H*.055,H*.09,ht,true,3.1);
-plane(c,hx,hyy+H*.067,W*.21,H*.25,{bank:ht,pitch:0,acCol:'#ff3d8a',acEng:2,acSpan:18},3.1,0);
+ring(c,hx,hyy+H*.055,H*.07,ht,true,3.1);
+plane(c,hx,hyy+H*.067,W*.16,H*.19,{bank:ht,pitch:0,acCol:'#ff3d8a',acEng:2,acSpan:18},3.1,0);
 if(selLeg)[[selLeg.fromName,selLab[2],gold],[selLeg.toName,selLab[3],cr]].forEach((L,li)=>{
 var nm=UC(ST(L[0]||'').split(' ')[0]),lw=w9(c,H*.027,nm)+24,
 lx=clamp(L[1][0]+(li?W*.075:-W*.075),mx+lw/2+4,mx+mw-lw/2-4),
-ly=clamp(L[1][1]+H*(.08+li*.02),my+H*.085,my+mh-H*.034);
+ly=clamp(L[1][1]+H*(.08+li*.05),my+H*.085,my+mh-H*.034);
 pn(c,lx-lw/2,ly-H*.024,lw,H*.048,8,a5(.94),g8);txt(c,nm,lx,ly,H*.027,L[2])})}RS(c);var crx=W*.408,cry=H*.082,crr=H*.04;
 ss(c,gold);LW(c,2.2);AR(c,crx,cry,crr);SK(c);
 for(var ci=0;ci<8;ci++){var ca=ci*PI/4,cl=ci%2?crr*.55:crr*.95;
@@ -732,7 +732,7 @@ legObj.rings[legObj.rings.length-1].tiltRad*57.2958:0;
 ring(c,W*.47,H*.405,H*.165,lastTilt,passed&&!shutHits,3.1);
 if(r.rival){SV(c);GA(c,.55);plane(c,W*.645,H*.315,W*.20,H*.22,
 {bank:lastTilt,pitch:0},3.1,1);RS(c)}
-plane(c,W*.47,H*.42,W*.44,H*.48,{bank:lastTilt,pitch:0,
+plane(c,W*.47,H*.42,W*.38,H*.42,{bank:lastTilt,pitch:0,
 acCol:rac.color,acEng:rac.engines,acSpan:rac.wingspanM},3.1,0);
 if(passed)medalD(c,W*.315,H*.43,H*.066,medal,
 UC(medalName.split(' ')[0])+' · GRADE '+grade,'');
