@@ -101,7 +101,7 @@ inp.roll=C((bd-s.bank)*gain,-1,1);delete inp.yaw;var pd=C(at2(dy,mx(horiz,45)),-
  var dx=first.x-second.x,dz=first.z-second.z,dl=sq(dx*dx+dz*dz);if(dl<1){dx=0;dz=-1;dl=1}var startDist=mx(340,RR(first)*10);
  var start={x:first.x+dx/dl*startDist,y:first.y||220,z:first.z+dz/dl*startDist};
  var s=create(ac,{pos:start,heading:at2(-dx,-dz),speed:mn(ac.cruiseSpeed,112),rings,wind:leg.wind,weather:leg.weather});
- var env={rings,leg,wind:leg.wind,weather:leg.weather,groundY:0,sys:1,icing:leg.weather==='snow'?.5:leg.weather==='storm'?.35:0,cellSev:leg.weather==='storm'?3:0,terrainHeight:root.AP_WORLD?.heightAt};var pathLen=startDist;
+ var env={rings,leg,wind:leg.wind,weather:leg.weather,groundY:0,terrainHeight:root.AP_WORLD?.heightAt};var pathLen=startDist;
  for(var i=1;i<rings.length;i++) pathLen+=dist3(rings[i].x,rings[i].y||0,rings[i].z,
     rings[i-1].x,rings[i-1].y||0,rings[i-1].z);var maxTime=pathLen/mx(13,mn(ac.cruiseSpeed,78)*.34)+150;
  var inp={pitch:0,roll:0,throttle:.65},closedHits=0;var corr={x:0,y:0,z:0,speedScale:opts.speedScale||1,
