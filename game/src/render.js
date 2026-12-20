@@ -266,7 +266,7 @@ ring(c,W/2+ro,ry,H*(s.ringScale||.056),s.tilt,al,t,'',1);
 if(state&&state.demo)return;var px=28;
 readout(c,px,22,W*.205,H*.118,'ALTITUDE',fmt(s.altitude),'FT',aqua);
 readout(c,W-px-W*.205,22,W*.205,H*.118,'AIRSPEED',fmt(s.speed),'KT',gold);
-pn(c,W*.27,H*.004,W*.46,H*.104,14,A('4,16,26',.72),aq(.45));
+pn(c,W*.27,H*.004,W*.46,H*.104,14,A('4,16,26',.92),aq(.45));
 txtS(c,'AURORA POST',W/2,H*.036,H*.052,gold);
 txtS(c,'MATCH BANK = CURRENT · RING OPENS',W/2,H*.082,H*.042,green);
 var hdgTxt='HDG '+pad(s.heading,3)+'°'+(s.ringsTotal>0?
@@ -278,7 +278,6 @@ tf(c,hdgTxt,W/2,H*.144,H*.042,hdgW-36,cr);var chip=[];
 if(s.from||s.to)chip.push('MAIL '+ST(s.from||'?')+' → '+ST(s.to||'?'));
 var wl=wLabel(s.weather);if(wl)chip.push(wl);
 if(s.windSpeed)chip.push('WIND '+pad(s.windDir,3)+'°/'+fmt(s.windSpeed)+'KT');
-chip.push(s.sys);
 if(chip.length){var ct=chip.join(' • ');var cw=min(w9(c,H*.026,ct)+36,W-56);pn(c,W/2-cw/2,H*.185,cw,H*.045,10,a5(.88));
 tf(c,ct,W/2,H*.208,H*.026,cw-36,mu)}
 var sys=root.AP_SYSTEMS;
@@ -295,10 +294,10 @@ pn(c,px,by,bw,H*.185,14);
 [['FUEL',s.fuel,s.fuel<.22?red:aqua],['HULL',s.hull,s.hull<.35?red:green],
 ['CARGO',s.cargo,s.cargo<.5?red:mg],['THROTTLE',s.throttle,gold],
 ['HEAT',s.heat,s.heat>.72?red:gold]]
-.forEach((row,i)=>{var ry=by+H*(.018+i*.034);
+.forEach((row,i)=>{var ry=by+H*(.016+i*.037);
 txt(c,row[0],px+14,ry,H*.022,mu,LF);
 txt(c,pc(row[1]),px+bw-14,ry,H*.026,cr,RT);
-bar(c,px+14,ry+H*.02,bw-28,H*.011,row[1],row[2]);
+bar(c,px+14,ry+H*.015,bw-28,H*.008,row[1],row[2]);
 if(i===2)for(var q=0;q<5;q++){var cx2=px+bw*.34+q*15,cy2=ry-6,ok=q+1<=row[1]*5;
 fs(c,ok?gold:am(.3));fr(c,cx2,cy2,12,12);
 LW(c,1.6);ss(c,ok?'#7a4a00':mg);c.strokeRect(cx2,cy2,12,12);
@@ -439,7 +438,6 @@ LT(c,gx[1]+r*.18,gy);LT(c,gx[1]+r*.18,gy+r*.13);SK(c);disc(c,gx[1],gy,r*.07,gold
 poly(c,[[gx[1]-r*.09,gy-r*.98],[gx[1]+r*.09,gy-r*.98],[gx[1],gy-r*.8]],gold);
 txt(c,'G '+s.gLoad.toFixed(1)+' AoA '+(s.stalled?'STALL':s.speed<s.stallKt*1.3?'HIGH':'OK'),gx[1],gy+r*.8,H*.02,s.stalled?red:green);
 if(/rain|snow|storm|fog/.test(s.weather)){var wa=-.9+abs(sin(t*1.7))*1.8;line(c,W/2,H*.63,W/2+sin(wa)*W*.34,H*.63-cos(wa)*H*.42,ak(.35),3);txt(c,'WIPER ON',W/2,H*.605,H*.022,aqua)}
-txt(c,s.sys,W/2,H*.845,H*.024,aqua);
 needle(c,gx[2],gy,r*.62,-1.5708+(s.altitude%10000)/10000*TAU,aqua,r*.07);
 needle(c,gx[2],gy,r,-1.5708+(s.altitude%1000)/1000*TAU,gold);
 pn(c,gx[2]-r*.48,gy+r*.18,r*.96,r*.38,6,A('0,0,0',.75),au(.7));
@@ -498,7 +496,7 @@ function drawMap(c,W,H,world,sel,passport){var v=wView(world),
 pp=passport||{done:0,chapters:[]};
 fs(c,grad(c,0,0,0,H,[[0,'#06202f'],[.55,'#0a3542'],[1,'#071826']]));
 fr(c,0,0,W,H);aurora(c,W,H*.55,2.4);txtS(c,'AURORA POST',W*.035,H*.062,H*.052,gold,LF);
-txt(c,fmt(v.rings)+' RINGS · 12 AIRCRAFT · 1,121 MEDALS · 4,096 TRAFFIC',
+txt(c,fmt(v.rings)+' RINGS · 12 AIRCRAFT · 1,121 MEDALS',
 W*.037,H*.112,H*.024,mu,LF);
 [[fmt(v.nR),'REGIONS',aqua],[fmt(v.nF),'AIRFIELDS',gold],
 [fmt(v.nL),'LEGS',mg]].forEach((st,i)=>{

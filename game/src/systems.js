@@ -9,9 +9,10 @@ pick:a=>a[floor(next()*a.length)],chance:p=>next()<p}},
 subRng=(seed,tag)=>makeRng(seed+':'+tag),
 routeId=(ri,rt)=>slug(REGIONS[clamp(ri|0,0,11)][0])+'-'+pad2(clamp(rt|0,0,23)+1),
 legId=(ri,rt,li)=>routeId(ri,rt)+'-l'+pad2(clamp(li|0,0,9)+1);
-var REGIONS=[['Vesperine Tundra','Where Light Leans',0],['Kallovar Fjords','Letters over Cold Water',12],['Emberglass Wastes','The Glass Remembers',30],['Threnody Pines','The Pines Keep Time',55],['Salvaris Flats','White Ground, Honest Wind',85],['Mirelle Delta','The River Signs Parcels',120],['Cryovane Glacier','Cold Is Slow Light',165],['Veldmere Steppe','Grass Bends, Post Arrives',215],['Serrin Archipelago','Islands Are Stamps',275],['Cindermere Canyon','The Canyon Reads First',345],['Lumenlake Basin','Thousand Mirrors, One Route',435],['Nocturne Highlands','Night Sorts the Mail',550]];
-var CARGO=['letters','medicine','film reels','seed grain','machine parts','newspapers','serum vials','survey maps'],
-WEATHER=['clear','fair','overcast','rain','snow','fog','storm','aurora'],
+var REGIONS=[['Where Light Leans',0],['Letters over Cold Water',12],['The Glass Remembers',30],['The Pines Keep Time',55],['White Ground, Honest Wind',85],['The River Signs Parcels',120],['Cold Is Slow Light',165],['Grass Bends, Post Arrives',215],['Islands Are Stamps',275],['The Canyon Reads First',345],['Thousand Mirrors, One Route',435],['Night Sorts the Mail',550]]
+.map((r,i)=>[W.regions[i].name,r[0],r[1]]);
+var CARGO=W.cargoKinds.slice(0,8),
+WEATHER=W.weatherKinds.slice(),
 MISSION_KIND=[['post-run','Deliver the post'],['ring-line','Thread the aurora'],['cargo-heavy','Heavy parcel'],['weather-watch','Weather watch'],['night-sort','Night sort'],['perfect-circuit','Perfect circuit']],
 campaign=seed=>{seed=seed??D;
 var chapters=REGIONS.map((reg,ri)=>{var rng=subRng(seed,'chapter:'+ri),missions=[],m;
@@ -33,11 +34,11 @@ maxDamage:rng.pick([0,10,20,30]),parFactor:r2(clamp(1.2-diff*.08,.8,1.15)),
 rewardCredits:rd(90*legs*kind[1]*diff),rewardXp:rd(45*legs*kind[1]*diff)})}
 return out},dailyPaid={},_dlRaw=null,loadDaily=()=>{try{var raw=localStorage.getItem('ap-daily');
 if(raw===_dlRaw)return;_dlRaw=raw;var d=P(raw),td=new Date().toISOString().slice(0,10);
-K(dailyPaid).forEach(k=>delete dailyPaid[k]);
+K(dailyPaid).forEach(k=>{if(k!==td)delete dailyPaid[k]});
 if(d&&TY(d,'object')&&!A(d))K(d).forEach(k=>{if(d[k]===1&&(k===td||k.indexOf('daily-'+td+'-')===0))dailyPaid[td]=1})}catch(e){}};loadDaily();
 var contractVerdict=(c,r)=>{loadDaily();
 var day=S(c.id).slice(6,16),fails=[],ld=r.legsDone||0,rp=r.ringPct||0,done=ld>=c.legs,repeat=done&&!!dailyPaid[day];if(!done)fails.push('legs '+ld+'/'+c.legs);if(rp<c.minRingPct)fails.push('rings '+rp+'%<'+c.minRingPct+'%');if((r.damage||0)>c.maxDamage)fails.push('damage '+r.damage+'>'+c.maxDamage);if(r.parSec&&r.timeSec>r.parSec*c.parFactor)fails.push('over par');if(repeat)fails.push('daily done');if(done&&!repeat){dailyPaid[day]=1;_dlRaw=J(dailyPaid);try{localStorage.setItem('ap-daily',_dlRaw)}catch(e){}}return{passed:!fails.length,fails,repeat,payout:!done||repeat?0:fails.length?rd(c.rewardCredits*.15):c.rewardCredits}}
-var MC=root.AP_DATA.medals.map(c=>({id:c.id,count:c.count,pointsEach:c.pointsEach,points:c.points})),
+var MC=root.AP_DATA.medals,
 MT=MC.reduce((s,c)=>s+c.count,0),
 createMedalLedger=()=>({earned:{},count:0,points:0}),
 inCategory=(l,id)=>K(l.earned||{}).filter(k=>k.startsWith(id+':')).length,
@@ -72,11 +73,12 @@ return{v:1,route:rec.route,pilot:meta.pilot||'You',aircraft:meta.aircraft||null,
 timeSec:meta.timeSec??(rec.samples.length?rec.samples[rec.samples.length-1][0]:0),
 score:meta.score||0,hz:rec.hz,samples:rec.samples.slice()}},
 encodeGhost=g=>{var prev=[0,0,0];
-return J({v:1,route:g.route,pilot:g.pilot,aircraft:g.aircraft,timeSec:g.timeSec,
+return J({v:1,route:g.route,pilot:S(g.pilot||'You').slice(0,24),savedAt:Date.now(),timeSec:g.timeSec,
 score:g.score,hz:g.hz,d:g.samples.map(s=>{
 var d=[s[0],s[1]-prev[0],s[2]-prev[1],s[3]-prev[2],...s.slice(4)];
 prev=[s[1],s[2],s[3]];return d})})},
-decodeGhost=str=>{var g=TY(str,'string')?P(str):str,prev=[0,0,0];
+decodeGhost=str=>{if(TY(str,'string')&&str.length>160000)throw Error('ghost');
+var g=TY(str,'string')?P(str):str,prev=[0,0,0];
 if(!g||!TY(g.route,'string')||g.route.length>64||!A(g.d)||!g.d.length||g.d.length>7200||
 !TY(g.timeSec,'number')||!isFinite(g.timeSec)||g.timeSec<0||g.timeSec>3600)throw Error('ghost');
 g.samples=g.d.map(s=>{if(!A(s)||s.length<10||s.some(v=>!TY(v,'number')||!isFinite(v))||
@@ -87,7 +89,9 @@ if(prev.some(v=>abs(v)>1e6))throw Error('ghost');
 return[s[0],...prev,...s.slice(4,10)]});
 for(var i=1;i<g.samples.length;i++)if(g.samples[i][0]<g.samples[i-1][0])throw Error('ghost');
 if(g.samples.length>1&&(g.timeSec<=0||abs(g.timeSec-g.samples[g.samples.length-1][0])>1))throw Error('ghost');
-delete g.d;return g},
+var gl=W&&find(W.legs,g.route);if(gl&&g.timeSec<gl.par*.35)throw Error('ghost');
+g.pilot=S(g.pilot||'You').slice(0,24);g.score=min(20000,max(0,+g.score||0));
+delete g.aircraft;delete g.d;return g},
 ghostAt=(g,t)=>{var s=g&&g.samples;if(!s||!s.length||!isFinite(t))return null;
 t=clamp(t,s[0][0],s[s.length-1][0]);var lo=0,hi=s.length-1;
 while(hi-lo>1){var mid=(lo+hi)>>1;if(s[mid][0]<=t)lo=mid;else hi=mid}
@@ -164,7 +168,7 @@ wallet:createWallet(250),medals:createMedalLedger(),xp:0,missionsDone:{},achieve
 board:createBoard(seed),stats:{legs:0,routes:0,rings:0,perfectRoutes:0,stormLegs:0,nightLegs:0,
 contracts:0,medals:0,creditsEarned:0,ghostsBeaten:0,chapters:0}}),
 serializeProfile=p=>J(p,(k,v)=>k=='boards'&&v&&TY(v,'object')?
-Object.fromEntries(K(v).filter(r=>A(v[r])).map(r=>[r,
+Object.fromEntries(K(v).filter(r=>A(v[r])&&v[r].some(e=>e&&!e.rival)).map(r=>[r,
 v[r].filter(e=>e&&!e.rival)])):v),
 deserializeProfile=str=>{var p=TY(str,'string')?P(str):str,
 O=x=>x&&TY(x,'object')&&!A(x)?x:{},
@@ -185,12 +189,16 @@ K(q).forEach(k=>{if(!Object.hasOwn(q0,k))delete q[k]});
 if(o&&TY(o,'object'))K(o).forEach(k=>{if(!Object.hasOwn(t,k))delete o[k]})});
 K(q.achievements).forEach(k=>{if(!q.achievements[k])delete q.achievements[k]});
 var legIds={},wr={},tr={},flds={},wxs={};
-W.legs.forEach(l=>{legIds[l.id]=1;wr[l.weather+':'+l.region]=1;wxs[l.weather]=1;
+W.legs.forEach(l=>{legIds[l.id]=l;wr[l.weather+':'+l.region]=1;wxs[l.weather]=1;
 l.rings.forEach(r=>tr[rd(r.tilt/10)*10+':'+l.region]=1)});
 W.airfields.forEach(f=>flds[f.id]=1);
 q.dc=(()=>{var d=q.dc,c=d&&d.c;
 if(O(d)!==d||O(c)!==c||!TY(d.day,'string')||!/^\d{4}-\d{2}-\d{2}$/.test(d.day)||
 c.id!=='daily-'+d.day+'-'+c.route||!TY(c.route,'string'))return void 0;
+var canon=0;for(var ri2=0;ri2<12&&!canon;ri2++){var cc=dailyContracts(d.day,1,ri2)[0];
+canon=cc.id===c.id&&cc.legs===c.legs&&cc.rewardCredits===c.rewardCredits&&
+cc.rewardXp===c.rewardXp&&cc.minRingPct===c.minRingPct&&cc.maxDamage===c.maxDamage&&
+cc.parFactor===c.parFactor}if(!canon)return void 0;
 var legs=A(d.legs)?[...new Set(d.legs.filter(x=>legIds[x]&&x.indexOf(c.route+'-')===0))].slice(0,10):[];
 return{day:d.day,id:c.id,n:legs.length,legs,c:{id:c.id,kind:S(c.kind).slice(0,24),
 title:S(c.title).slice(0,64),region:S(c.region).slice(0,32),route:c.route,
@@ -202,12 +210,13 @@ rewardXp:min(1e5,floor(N(c.rewardXp,0)))}}})();
 K(u).forEach(k=>{if(UG.some(g=>g.id===k))u[k]=min(5,floor(N(u[k],0)));else delete u[k]});
 K(bd).forEach(k=>{var a=bd[k];if(!A(a)||!legIds[k]){delete bd[k];return}
 bd[k]=a.filter(x=>O(x)===x&&!x.rival).slice(0,1).map(x=>({pilot:S(x.pilot||'YOU').slice(0,24),
-score:min(1e6,N(x.score,0)),timeSec:min(3600,N(x.timeSec,0)),
+score:min(legIds[k].rings.length*300+650,N(x.score,0)),
+timeSec:min(3600,max(legIds[k].par*.35,N(x.timeSec,0))),
 ringsPct:min(100,max(0,N(x.ringsPct,0)))}))});
 var perCat={},routes={};for(var a=288;a--;)routes[routeId(a/24|0,a%24)]=1;
 m.points=0;
 var regs={},acs={};REGIONS.forEach(r=>regs[slug(r[0])]=1);
-'lumen-moth thicket-runner posthorn skerry-skimmer veilglider twin-harrow fjord-runner night-parcel cinder-swift aurora-lance vaultwing ringrider'.split(' ').forEach(x=>acs[x]=1);
+root.AP_DATA.aircraft.forEach(x=>acs[x.id]=1);
 K(m.earned).forEach(k=>{var cat=MC.find(c=>k.startsWith(c.id+':')),sf=cat?k.slice(cat.id.length+1):'',pt=sf.split(':'),
 okM=cat&&(cat.id[0]=='r'?routes[sf]:cat.id=='weather-region'?wr[sf]:
 cat.id=='weather-aircraft'?wxs[pt[0]]&&acs[pt[1]]:

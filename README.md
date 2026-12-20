@@ -118,9 +118,9 @@ WARM-UP in flight.
   autopilot attempt per leg-aircraft (dtFar .13/dtNear 1/18,
   no retries, base aircraft, completion not cleanliness —
   0 passes clip a shut ring) over all 2,880 legs fails
-  just 4 of 34,560 leg-flights fleet-wide (storm timeouts:
-  Vaultwing 2, Night Parcel 1, Fjord Runner 1 — the heavy
-  freighter in 59 kt crosswind is the honest weak spot).
+  just 1 of 34,560 leg-flights fleet-wide (one storm timeout:
+  the Vaultwing heavy freighter in 59 kt crosswind on
+  cryovane-glacier-03-l07 is the honest weak spot).
   The reference-aircraft proof re-runs in the
   background in the browser on menu, map and almanac (paused
   while you fly and on results; the menu only claims
@@ -147,7 +147,7 @@ Open `game/index.html` in a desktop browser. No network, no build.
 - `Space` boost (full throttle plus extra thrust) · `X` level the
   wings (bank target back to 0). Hands off holds your last bank —
   nothing auto-matches the ring tilt for you (a heading assist
-  capped at 55% weight blends turn rate toward the tilt error
+  capped at 35% weight blends turn rate toward the tilt error
   while your bank is near the current tilt — the same assist
   the autopilot proof flies with, no hidden yaw channel).
   Boost is a budget,

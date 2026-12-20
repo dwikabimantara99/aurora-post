@@ -17,17 +17,20 @@ if(okSave(bakSave))pf=sys.deserializeProfile(bakSave)}}catch(e){}
 if(!pf)pf=sys.createProfile("aurora");
 function trySet(key,pay){
 try{LS.setItem(key,pay);return true}catch(e){}
-var ev=[];
-try{LS.removeItem(K1+".bak");
-try{LS.setItem(key,pay);return true}catch(e){}
-for(var i=0;i<LS.length;i++){var k=LS.key(i);
-if(k&&k.indexOf("ap-g:")===0&&k!==key){ev.push([k,LS.getItem(k)]);
-LS.removeItem(k);i--;
-try{LS.setItem(key,pay);return true}catch(e){}}}
+var ev=[],gs=[];
+try{for(var i=0;i<LS.length;i++){var k=LS.key(i);
+if(k&&k.indexOf("ap-g:")===0&&k!==key){var v=LS.getItem(k)||"",
+m=/"savedAt":(\d+)/.exec(v);gs.push([m?+m[1]:0,k,v])}}
+gs.sort((a,b)=>a[0]-b[0]);
+for(var j=0;j<gs.length;j++){ev.push([gs[j][1],gs[j][2]]);
+LS.removeItem(gs[j][1]);
+try{LS.setItem(key,pay);return true}catch(e){}}
+if(key===K1){var bak=LS.getItem(K1+".bak");LS.removeItem(K1+".bak");
+try{LS.setItem(key,pay);return true}catch(e){
+if(bak)try{LS.setItem(K1+".bak",bak)}catch(x){}}}
 ev.forEach(x=>{try{LS.setItem(x[0],x[1])}catch(e){}});
 return false}catch(e){return false}}
 function save(){return trySet(K1,sys.serializeProfile(pf))}
-function saveGhost(key,payload){return trySet(key,payload)}
 function syncPf(){try{var np=sys.deserializeProfile(LS.getItem(K1));
 if(!np)return;var mx=(a,b)=>Object.keys(b).forEach(k=>a[k]=M.max(a[k]||0,b[k]));
 Object.assign(pf.missionsDone,np.missionsDone);
@@ -202,7 +205,7 @@ daily:dc?dc.title.split(" — ")[0]+" · "+dc.route+" "+di.progress+"/"+dc.legs+
 cv&&cv.repeat?" · DONE TODAY +0 CR":""):null,
 pilotRank:rankName()};
 sc="results";paused=false;var saved=save()||save();
-if(saved&&ghostPayload)result.ghostSaved=saveGhost(ghostPayload[0],ghostPayload[1])?ghostPayload[2]:-1;
+if(saved&&ghostPayload)result.ghostSaved=trySet(ghostPayload[0],ghostPayload[1])?ghostPayload[2]:-1;
 if(!saved)result.saveFail=1;
 audio.setEngine(0,0);audio.alarm(false);
 if(ok)audio.victory();else audio.alarm()
