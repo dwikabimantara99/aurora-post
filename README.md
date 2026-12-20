@@ -1,4 +1,4 @@
-# AURORA POST — bank your wings to the aurora current or the ring stays shut
+# AURORA POST — bank to the aurora current or the ring stays shut
 
 Race a ghost rival through aurora rings that only open when your
 bank matches the current's tilt. Miss the tilt and the ring stays

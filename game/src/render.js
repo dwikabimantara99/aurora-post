@@ -83,9 +83,9 @@ fs(c,grad(c,0,0,0,hor*1.25,[[0,'#1a1440'],[.3,'#4a2a63'],[.55,'#b84a6e'],
 [.78,'#ff8a5c'],[.92,'#ffc46b'],[1,pal[0]]]));fr(c,0,0,W,H);for(var i=0;i<(O?0:180);i++){var sx=hash(i*3+1)*W,
 sy=pow(hash(i*3+2),1.5)*hor*.92,a=(1-sy/(hor*1.05))*(.45+.55*abs(sin(t*1.7+i*1.3)))
 if(a<=.03)continue;disc(c,sx,sy,hash(i*3+3)<.12?2.2:1.25,A('255,246,220',(a*.95).toFixed(3)))}
-var sunX=W*.34,sunY=hor*.9,sunR=H*(O?.02:.14),
+var sunX=W*.34,sunY=hor*.9,sunR=H*(O?.02:.175),
 halo=RG(c,sunX,sunY,sunR*.2,sunX,sunY,sunR*5.2)
-Z(halo,0,A('255,190,90',.75));Z(halo,.35,A('255,110,140',.28))
+Z(halo,0,A('255,190,90',.88));Z(halo,.35,A('255,110,140',.36))
 Z(halo,1,A('255,110,140',0));fs(c,halo)
 fr(c,sunX-sunR*5.2,sunY-sunR*5.2,sunR*10.4,sunR*10.4)
 disc(c,sunX,sunY,sunR,'#ffd98a');disc(c,sunX,sunY,sunR*.72,aw(.85))
@@ -274,20 +274,15 @@ navTxt(s,'  •  ');
 var hdgW=min(w9(c,H*.042,hdgTxt)+40,W*.52);
 pn(c,W/2-hdgW/2,H*.112,hdgW,H*.062,10);
 tf(c,hdgTxt,W/2,H*.144,H*.042,hdgW-36,cr);
-var sys=root.AP_SYSTEMS;
-if(sys&&!s.warning){var msg='RADIO '+sys.chatter('aurora'+s.ringIndex,s.weather==='storm'?'storm':al?'ring':'aurora',{wind:R(s.windSpeed),rings:s.ringIndex,tilt:R(s.tilt)});
-var mw=w9(c,H*.022,msg)+32;
-pn(c,W/2-mw/2,H*.238,mw,H*.038,9);txt(c,msg,W/2,H*.258,H*.022,cr)}
 var bw=W*.205,by=H*.79;
 pn(c,px,by,bw,H*.185,14);
 [['FUEL',s.fuel,s.fuel<.22?red:aqua],['HULL',s.hull,s.hull<.35?red:green],
-['CARGO',s.cargo,s.cargo<.5?red:mg],['THROTTLE',s.throttle,gold],
-['HEAT',s.heat,s.heat>.72?red:gold]]
-.forEach((row,i)=>{var ry=by+H*(.016+i*.037);
-txt(c,row[0],px+14,ry,H*.022,mu,LF);
-txt(c,pc(row[1]),px+bw-14,ry,H*.026,cr,RT);
-bar(c,px+14,ry+H*.015,bw-28,H*.008,row[1],row[2]);
-if(i===2)for(var q=0;q<5;q++){var cx2=px+bw*.34+q*15,cy2=ry-6,ok=q+1<=row[1]*5;
+['CARGO',s.cargo,s.cargo<.5?red:mg]]
+.forEach((row,i)=>{var ry=by+H*(.03+i*.06);
+txt(c,row[0],px+14,ry,H*.032,mu,LF);
+txt(c,pc(row[1]),px+bw-14,ry,H*.04,cr,RT);
+bar(c,px+14,ry+H*.024,bw-28,H*.014,row[1],row[2]);
+if(i===2)for(var q=0;q<5;q++){var cx2=px+bw*.5+q*15,cy2=ry-6,ok=q+1<=row[1]*5;
 fs(c,ok?gold:am(.3));fr(c,cx2,cy2,12,12);
 LW(c,1.6);ss(c,ok?'#7a4a00':mg);c.strokeRect(cx2,cy2,12,12);
 txt(c,ok?'✓':'×',cx2+6,cy2+6,11,ok?'#7a4a00':mg)}});var rx=W-px-bw;pn(c,rx,by,bw,H*.185,14);

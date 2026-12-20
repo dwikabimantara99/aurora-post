@@ -1,4 +1,4 @@
-//systems AP_SYSTEMS: 72 missions, daily, medals/ranks, ghost replay, rival board, wallet/upgrades, save
+//systems AP_SYSTEMS: 72 missions, daily, 1,121 medals, 23,040 rival times, ghost replay, rival board, wallet/upgrades, save
 (()=>{var root=globalThis,{abs,cos,floor,imul,max,min,pow,round:rd,sin,sqrt}=Math,clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v,pad2=n=>(n<10?'0':'')+n,r1=x=>rd(x*10)/10,r2=x=>rd(x*100)/100,slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-'),find=(a,id)=>a.find(x=>x.id===id),K=Object.keys,J=JSON.stringify,A=Array.isArray,P=JSON.parse,S=String,TY=(v,t)=>typeof v==t,D='aurora-post',W=root.AP_WORLD,
 hashSeed=seed=>{var s=S(seed??D),h=2166136261,i;
 for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=imul(h,16777619)}return h>>>0},
