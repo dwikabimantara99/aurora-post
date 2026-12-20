@@ -1,4 +1,4 @@
-(()=>{var root=typeof window<'u'?window:globalThis,{abs,ceil,cos,floor,imul,max,min,pow,round:rd,sin,sqrt}=Math,WORLD={regions:12,routesPerRegion:24,legsPerRoute:10,routes:288,legs:2880,airfields:48},clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v,pad2=n=>(n<10?'0':'')+n,r1=x=>rd(x*10)/10,r2=x=>rd(x*100)/100,slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-'),find=(a,id)=>a.find(x=>x.id===id),K=Object.keys,J=JSON.stringify,A=Array.isArray,P=JSON.parse,S=String,D='aurora-post',W=root.AP_WORLD,
+(()=>{var root=typeof window<'u'?window:globalThis,{abs,ceil,cos,floor,imul,max,min,pow,round:rd,sin,sqrt}=Math,clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v,pad2=n=>(n<10?'0':'')+n,r1=x=>rd(x*10)/10,r2=x=>rd(x*100)/100,slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-'),find=(a,id)=>a.find(x=>x.id===id),K=Object.keys,J=JSON.stringify,A=Array.isArray,P=JSON.parse,S=String,D='aurora-post',W=root.AP_WORLD,
 hashSeed=seed=>{var s=S(seed??D),h=2166136261,i;
 for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=imul(h,16777619)}return h>>>0},
 makeRng=seed=>{var a=hashSeed(seed)||1,
@@ -32,7 +32,7 @@ weather:rng.pick(WEATHER),night:rng.chance(.35),minRingPct:rng.pick([40,50,60,70
 maxDamage:rng.pick([0,10,20,30]),parFactor:r2(clamp(1.2-diff*.08,.8,1.15)),
 rewardCredits:rd(90*legs*kind[1]*diff),rewardXp:rd(45*legs*kind[1]*diff)})}
 return out},dailyPaid={},loadDaily=()=>{try{var d=P(localStorage.getItem('ap-daily')),td=new Date().toISOString().slice(0,10);
-if(d&&typeof d=='object'&&!A(d))K(d).forEach(k=>{if(k.indexOf(td)>0)dailyPaid[k]=1});
+if(d&&typeof d=='object'&&!A(d))K(d).slice(0,64).forEach(k=>{if(k.length<80&&k.indexOf('daily-'+td+'-')===0)dailyPaid[k]=1});
 K(dailyPaid).forEach(k=>{if(k.indexOf(td)<0)delete dailyPaid[k]})}catch(e){}};loadDaily();
 var contractVerdict=(c,r)=>{loadDaily();
 var fails=[],ld=r.legsDone||0,rp=r.ringPct||0,done=ld>=c.legs,repeat=done&&!!dailyPaid[c.id];if(!done)fails.push('legs '+ld+'/'+c.legs);if(rp<c.minRingPct)fails.push('rings '+rp+'%<'+c.minRingPct+'%');if((r.damage||0)>c.maxDamage)fails.push('damage '+r.damage+'>'+c.maxDamage);if(r.parSec&&r.timeSec>r.parSec*c.parFactor)fails.push('over par');if(repeat)fails.push('daily done');if(done&&!repeat){dailyPaid[c.id]=1;try{localStorage.setItem('ap-daily',J(dailyPaid))}catch(e){}}return{passed:!fails.length,fails,repeat,payout:!done||repeat?0:fails.length?rd(c.rewardCredits*.15):c.rewardCredits}}
@@ -264,6 +264,6 @@ strongLegs=wr.filter(x=>x.warning).length,wT=windReadout({dir:270,kt:20},0);
 var checks=[['campaign',camp.totals.routes===288&&camp.totals.legs===2880&&
 camp.chapters.every(ch=>ch.missions.every(m=>m.rewardCredits>0&&m.rewardXp>0))],['routes',!dup&&K(seen).length===288],['medals',MT===1121],['determ',J(dailyContracts('2026-12-19'))===J(dailyContracts('2026-12-19'))],['weather=flown',J(WEATHER)===J(W.weatherKinds)],['ghost',g.samples.length===21&&ghostAt(g,1).x===800],['ranks/upg',RANKS[11].medals===1121&&UG.length===8],['seasons',cal.length===48&&cal.slice(0,12).every((x,j)=>x.auroraPct>cal[j+24].auroraPct)&&jan>jul],['records',rc.ghosts===23040&&K(rc.champions).length===12],['wind',wT.crossKt===20&&/CRAB LEFT/.test(wT.warning)&&windReadout({dir:90,kt:20},0).crossKt===-20&&windReadout({dir:0,kt:20},0).headKt===20&&driftLegs>strongLegs&&strongLegs>0]].map(c=>({name:c[0],ok:!!c[1]}));
 return{ok:checks.every(c=>c.ok),checks,counts:{regions:12,routes:288,legs:2880,medals:MT,chapters:12,missions:72,achievements:AC.length,ranks:12,seasonalForecasts:cal.length*16,winterStorms:jan,summerStorms:jul,ghostTimes:rc.ghosts,driftLegs,strongDriftLegs:strongLegs}}}
-root.AP_SYSTEMS={WORLD,REGIONS,WEATHER,hashSeed,makeRng,routeId,legId,campaign,campaignProgress,
+root.AP_SYSTEMS={REGIONS,WEATHER,hashSeed,makeRng,routeId,legId,campaign,campaignProgress,
 dailyContracts,contractVerdict,dailyPaid,MEDAL_CATEGORIES:MC,MEDAL_TOTAL:MT,MEDAL_TIERS,createMedalLedger,awardMedal,medalProgress,nextMedal,RANKS,rankFor,xpForFlight,createRecorder,recordSample,finishGhost,encodeGhost,decodeGhost,ghostAt,createBoard,seededRivals,submitScore,ACHIEVEMENTS:AC,evaluateAchievements,CHATTER,chatter,stormSchedule,stormAt,windReadout,UPGRADES:UG,createWallet,earn,spend,flightPayout,buyUpgrade,applyUpgrades,createProfile,serializeProfile,deserializeProfile,records,validate}
 })();

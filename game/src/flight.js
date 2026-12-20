@@ -131,7 +131,7 @@
  var hd=N(ring.heading)?ring.heading*PI/180:s.heading,nx=sn(hd),nz=cs(hd);
  var px=(s._px===undefined?s.pos.x:s._px)-ring.x,py=(s._py===undefined?s.pos.y:s._py)-ry,
  pz=(s._pz===undefined?s.pos.z:s._pz)-ring.z,pa=px*nx+pz*nz,al=dx*nx+dz*nz;
- if(!(pa<0&&al>=0))return;var f=pa/(pa-al),cx=px+(dx-px)*f,cy=py+(dy-py)*f,cz=pz+(dz-pz)*f;
+ if(!((pa<0&&al>=0)||(pa>0&&al<=0)))return;var f=pa/(pa-al),cx=px+(dx-px)*f,cy=py+(dy-py)*f,cz=pz+(dz-pz)*f;
  if(sq(cx*cx+cy*cy+cz*cz)>r*1.15)return;
  var err=BE(s,ring);if(err<=RING_TOL){var perfect=err<=RING_PERFECT;
    var gained=rd(100+60*(1-err/RING_TOL)+(perfect?40:0)+mn(30,s.speed*.3));s.score+=gained;s.ringIndex+=1;
@@ -139,7 +139,7 @@
     ringsLeft:(s.rings?s.rings.length:0)-s.ringIndex})}else{
    var first=s._sh!==s.ringIndex;s._sh=s.ringIndex;var impact=first?5+s.speed*.09:0;
    if(first)dmg(s,impact,'closedRing');s.speed*=.7;
-   s.pos.x=ring.x+cx-nx*r;s.pos.y=ry+cy;s.pos.z=ring.z+cz-nz*r;
+   s.pos.x=ring.x+cx-nx*r*2.5*(pa<0?1:-1);s.pos.y=ry+cy;s.pos.z=ring.z+cz-nz*r*2.5*(pa<0?1:-1);
    s._px=s.pos.x;s._py=s.pos.y;s._pz=s.pos.z;
    s.events.push({type:'ringClosed',index:s.ringIndex,BE:err,tilt:RT(ring),damage:impact})}}
  function CG(s,env){var groundY=df(env.groundY,0);if(typeof env.terrainHeight=='function'){
@@ -176,7 +176,7 @@ inp.roll=C((bd-s.bank)*gain,-1,1);inp.yaw=C(he*.85,-1,1);var pd=C(at2(dy,mx(hori
  inp.throttle=C(.55+(sd-s.speed)*.035+mx(0,pd)*.5,.08,1);return inp}
  function cruiseChunk(s,ring,prev,ac){var ax=ring.x-prev.x,az=ring.z-prev.z,al=sq(ax*ax+az*az)||1;ax/=al;az/=al;
  var dx=ring.x-s.pos.x,dz=ring.z-s.pos.z,along=dx*ax+dz*az;var lat=-dx*az+dz*ax,dy=(ring.y||0)-s.pos.y;
- if(along<1500||ab(lat)>450||ab(dy)>450) return false;if(ab(wrapAngle(at2(dx,dz)-s.heading))>.55) return false;
+ if(s.fuel<=0||along<1500||ab(lat)>450||ab(dy)>450) return false;if(ab(wrapAngle(at2(dx,dz)-s.heading))>.55) return false;
  var chunk=mn(along-1250,6000),spd=mn(ac.cruiseSpeed,78);var dt=chunk/mx(18,spd+s.windVec.x*ax+s.windVec.z*az);
  s.pos.x+=ax*chunk;s.pos.z+=az*chunk;s.pos.y+=dy*chunk/along;s.heading=at2(ax,az);s.bank=RT(ring)*.6;s.pitch=C(at2(dy,along),-.3,.3);
  s.speed=spd;s.throttle=.62;s.time+=dt;s.altitude=s.pos.y;var vr=spd/ac.cruiseSpeed;
