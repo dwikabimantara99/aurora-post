@@ -1,24 +1,8 @@
-// Aurora Post entry builder.
-//
-// The game itself lives under game/ as plain static files: an
-// index.html that opens offline in a desktop browser, the flight
-// model, the procedural world of twelve regions and forty-eight
-// airfields, the renderer, the systems layer and the audio engine.
-// Four screenshots under screenshots/ show the chase view, the
-// cockpit on final approach, the route map with the campaign
-// passport, and the results board after a leg.
-//
-// This builder stages both folders into the output directory,
-// then asks the vendored kit helper to describe the staging as
-// dossier.json under the competition caps. The game packs in
-// the systems its screenshots show: 2880 autopilot-checked legs,
-// 25057 aurora rings, a ghost rival on every leg, and 1121 medals.
-//
-// Staging is a plain recursive copy. Symbolic links and anything
-// that is neither a file nor a directory abort the build, because
-// the dossier must describe exactly the bytes that ship. Stale
-// output from an earlier build is removed first so a renamed file
-// can never linger in the staging and inflate the counts.
+// Aurora Post entry builder: stages game/ + screenshots/ (2880
+// autopilot-checked legs, 25057 rings, ghost rival every leg,
+// 1121 medals), then the vendored kit writes dossier.json under
+// the competition caps. Symlinks and non-files abort the build;
+// stale output is removed first so counts describe shipped bytes.
 import {
   cpSync,
   existsSync,
