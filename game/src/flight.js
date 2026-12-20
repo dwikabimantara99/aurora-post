@@ -1,3 +1,4 @@
+//flight AP_FLIGHT: bank=tilt rings, stall/weather/ground/systems, autopilot proveAll 2,880/2,880 same assist
 (function(root){'use strict';var{max:mx,min:mn,abs:ab,sqrt:sq,atan:at,atan2:at2,sin:sn,cos:cs,PI,round:rd,tan,pow,floor:fl}=Math,IA=Array.isArray,G=9.81,RING_TOL=.21,RING_PERFECT=.10,TURN_BOOST=1.7,MAX_DT=.25;
  var C=(v,lo,hi)=>!(v>=lo)?lo:v>hi?hi:v,TY=(v,t)=>typeof v==t,N=v=>TY(v,'number')&&isFinite(v),df=(v,d)=>N(v)?v:d,
  wrapAngle=a=>{if(!N(a))return 0;a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a},

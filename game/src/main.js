@@ -1,3 +1,4 @@
+//main AP_GAME: state/input/save recovery, launch/finish flow, background proof scheduler
 (function(){
 "use strict";
 var canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),
@@ -10,9 +11,9 @@ var rawAudio=audio;audio={};
 audio[k]=typeof v==="function"?function(){try{return v.apply(rawAudio,arguments)}
 catch(e){return false}}:()=>false});
 try{var rawSave=LS.getItem(K1),okSave=s=>{try{return JSON.parse(s).v===1}catch(e){return false}};
-if(okSave(rawSave)){pf=sys.deserializeProfile(rawSave);
-try{LS.setItem(K1+".bak",rawSave)}catch(e){}}
-else{var bakSave=LS.getItem(K1+".bak");
+if(okSave(rawSave)){try{pf=sys.deserializeProfile(rawSave);
+LS.setItem(K1+".bak",rawSave)}catch(e){pf=null}}
+if(!pf){var bakSave=LS.getItem(K1+".bak");
 if(okSave(bakSave))pf=sys.deserializeProfile(bakSave)}}catch(e){}
 if(!pf)pf=sys.createProfile("aurora");
 var evictN=0;
@@ -44,7 +45,7 @@ if(np.wallet.spent>pf.wallet.spent)pf.wallet.credits=np.wallet.credits;
 mx(pf.wallet.upgrades,np.wallet.upgrades);mx(pf.stats,np.stats);
 Object.keys(np.board.boards).forEach(k=>{var a=pf.board.boards[k],b=np.board.boards[k];
 if(b&&b[0]&&(!a||!a[0]||b[0].score>a[0].score))pf.board.boards[k]=b});
-if(np.dc&&(!pf.dc||np.dc.day>pf.dc.day||np.dc.legs.length>(pf.dc.legs||[]).length))pf.dc=np.dc;
+if(np.dc&&(!pf.dc||np.dc.day>pf.dc.day||(np.dc.day===pf.dc.day&&np.dc.id===pf.dc.id&&np.dc.legs.length>(pf.dc.legs||[]).length)))pf.dc=np.dc;
 pf=sys.deserializeProfile(sys.serializeProfile(pf))}catch(e){}}
 function rankName(){return sys.rankFor(pf.medals.count,pf.xp).rank.name}
 function upNext(){var nx=null;sys.UPGRADES.forEach(u=>{var t=pf.wallet.upgrades[u.id]||0;
@@ -60,7 +61,7 @@ function refreshDaily(){var day=new Date().toISOString().slice(0,10);if(sys.load
 refreshDaily();
 addEventListener("storage",e=>{
 if(e.key===K1&&e.newValue&&sc!=="fly"&&sc!=="cockpit"&&sc!=="results"){try{
-var np=sys.deserializeProfile(e.newValue);if(np)pf=np}catch(x){}}
+if(JSON.parse(e.newValue).v===1)pf=sys.deserializeProfile(e.newValue)}catch(x){}}
 if(e.key==="ap-daily")refreshDaily()});
 var sc="menu",prev=[],paused=false,tab=0,keys={},mouse={x:W/2,y:H/2,down:false},
 legIndex=0,aircraftIndex=0,proof=null,st=null,result=null,
@@ -363,7 +364,7 @@ ctx.font="700 54px system-ui,sans-serif";ctx.fillText("PAUSED — P resume · in
 on("keydown",e=>{var C=e.code,inF=fly();
 if(e.ctrlKey||e.metaKey||e.altKey)return;
 if(paused&&C!=="KeyP"&&C!=="Escape")return;
-if(e.repeat)return;keys[C]=true;audio.unlock();
+keys[C]=true;if(e.repeat)return;audio.unlock();
 if(/^(Space|Arrow|Page)/.test(C))e.preventDefault();
 if(C==="Enter"&&(sc==="menu"||sc==="results"))launch();
 else if(C==="KeyC"&&inF)sc=sc==="cockpit"?"fly":"cockpit";
@@ -431,8 +432,7 @@ if(fly()||sc==="results"||document.hidden||frameDt>50)return;
 if(!almWarm){almWarm=true;data.almanac();return}
 if(!proof)proof={legs:2880,passed:0,failed:0};
 var legs=world.legs||[],t0=tm();
-var proofSteps=0;
-while(proofIdx<legs.length&&proofSteps++<12&&tm()<t0+8){
+while(proofIdx<legs.length&&tm()<t0+5){
 var res=flight.proveAttempt(legs[proofIdx],proofTry);
 if(res.ok||++proofTry>=flight.proveAttempts){
 if(res.ok)proof.passed++;else proof.failed++;

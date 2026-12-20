@@ -1,3 +1,4 @@
+//audio AP_AUDIO: procedural WebAudio engine/wind/adaptive music/radio/alarms, zero audio assets
 (()=>{var AC=window.AudioContext||window.webkitAudioContext,x=0,A,CP,VB,VI,NF,EN=0,MU=false,RS=0,WS=0,ML=-1,IN=.25,STr=0,NB=0,BI=0,PS=0,BAR=3.6,CB=0,LR=-9,LA=-1,AO=0,AF=0,SI='sine',TR='triangle',LP='lowpass',SQ='square',BP='bandpass',
 CH=[[73,110,147,185,220,277],[62,93,123,147,185,247],
 [49,98,123,147,185,220],[55,110,123,165,220,247]],

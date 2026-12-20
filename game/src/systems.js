@@ -1,3 +1,4 @@
+//systems AP_SYSTEMS: 72 missions, daily, medals/ranks, ghost replay, rival board, wallet/upgrades, save
 (()=>{var root=typeof window<'u'?window:globalThis,{abs,cos,floor,imul,max,min,pow,round:rd,sin,sqrt}=Math,clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v,pad2=n=>(n<10?'0':'')+n,r1=x=>rd(x*10)/10,r2=x=>rd(x*100)/100,slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-'),find=(a,id)=>a.find(x=>x.id===id),K=Object.keys,J=JSON.stringify,A=Array.isArray,P=JSON.parse,S=String,TY=(v,t)=>typeof v==t,D='aurora-post',W=root.AP_WORLD,
 hashSeed=seed=>{var s=S(seed??D),h=2166136261,i;
 for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=imul(h,16777619)}return h>>>0},
@@ -71,9 +72,8 @@ finishGhost=(rec,meta)=>{meta=meta||{};
 return{v:1,route:rec.route,pilot:meta.pilot||'You',aircraft:meta.aircraft||null,
 timeSec:meta.timeSec??(rec.samples.length?rec.samples[rec.samples.length-1][0]:0),
 score:meta.score||0,hz:rec.hz,samples:rec.samples.slice()}},
-encodeGhost=g=>{var prev=[0,0,0],
-src=g.samples.length>900?g.samples.filter((s,i)=>i%2===0||
-i===g.samples.length-1):g.samples;
+encodeGhost=g=>{var prev=[0,0,0],src=g.samples;
+while(src.length>900)src=src.filter((s,i)=>i%2===0||i===src.length-1);
 return J({v:1,route:g.route,pilot:S(g.pilot||'You').slice(0,24),savedAt:Date.now(),timeSec:g.timeSec,
 score:g.score,hz:g.hz,d:src.map(s=>{
 var d=[s[0],s[1]-prev[0],s[2]-prev[1],s[3]-prev[2],...s.slice(4)];
@@ -189,7 +189,7 @@ K(q).forEach(k=>{if(!Object.hasOwn(q0,k))delete q[k]});
 [q.wallet,q.stats,q.board,q.medals].forEach((o,i)=>{var t=[q0.wallet,q0.stats,q0.board,q0.medals][i];
 if(o&&TY(o,'object'))K(o).forEach(k=>{if(!Object.hasOwn(t,k))delete o[k]})});
 K(q.achievements).forEach(k=>{if(!q.achievements[k])delete q.achievements[k]});
-if(!_dv){var li={},w2={},t2={},f2={},x2={};
+if(!_dv){var li=Object.create(null),w2=Object.create(null),t2=Object.create(null),f2=Object.create(null),x2=Object.create(null);
 W.legs.forEach(l=>{li[l.id]=l;w2[l.weather+':'+l.region]=1;x2[l.weather]=1;
 l.rings.forEach(r=>t2[rd(r.tilt/10)*10+':'+l.region]=1)});
 W.airfields.forEach(f=>f2[f.id]=1);_dv=[li,w2,t2,f2,x2]}
@@ -215,9 +215,9 @@ bd[k]=a.filter(x=>O(x)===x&&!x.rival).slice(0,1).map(x=>({pilot:S(x.pilot||'YOU'
 score:min(legIds[k].rings.length*300+650,N(x.score,0)),
 timeSec:min(3600,max(legIds[k].par*.22,N(x.timeSec,0))),
 ringsPct:min(100,max(0,N(x.ringsPct,0)))}))});
-var perCat={},routes={};for(var a=288;a--;)routes[routeId(a/24|0,a%24)]=1;
+var perCat={},routes=Object.create(null);for(var a=288;a--;)routes[routeId(a/24|0,a%24)]=1;
 m.points=0;
-var regs={},acs={};REGIONS.forEach(r=>regs[slug(r[0])]=1);
+var regs=Object.create(null),acs=Object.create(null);REGIONS.forEach(r=>regs[slug(r[0])]=1);
 root.AP_DATA.aircraft.forEach(x=>acs[x.id]=1);
 K(m.earned).forEach(k=>{var cat=MC.find(c=>k.startsWith(c.id+':')),sf=cat?k.slice(cat.id.length+1):'',pt=sf.split(':'),
 okM=cat&&(cat.id[0]=='r'?routes[sf]:cat.id=='weather-region'?wr[sf]:
