@@ -54,7 +54,7 @@ ringScale:st.ringScale?min(st.ringScale,.17):void 0,
 ghostNow:st.ghostNow||null,pos,
 stallKt:ac.stallSpeed?ac.stallSpeed*1.944:45,
 gLoad:st.loadFactor||1,stalled:!!st.stalled,
-sys:'FLAP '+num(st.flap,0).toFixed(1)+' GEAR '+(st.gear>.8?'DOWN':st.gear>.05?'TRANSIT':'UP')+' TRIM '+(st.trim>0?'+':'')+R(num(st.trim,0)*100)+'% ICE '+R(num(st.ice,0)*100)+'%'+(st.tier?' TIER '+st.tier.tier+'·'+st.tier.score:'')+(st.cell?' CELL S'+st.cell.sev+' '+(st.cell.d/1000).toFixed(1)+'KM':'')}}
+sys:'FLAP '+num(st.flap,0).toFixed(1)+' GEAR '+(st.gear>.8?'DOWN':st.gear>.05?'MOVING':'UP')+' TRIM '+(st.trim>0?'+':'')+R(num(st.trim,0)*100)+'% ICE '+R(num(st.ice,0)*100)+'%'+(st.tier?' TIER '+st.tier.tier+'·'+st.tier.score:'')+(st.cell?' CELL S'+st.cell.sev+' '+(st.cell.d/1000).toFixed(1)+'KM':'')}}
 function alignedOf(s){return s.aligned!==void 0?!!s.aligned:
 abs(s.bank-s.tilt)<=11.8}
 function ringOff(s,W){if(!s.nav)return 0
@@ -228,7 +228,7 @@ function readout(c,x,y,w,h,label,value,unit,accent){
 pn(c,x,y,w,h,14);fs(c,accent);fr(c,x,y+10,5,h-20);
 txt(c,label,x+16,y+h*.24,h*.24,mu,LF);txt(c,value,x+16,y+h*.66,h*.52,cr,LF);
 txt(c,unit,x+22+w9(c,h*.52,value),y+h*.72,h*.26,accent,LF)}
-function sysStrip(c,W,H,s,y){if(!s.sys)return;var w=min(w9(c,H*.024,s.sys)+36,W*.8);pn(c,W/2-w/2,y,w,H*.042,9);tf(c,s.sys,W/2,y+H*.021,H*.024,w-28,aqua)}
+function sysStrip(c,W,H,s,y){if(s.sys){var w=min(w9(c,H*.024,s.sys)+36,W*.8);pn(c,W/2-w/2,y,w,H*.042,9);tf(c,s.sys,W/2,y+H*.021,H*.024,w,aqua)}}
 function drawChase(c,W,H,state,world){if(!(W>=1&&H>=1))return;var s=sView(state),t=s.time,hor=H*.545,al=alignedOf(s);
 sky(c,W,H,t,hor,s.weather,s.pal);SV(c);TR(c,clamp(s.bank,-50,50)*W*.0016,clamp(s.pitch,-20,20)*H*.0022);
 terrC(c,W,H,t,hor,s.heading,s.ringsTotal>0&&s.ringIndex>=s.ringsTotal-1?0:-1,s.pal);RS(c);
