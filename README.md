@@ -17,10 +17,11 @@ the ring's plane inside a mouth 1.15× its drawn radius, bank
 within ±12° of tilt (raw bank, no filter). Miss the tilt and the
 ring stays shut: hitting it damages hull and cracks cargo. **Threading the final ring
 ends the leg in a successful delivery immediately — there is no
-landing or rollout to fly afterwards.** Hull gone, or landed with
-empty fuel, and the leg fails. The first two rings of each leg are
-warm-up: 1.5x bank tolerance on rings 1-2 (ring 1 also a
-1.45x wider mouth), labelled WARM-UP in flight.
+landing or rollout to fly afterwards.** Hull gone, or stopped on
+the ground over 2s, and the leg fails. The first two rings are
+warm-up: tilt halved then 3/4, 1.5x bank tolerance, ring-1 mouth
+1.67x world radius, labelled WARM-UP; the autopilot proof flies
+the unsoftened rings.
 
 ## The numbers are measured, not asserted
 
@@ -70,7 +71,7 @@ warm-up: 1.5x bank tolerance on rings 1-2 (ring 1 also a
   region, 6 missions each, stamps on the world map); finishing
   any leg of a mission's routes stamps that mission once and
   pays its reward (46,053 cr + 29,160 XP across all 72) —
-  full if the leg meets the mission terms (ring %, damage cap,
+  full if the leg meets the mission terms (ring accuracy, damage cap,
   par factor, shown on the menu leg line), 15% once if terms
   are missed (that locks the stamp), nothing on a repeat. Cargo/weather on a mission
   are flavour, not terms. Aircraft unlock by medal count; a
@@ -78,13 +79,13 @@ warm-up: 1.5x bank tolerance on rings 1-2 (ring 1 also a
   previous chapter (chapter 1 and the trainer start open).
   Daily contracts snapshot one route per UTC date (unlocking a
   chapter never swaps it), count distinct finished legs of that
-  route, judge ring%/damage/par on the final leg, and pay once
+  route, judge ring accuracy/damage/par on the final leg, and pay once
   per date.
 - **Storm fronts on the map** — the day's seeded schedule badges
-  regions with severity, hours (UTC), wind and payout multiplier;
+  regions with severity, wind and payout multiplier;
   a front active now is LIVE. Launching under a LIVE front flies
-  the leg as storm weather at the front's wind and pays that
-  multiplier on the whole gross; storm weather alone ×1.5.
+  the leg as storm weather, wind floored at the front's speed, and
+  pays max(front multiplier, storm ×1.5) on the whole gross.
 - **Payout, achievements, upgrades** — every delivery pays credits
   (gross minus repairs; re-flying a leg you already completed
   pays half credits and half XP, labelled REPEAT 50%) into your
