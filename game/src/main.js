@@ -11,7 +11,7 @@ catch(e){return false}}:v})}
 try{pf=sys?sys.deserializeProfile(localStorage.getItem("aurora-post-v1")):null}catch(e){}
 if(sys&&!pf)pf=sys.createProfile("aurora");
 function save(){try{if(pf)localStorage.setItem("aurora-post-v1",sys.serializeProfile(pf));return true}catch(e){return false}}
-function saveGhost(key,payload){ /* quota: evict ghosts, retry once */
+function saveGhost(key,payload){
 try{localStorage.setItem(key,payload);return true}catch(e){}
 try{for(var i=localStorage.length-1;i>=0;i--){var k=localStorage.key(i);
 if(k&&k.indexOf("ap-g:")===0&&k!==key)localStorage.removeItem(k)}
@@ -36,13 +36,13 @@ var total=legs().length||2880,idx=((legIndex%total)+total)%total,
 ch=p.chapters[M.min(11,M.floor(idx/240))];
 return ch&&!ch.unlocked?ch.reason:null}
 var maxRi=0,dc0=null,dcDay="";
-function refreshDaily(){ /* midnight rollover */
+function refreshDaily(){
 var day=new Date().toISOString().slice(0,10);if(day===dcDay&&dc0)return;
 dcDay=day;maxRi=0;var pp=passport();
 if(pp)pp.chapters.forEach((ch,i)=>{if(ch.unlocked)maxRi=i});
 dc0=sys?sys.dailyContracts(day,1,maxRi)[0]:null}
 refreshDaily();
-addEventListener("storage",e=>{ /* multi-tab adopt */
+addEventListener("storage",e=>{
 if(e.key==="aurora-post-v1"&&e.newValue){try{
 var np=sys.deserializeProfile(e.newValue);if(np)pf=np}catch(x){}}
 if(e.key==="ap-daily")dcDay="",refreshDaily()});
@@ -176,8 +176,9 @@ daily:dc?dc.title.split(" — ")[0]+" · "+dc.route+" "+di.progress+"/"+dc.legs+
 (cv&&cv.paid?" · +"+cv.paid+" CR PAID"+(cv.passed?"":" (15%: "+cv.fails.join(", ")+")"):
 cv&&cv.repeat?" · DONE TODAY +0 CR":""):null,
 pilotRank:rankName()};
-sc="results";paused=false;save(); /* profile first */
+sc="results";paused=false;var saved=save();
 if(ghostPayload)result.ghostSaved=saveGhost(ghostPayload[0],ghostPayload[1])?ghostPayload[2]:-1;
+if(!saved)save();
 if(audio){audio.setEngine&&audio.setEngine(0,0);audio.alarm&&audio.alarm(false);
 if(ok)audio.victory&&audio.victory();else audio.alarm&&audio.alarm()}
 }
@@ -349,13 +350,15 @@ legIndex+=C==="PageDown"?100:C==="PageUp"?-100:C==="ArrowDown"?1:-1
 });
 addEventListener("keyup",e=>keys[e.code]=false);
 addEventListener("blur",()=>{keys={};mouse.down=false;
-if(sc==="fly"||sc==="cockpit")paused=true});
+if(st&&sc!=="menu"&&sc!=="results")paused=true});
 var trackMouse=e=>{var r=canvas.getBoundingClientRect();
 mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height};
 canvas.addEventListener("mousemove",trackMouse);
 canvas.addEventListener("pointermove",trackMouse);
-canvas.addEventListener("pointerdown",()=>{if(paused)return;mouse.down=true;if(audio)audio.unlock&&audio.unlock();
-if(sc==="menu"||sc==="results")launch()});
+canvas.addEventListener("pointerdown",()=>{if(paused){paused=false;return}
+if(audio)audio.unlock&&audio.unlock();
+if(sc==="menu"||sc==="results")launch();
+mouse.down=sc==="fly"||sc==="cockpit"});
 ["pointerup","pointercancel","mouseup"].forEach(t=>addEventListener(t,()=>mouse.down=false));window.AP_GAME={launch,finish,passport,legLock,setScreen(s){sc=s},screen(){return sc},
 state(){var s=st||demoState();
 s.medalHunter=sys&&pf?sys.nextMedal(pf.medals):null;

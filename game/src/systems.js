@@ -118,7 +118,10 @@ list=B[e0.route]=seededRivals(board,e0.route,e0.parSec,e0.rings)
 .concat((list||[]).filter(e=>!e.rival));
 var e={pilot:e0.pilot||'You',route:e0.route,rival:false,timeSec:rd(e0.timeSec||0),
 score:rd(e0.score||0),ringsPct:clamp(e0.ringsPct||0,0,100)};
-list=list.filter(x=>x.rival);B[e0.route]=list;
+var best=list.filter(x=>!x.rival).sort(byScore)[0];
+list=list.filter(x=>x.rival);
+if(best&&best.score>e.score)list.push(best);
+B[e0.route]=list;
 list.push(e);list.sort(byScore);B[e0.route]=list=list.slice(0,50);
 var rank=list.indexOf(e);
 return{rank:rank<0?null:rank+1,of:list.length,entry:e,top:list.slice(0,10)}},
@@ -211,14 +214,18 @@ serializeProfile=p=>J(p,(k,v)=>k=='boards'?Object.fromEntries(K(v).map(r=>[r,
 v[r].filter(e=>!e.rival)])):v), /* rivals never persist */
 deserializeProfile=str=>{var p=typeof str=='string'?P(str):str,
 O=x=>x&&typeof x=='object'&&!A(x)?x:{},
-N=(x,d)=>typeof x=='number'&&isFinite(x)?max(0,x):d,
+N=(x,d)=>typeof x=='number'&&isFinite(x)?min(1e7,max(0,x)):d,
 F=(a,b)=>{if(O(a)===a){if(O(b)!==b)return a;
 K(a).forEach(k=>b[k]=F(a[k],b[k]));return b}
 return typeof a=='number'?N(b,a):typeof b=='string'&&b?b:a};
 if(O(p)!==p||p.v!==1)throw Error('bad save');
 var q=F(createProfile(p.seed,typeof p.name=='string'?p.name:0),p),u=q.wallet.upgrades,bd=q.board.boards,m=q.medals;
+q.name=S(q.name).slice(0,40);
+K(q).forEach(k=>{if(!'v,seed,name,wallet,medals,xp,missionsDone,achievements,board,stats,dc'.split(',').includes(k))delete q[k]});
+q.dc=O(q.dc)===q.dc&&typeof q.dc.id=='string'?
+{id:q.dc.id.slice(0,10),n:min(99,floor(N(q.dc.n,0)))}:void 0;
 K(u).forEach(k=>u[k]=min(5,floor(N(u[k],0))));
-K(bd).forEach(k=>{var a=bd[k];bd[k]=A(a)?a.filter(x=>O(x)===x).map(x=>(x.score=N(x.score,0),x.timeSec=N(x.timeSec,0),x)):void 0});
+K(bd).forEach(k=>{var a=bd[k];bd[k]=A(a)?a.filter(x=>O(x)===x&&!x.rival).slice(0,50).map(x=>(x.score=N(x.score,0),x.timeSec=N(x.timeSec,0),x)):void 0});
 var perCat={};
 K(m.earned).forEach(k=>{var cat=MC.find(c=>k.startsWith(c.id+':'));
 if(!m.earned[k]||!cat||(perCat[cat.id]=(perCat[cat.id]||0)+1)>cat.count)

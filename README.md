@@ -59,7 +59,7 @@ WARM-UP in flight.
 - **Campaign passport** — 72 missions in 12 chapters (one per
   region, 6 missions each, stamps on the world map); finishing
   any leg of a mission's routes stamps that mission once and
-  pays its reward (46,053 cr + 29,160 XP across all 72) —
+  pays its reward (46,014 cr + 29,160 XP across all 72) —
   full if the leg meets the mission terms (ring %, damage cap,
   par factor, shown on the menu leg line), 15% if terms are
   missed, nothing on a repeat stamp. Cargo/weather on a mission
