@@ -5,9 +5,10 @@ bank matches the current's tilt. Miss the tilt and the ring stays
 shut — hitting it cracks your cargo. Thread the final ring and the
 mail is delivered instantly: no landing, no rollout. Proof,
 measured: 2,880 autopilot-checked legs (2,880/2,880) · 48 airfields in
-12 regions · 25,057 rings · 1,121 medals · 276,480 ghost races
-(2,880 legs × 12 aircraft × 8 seeded rivals, every combination
-flyable).
+12 regions · 25,057 rings · 1,121 medals · 23,040 seeded rival
+times · 276,480 leg×aircraft×rival ghost matchups (2,880 legs ×
+12 aircraft × 8 rivals; fleet coarse autopilot passes
+34,559/34,560 leg-aircraft pairs).
 
 Ride the river of light over twelve regions, match the
 tilt of the current with your bank, and every ring on the leg

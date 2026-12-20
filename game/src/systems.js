@@ -202,7 +202,8 @@ canon=cc.id===c.id&&cc.legs===c.legs&&cc.rewardCredits===c.rewardCredits&&
 cc.rewardXp===c.rewardXp&&cc.minRingPct===c.minRingPct&&cc.maxDamage===c.maxDamage&&
 cc.parFactor===c.parFactor}if(!canon)return void 0;
 var legs=A(d.legs)?[...new Set(d.legs.filter(x=>legIds[x]&&x.indexOf(c.route+'-')===0))].slice(0,10):[];
-return{day:d.day,id:c.id,n:legs.length,legs,c:{id:c.id,kind:S(c.kind).slice(0,24),
+return{day:d.day,id:c.id,n:legs.length,legs,
+done:d.done===d.day?d.done:void 0,c:{id:c.id,kind:S(c.kind).slice(0,24),
 title:S(c.title).slice(0,64),region:S(c.region).slice(0,32),route:c.route,
 legs:min(10,max(1,floor(N(c.legs,3)))),cargo:S(c.cargo).slice(0,24),
 weather:S(c.weather).slice(0,24),night:!!c.night,

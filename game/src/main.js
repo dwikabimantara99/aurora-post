@@ -316,7 +316,7 @@ mt((c.legs||2880).toLocaleString("en-US")+" LEGS · "+(c.airfields||48)+" AIRFIE
 mt((proof&&proof.passed>=2880?"AUTOPILOT-CHECKED 2,880/2,880":
 "AUTOPILOT CHECKING LEGS "+(proof?proof.passed+proof.failed:0)+"/2,880")+
 " · 25,057 RINGS · GHOST RIVAL EVERY LEG",300,24,"#8ff5c8");
-if(dc0){var dn=sys.dailyPaid[dc0.id.slice(6,16)],dp=dn?dc0.legs:pf.dc&&pf.dc.id===dc0.id?pf.dc.n:0,
+if(dc0){var dn=sys.dailyPaid[dc0.id.slice(6,16)]||(pf.dc&&pf.dc.done===dc0.id.slice(6,16)),dp=dn?dc0.legs:pf.dc&&pf.dc.id===dc0.id?pf.dc.n:0,
 dct="DAILY CONTRACT: "+dc0.title+" · "+dp+"/"+dc0.legs+" legs · "+
 (dn?"DONE TODAY · +0 CR REPEAT":dc0.rewardCredits+" cr ("+M.round(dc0.rewardCredits*.15)+" once if terms missed, locks today)")+
 " · RANK "+rankName()+" · PASSPORT "+(passport()||{}).done+"/72";
