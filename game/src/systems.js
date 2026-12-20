@@ -72,9 +72,11 @@ finishGhost=(rec,meta)=>{meta=meta||{};
 return{v:1,route:rec.route,pilot:meta.pilot||'You',aircraft:meta.aircraft||null,
 timeSec:meta.timeSec??(rec.samples.length?rec.samples[rec.samples.length-1][0]:0),
 score:meta.score||0,hz:rec.hz,samples:rec.samples.slice()}},
-encodeGhost=g=>{var prev=[0,0,0];
+encodeGhost=g=>{var prev=[0,0,0],
+src=g.samples.length>900?g.samples.filter((s,i)=>i%2===0||
+i===g.samples.length-1):g.samples;
 return J({v:1,route:g.route,pilot:S(g.pilot||'You').slice(0,24),savedAt:Date.now(),timeSec:g.timeSec,
-score:g.score,hz:g.hz,d:g.samples.map(s=>{
+score:g.score,hz:g.hz,d:src.map(s=>{
 var d=[s[0],s[1]-prev[0],s[2]-prev[1],s[3]-prev[2],...s.slice(4)];
 prev=[s[1],s[2],s[3]];return d})})},
 decodeGhost=str=>{if(TY(str,'string')&&str.length>160000)throw Error('ghost');
