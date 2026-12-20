@@ -18,7 +18,7 @@
    if(r[0].test(kind)){p.gust=r[1];p.turbulence=r[2];p.dragMul=r[3];break}}
  var ex={'crystal-calm':.05,'aurora-clear':.12,'high-cirrus':.2,drizzle:.22,
  'rime-fog':.15,katabatic:.65,'dust-haze':.4,'solar-storm':.3}[kind];
- if(ex!==undefined)p.turbulence=ex;
+ if(ex!==void 0)p.turbulence=ex;
  if(gust!==null) p.gust=gust;if(turb!==null) p.turbulence=turb; return p}
  function NW(wind,profile){var x=0,z=0;if(N(wind)) x=wind;else if(wind&&TY(wind,'object')){
    if(N(wind.x)||N(wind.z)){x=N(wind.x)?wind.x:0;z=N(wind.z)?wind.z:0}
@@ -128,7 +128,7 @@ inp.roll=C((bd-s.bank)*gain,-1,1);delete inp.yaw;var pd=C(at2(dy,mx(horiz,45)),-
    if(r2.ok){r2.ok=false;r2.fallbackAircraft=fleet[i].name;r2.reason='fallback-only';return r2}}
  return r2}
  function collectLegs(world,noGenerate){var out=[],seen={};function add(leg){if(!leg||!IA(leg.rings)) return;
-   if(leg.id!==undefined){if(seen[leg.id]) return;seen[leg.id]=1}out.push(leg)}if(!world) return out;
+   if(leg.id!==void 0){if(seen[leg.id]) return;seen[leg.id]=1}out.push(leg)}if(!world) return out;
  if(IA(world.legs)) world.legs.forEach(add);var routes=IA(world.routes)?world.routes:[];
  if(!routes.length&&!noGenerate&&TY(world.generate,'function')){try{world.generate(world.seed)}catch(e){try{world.generate()}catch(e2){}}
    routes=IA(world.routes)?world.routes:[];if(IA(world.legs)) world.legs.forEach(add)}
@@ -136,7 +136,7 @@ inp.roll=C((bd-s.bank)*gain,-1,1);delete inp.yaw;var pd=C(at2(dy,mx(horiz,45)),-
    (route.legs||[]).forEach(entry=>{if(entry&&IA(entry.rings)) add(entry);else if(TY(world.legById,'function')){
      var l=world.legById(entry&&TY(entry,'object')?entry.id:entry);if(l) add(l)}})});
  return out}function RL(obj,world){if(!obj) return null;if(IA(obj.rings)) return obj;
- var id=TY(obj,'object')?obj.id:obj;if(world&&id!==undefined){if(TY(world.legById,'function')){var l=world.legById(id);if(l) return l}
+ var id=TY(obj,'object')?obj.id:obj;if(world&&id!==void 0){if(TY(world.legById,'function')){var l=world.legById(id);if(l) return l}
    var legs=collectLegs(world,true);for(var i=0;i<legs.length;i++) if(legs[i].id===id) return legs[i]}
  return null}function LR(route,world){if(!route) return[];if(IA(route))
    return route.map(e=>RL(e,world)).filter(Boolean);if(IA(route.rings)) return[route];if(IA(route.legs))

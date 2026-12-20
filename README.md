@@ -110,9 +110,9 @@ WARM-UP in flight.
   25,057 rings) — honestly, in a reference aircraft with retries:
   a leg that fails coarse is re-flown finer and at other speed
   scales; a pass borrowed from another aircraft never counts.
-  In fact the coarse attempt alone passes all 2,880 legs and
-  every metre is stepped through the flight model (ring gaps
-  are under the cruise-chunk threshold, so no chunking occurs).
+  Measured in QA, the coarse attempt alone passes all 2,880
+  legs; ring gaps in the shipped world stay under the
+  cruise-chunk threshold, so proof stepping is not chunked.
   Per-aircraft variance is measured, not hidden: one coarse
   autopilot attempt per leg-aircraft (dtFar .13/dtNear 1/18,
   no retries, base aircraft, completion not cleanliness —
