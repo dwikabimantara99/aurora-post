@@ -68,8 +68,10 @@ WARM-UP in flight.
   are flavour, not terms. Aircraft unlock by medal count; a
   chapter needs its medal count plus 4 stamped missions in the
   previous chapter (chapter 1 and the trainer start open).
-  Daily contracts count finished legs of the
-  contract route and judge ring%/damage/par on the final leg.
+  Daily contracts snapshot one route per UTC date (unlocking a
+  chapter never swaps it), count distinct finished legs of that
+  route, judge ring%/damage/par on the final leg, and pay once
+  per date.
 - **Storm fronts on the map** — the day's seeded schedule badges
   regions with severity, hours (UTC), wind and payout multiplier;
   a front active now is LIVE. Launching under a LIVE front flies

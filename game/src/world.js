@@ -79,19 +79,19 @@ var WK=['clear','fair','overcast','rain','snow','fog','storm','aurora'],WX={};
 ].forEach(w=>WX[w[0]]={label:w[1],visKm:w[2],turbulence:w[3],precip:w[4],
 icing:w[5],ringFactor:w[6],cloudBase:[w[7],w[8]]});
 var DF=[
- ['Vesperine Tundra','tundra','subpolar',180,260,.15,.10,30000,-20,-14,315,14,-6,'packed gravel',[18,22,20,6,18,10,3,3],['#8fa3a8','#7ef0c9','#16283d'],['whiteout drift','caribou on strip','frost heave'],'Fly when light leans.'],
- ['Kallovar Fjords','fjord coast','maritime',60,780,.75,0,22000,0,10,250,18,3,'shore gravel',[10,18,24,22,8,12,5,1],['#4d6b74','#ffd479','#101f2e'],['fjord downdraft','sea fog bank','gull flock'],'Letters cross cold water.'],
- ['Emberglass Wastes','volcanic ash','arid hot',420,520,.45,.50,26000,-40,22,120,12,27,'black cinders',[42,28,10,3,0,4,9,4],['#5a4638','#ff9a5c','#241a20'],['ash plume','hard thermals','heat mirage'],'The glass remembers fire.'],
- ['Threnody Pines','taiga','boreal',240,380,.30,.05,28000,-10,-8,290,11,-2,'grass/gravel',[14,24,22,10,16,10,2,2],['#33513f','#a8e6a1','#12241c'],['rime icing','moose on strip','low cloud deck'],'Pines keep the timetable.'],
- ['Salvaris Flats','salt pan','desert',90,70,0,.35,34000,-30,6,80,16,24,'hard salt',[48,26,8,2,0,3,10,3],['#d8cfb8','#ffb35c','#2b2135'],['dust devil','salt glare','soft salt crust'],'White ground, honest wind.'],
- ['Mirelle Delta','marsh delta','humid',25,90,.05,0,24000,2,-20,190,9,15,'raised planks',[12,22,24,20,2,16,3,1],['#4a6741','#c9f27e','#14261f'],['dawn bird flock','standing water','reed fog'],'The river signs parcels.'],
- ['Cryovane Glacier','ice cap','polar',900,640,.55,.20,32000,-60,-26,340,22,-18,'blue ice',[16,18,18,2,24,8,8,6],['#bcd6e2','#8ef2ff','#0b1a2e'],['katabatic gust','crevasse glare','whiteout'],'Cold is just slow light.'],
- ['Veldmere Steppe','steppe','continental',520,300,.10,.20,30000,-25,14,270,17,11,'short grass',[26,30,16,8,6,5,7,2],['#9a8f5a','#ffe08a','#1d2438'],['crosswind shear','dust wall','wild horses'],'Grass bends, post arrives.'],
- ['Serrin Archipelago','island chain','oceanic',40,420,.50,0,20000,0,18,230,20,9,'crushed shell',[10,20,22,20,4,12,10,2],['#3e6b6e','#7ee8d8','#0e2233'],['sea spray','gull flock','short strip'],'Islands are stamps waiting.'],
- ['Cindermere Canyon','canyon','arid high',760,860,.85,.15,21000,-50,-16,160,13,19,'red gravel',[40,30,12,6,2,3,5,2],['#8a5a44','#ffc46b','#261826'],['rotor turbulence','rockfall','thermal sink'],'Canyon reads mail first.'],
- ['Lumenlake Basin','lake country','boreal wet',210,340,.25,0,25000,150,4,300,10,4,'gravel',[16,24,22,12,12,10,2,2],['#46655e','#b8f2c9','#122636'],['lake fog','loon flock','rime icing'],'Thousand mirrors, one route.'],
- ['Nocturne Highlands','high moor','alpine',980,920,.80,.05,23000,-35,26,320,19,-4,'stone slabs',[12,20,22,10,18,10,4,4],['#5d5a72','#c9a8ff','#141126'],['mountain wave','rime icing','sudden fog'],'Night sorts the mail.']
-].map(d=>Object.fromEntries('name biome climate base relief ridge dune scale water tiltBias windDir windKt temp surface wx palette hazards motto'.split(' ').map((k,i)=>[k,d[i]])));
+ ['Vesperine Tundra',180,260,.15,.10,30000,-20,-14,315,14,-6,'packed gravel',[18,22,20,6,18,10,3,3],['#8fa3a8','#7ef0c9','#16283d'],['whiteout drift','caribou on strip','frost heave']],
+ ['Kallovar Fjords',60,780,.75,0,22000,0,10,250,18,3,'shore gravel',[10,18,24,22,8,12,5,1],['#4d6b74','#ffd479','#101f2e'],['fjord downdraft','sea fog bank','gull flock']],
+ ['Emberglass Wastes',420,520,.45,.50,26000,-40,22,120,12,27,'black cinders',[42,28,10,3,0,4,9,4],['#5a4638','#ff9a5c','#241a20'],['ash plume','hard thermals','heat mirage']],
+ ['Threnody Pines',240,380,.30,.05,28000,-10,-8,290,11,-2,'grass/gravel',[14,24,22,10,16,10,2,2],['#33513f','#a8e6a1','#12241c'],['rime icing','moose on strip','low cloud deck']],
+ ['Salvaris Flats',90,70,0,.35,34000,-30,6,80,16,24,'hard salt',[48,26,8,2,0,3,10,3],['#d8cfb8','#ffb35c','#2b2135'],['dust devil','salt glare','soft salt crust']],
+ ['Mirelle Delta',25,90,.05,0,24000,2,-20,190,9,15,'raised planks',[12,22,24,20,2,16,3,1],['#4a6741','#c9f27e','#14261f'],['dawn bird flock','standing water','reed fog']],
+ ['Cryovane Glacier',900,640,.55,.20,32000,-60,-26,340,22,-18,'blue ice',[16,18,18,2,24,8,8,6],['#bcd6e2','#8ef2ff','#0b1a2e'],['katabatic gust','crevasse glare','whiteout']],
+ ['Veldmere Steppe',520,300,.10,.20,30000,-25,14,270,17,11,'short grass',[26,30,16,8,6,5,7,2],['#9a8f5a','#ffe08a','#1d2438'],['crosswind shear','dust wall','wild horses']],
+ ['Serrin Archipelago',40,420,.50,0,20000,0,18,230,20,9,'crushed shell',[10,20,22,20,4,12,10,2],['#3e6b6e','#7ee8d8','#0e2233'],['sea spray','gull flock','short strip']],
+ ['Cindermere Canyon',760,860,.85,.15,21000,-50,-16,160,13,19,'red gravel',[40,30,12,6,2,3,5,2],['#8a5a44','#ffc46b','#261826'],['rotor turbulence','rockfall','thermal sink']],
+ ['Lumenlake Basin',210,340,.25,0,25000,150,4,300,10,4,'gravel',[16,24,22,12,12,10,2,2],['#46655e','#b8f2c9','#122636'],['lake fog','loon flock','rime icing']],
+ ['Nocturne Highlands',980,920,.80,.05,23000,-35,26,320,19,-4,'stone slabs',[12,20,22,10,18,10,4,4],['#5d5a72','#c9a8ff','#141126'],['mountain wave','rime icing','sudden fog']]
+].map(d=>Object.fromEntries('name base relief ridge dune scale water tiltBias windDir windKt temp surface wx palette hazards'.split(' ').map((k,i)=>[k,d[i]])));
 var SV=['fuel','hangar','repair shop','mail depot','weather station',
 'beacon','lodging','cargo crane','de-icing rig','radio room'],
 CG=['letters','medicine','film reels','seed grain','machine parts',
@@ -285,7 +285,7 @@ RM={};FM={};TM={};LM={};
 var un={},uc={};
 DF.forEach((d,i)=>{
 var g=sr(sd,'region:'+i);
-var rg={id:sl(d.name),name:d.name,biome:d.biome,motto:d.motto,palette:d.palette,hazards:d.hazards,
+var rg={id:sl(d.name),name:d.name,palette:d.palette,hazards:d.hazards,
 tiltBias:d.tiltBias,prevailingWind:{dir:d.windDir,kt:d.windKt},
 center:{x:(i%4-1.5)*GX,z:(fl(i/4)-1)*GZ},
 radius:RR,def:d,terrainSeed:hs(String(sd)+':terrain:'+i),

@@ -31,11 +31,12 @@ region:slug(REGIONS[ri][0]),route:id,legs,cargo:rng.pick(CARGO),
 weather:rng.pick(WEATHER),night:rng.chance(.35),minRingPct:rng.pick([40,50,60,70,80]),
 maxDamage:rng.pick([0,10,20,30]),parFactor:r2(clamp(1.2-diff*.08,.8,1.15)),
 rewardCredits:rd(90*legs*kind[1]*diff),rewardXp:rd(45*legs*kind[1]*diff)})}
-return out},dailyPaid={},loadDaily=()=>{try{var d=P(localStorage.getItem('ap-daily')),td=new Date().toISOString().slice(0,10);
-if(d&&typeof d=='object'&&!A(d))K(d).slice(0,64).forEach(k=>{if(k.length<80&&k.indexOf('daily-'+td+'-')===0)dailyPaid[k]=1});
-K(dailyPaid).forEach(k=>{if(k.indexOf(td)<0)delete dailyPaid[k]})}catch(e){}};loadDaily();
+return out},dailyPaid={},_dlRaw=null,loadDaily=()=>{try{var raw=localStorage.getItem('ap-daily');
+if(raw===_dlRaw)return;_dlRaw=raw;var d=P(raw),td=new Date().toISOString().slice(0,10);
+K(dailyPaid).forEach(k=>delete dailyPaid[k]);
+if(d&&typeof d=='object'&&!A(d))K(d).forEach(k=>{if(d[k]===1&&(k===td||k.indexOf('daily-'+td+'-')===0))dailyPaid[td]=1})}catch(e){}};loadDaily();
 var contractVerdict=(c,r)=>{loadDaily();
-var fails=[],ld=r.legsDone||0,rp=r.ringPct||0,done=ld>=c.legs,repeat=done&&!!dailyPaid[c.id];if(!done)fails.push('legs '+ld+'/'+c.legs);if(rp<c.minRingPct)fails.push('rings '+rp+'%<'+c.minRingPct+'%');if((r.damage||0)>c.maxDamage)fails.push('damage '+r.damage+'>'+c.maxDamage);if(r.parSec&&r.timeSec>r.parSec*c.parFactor)fails.push('over par');if(repeat)fails.push('daily done');if(done&&!repeat){dailyPaid[c.id]=1;try{localStorage.setItem('ap-daily',J(dailyPaid))}catch(e){}}return{passed:!fails.length,fails,repeat,payout:!done||repeat?0:fails.length?rd(c.rewardCredits*.15):c.rewardCredits}}
+var day=S(c.id).slice(6,16),fails=[],ld=r.legsDone||0,rp=r.ringPct||0,done=ld>=c.legs,repeat=done&&!!dailyPaid[day];if(!done)fails.push('legs '+ld+'/'+c.legs);if(rp<c.minRingPct)fails.push('rings '+rp+'%<'+c.minRingPct+'%');if((r.damage||0)>c.maxDamage)fails.push('damage '+r.damage+'>'+c.maxDamage);if(r.parSec&&r.timeSec>r.parSec*c.parFactor)fails.push('over par');if(repeat)fails.push('daily done');if(done&&!repeat){dailyPaid[day]=1;_dlRaw=J(dailyPaid);try{localStorage.setItem('ap-daily',_dlRaw)}catch(e){}}return{passed:!fails.length,fails,repeat,payout:!done||repeat?0:fails.length?rd(c.rewardCredits*.15):c.rewardCredits}}
 var MC=[['route-postmark',288,10],['route-perfect',288,25],['weather-region',93,15],['weather-aircraft',96,15],['tilt-region',68,20],['aircraft-region',144,12],['airfield-stamps',144,8]]
 .map(c=>({id:c[0],count:c[1],pointsEach:c[2],points:c[1]*c[2]})),
 MT=MC.reduce((s,c)=>s+c.count,0),
@@ -93,6 +94,7 @@ prev=[prev[0]+s[1],prev[1]+s[2],prev[2]+s[3]];
 if(prev.some(v=>abs(v)>1e6))throw Error('ghost');
 return[s[0],...prev,...s.slice(4,10)]});
 for(var i=1;i<g.samples.length;i++)if(g.samples[i][0]<g.samples[i-1][0])throw Error('ghost');
+if(g.samples.length>1&&(g.timeSec<=0||abs(g.timeSec-g.samples[g.samples.length-1][0])>1))throw Error('ghost');
 delete g.d;return g},
 ghostAt=(g,t)=>{var s=g&&g.samples;if(!s||!s.length||!isFinite(t))return null;
 t=clamp(t,s[0][0],s[s.length-1][0]);var lo=0,hi=s.length-1;
@@ -175,10 +177,11 @@ UG=[['Engine','cruiseKmh',.04],['Propeller','climbMs',.06],['Fuel Tank','fuelL',
 .map((u,i)=>({id:slug(u[0]),name:u[0],stat:u[1],perTier:u[2],maxTier:5,
 costs:[0,1,2,3,4].map(t=>rd((300+i*90)*pow(1.9,t)))})),
 createWallet=start=>({credits:start||250,earned:0,spent:0,upgrades:{}}),
-earn=(w,amount)=>{amount=isFinite(amount)?max(0,rd(amount)):0;
+amt=a=>isFinite(a)?max(0,rd(a)):0,
+earn=(w,amount)=>{amount=amt(amount);
 w.credits+=amount;w.earned+=amount;
 return{ok:true,credits:w.credits,amount}},
-spend=(w,amount)=>{amount=isFinite(amount)?max(0,rd(amount)):0;
+spend=(w,amount)=>{amount=amt(amount);
 if(w.credits<amount)return{ok:false,reason:'need '+amount+', have '+w.credits};
 w.credits-=amount;w.spent+=amount;return{ok:true,credits:w.credits,amount}},
 flightPayout=f=>{var ringPct=clamp(f.ringsTotal?(f.ringsOpened||0)/f.ringsTotal:0,0,1),
@@ -219,33 +222,54 @@ if(O(p)!==p||p.v!==1)return createProfile('aurora');
 var q0=createProfile(p.seed,typeof p.name=='string'?p.name:0),q=F(q0,p),u=q.wallet.upgrades,bd=q.board.boards,m=q.medals;
 q0.dc=1;
 q.name=S(q.name).slice(0,40);q.seed=S(q.seed).slice(0,32);
-q.board.seed=S(q.board.seed).slice(0,32);
+q.board.seed='aurora';q.xp=floor(N(q.xp,0));
+[q.wallet.credits,q.wallet.earned,q.wallet.spent].forEach((v,i)=>
+q.wallet[['credits','earned','spent'][i]]=floor(N(v,0)));
+K(q.stats).forEach(k=>q.stats[k]=floor(N(q.stats[k],0)));
 K(q).forEach(k=>{if(!Object.hasOwn(q0,k))delete q[k]});
 [q.wallet,q.stats,q.board,q.medals].forEach((o,i)=>{var t=[q0.wallet,q0.stats,q0.board,q0.medals][i];
 if(o&&typeof o=='object')K(o).forEach(k=>{if(!Object.hasOwn(t,k))delete o[k]})});
 K(q.achievements).forEach(k=>{if(!q.achievements[k])delete q.achievements[k]});
-q.dc=O(q.dc)===q.dc&&typeof q.dc.id=='string'?
-{id:q.dc.id.slice(0,48),n:min(10,floor(N(q.dc.n,0)))}:void 0;
+var legIds={},wr={},tr={},flds={},wxs={};
+W.legs.forEach(l=>{legIds[l.id]=1;wr[l.weather+':'+l.region]=1;wxs[l.weather]=1;
+l.rings.forEach(r=>tr[rd(r.tilt/10)*10+':'+l.region]=1)});
+W.airfields.forEach(f=>flds[f.id]=1);
+q.dc=(()=>{var d=q.dc,c=d&&d.c;
+if(O(d)!==d||O(c)!==c||typeof d.day!='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d.day)||
+c.id!=='daily-'+d.day+'-'+c.route||typeof c.route!='string')return void 0;
+var legs=A(d.legs)?[...new Set(d.legs.filter(x=>legIds[x]&&x.indexOf(c.route+'-')===0))].slice(0,10):[];
+return{day:d.day,id:c.id,n:legs.length,legs,c:{id:c.id,kind:S(c.kind).slice(0,24),
+title:S(c.title).slice(0,64),region:S(c.region).slice(0,32),route:c.route,
+legs:min(10,max(1,floor(N(c.legs,3)))),cargo:S(c.cargo).slice(0,24),
+weather:S(c.weather).slice(0,24),night:!!c.night,
+minRingPct:min(100,N(c.minRingPct,40)),maxDamage:min(100,N(c.maxDamage,0)),
+parFactor:min(2,max(.5,N(c.parFactor,1))),rewardCredits:min(1e5,floor(N(c.rewardCredits,0))),
+rewardXp:min(1e5,floor(N(c.rewardXp,0)))}}})();
 K(u).forEach(k=>{if(UG.some(g=>g.id===k))u[k]=min(5,floor(N(u[k],0)));else delete u[k]});
-K(bd).slice(2880).forEach(k=>delete bd[k]);
-K(bd).forEach(k=>{var a=bd[k];if(!A(a)||k.length>48||!/^[a-z0-9-]+$/.test(k)){delete bd[k];return}
+K(bd).forEach(k=>{var a=bd[k];if(!A(a)||!legIds[k]){delete bd[k];return}
 bd[k]=a.filter(x=>O(x)===x&&!x.rival).slice(0,1).map(x=>({pilot:S(x.pilot||'YOU').slice(0,24),
 score:min(1e6,N(x.score,0)),timeSec:min(3600,N(x.timeSec,0)),
 ringsPct:min(100,max(0,N(x.ringsPct,0)))}))});
 var perCat={},routes={};for(var a=288;a--;)routes[routeId(a/24|0,a%24)]=1;
 m.points=0;
-var regs={};REGIONS.forEach(r=>regs[slug(r[0])]=1);
-K(m.earned).forEach(k=>{var cat=MC.find(c=>k.startsWith(c.id+':')),sf=cat?k.slice(cat.id.length+1):'';
-if(!m.earned[k]||!cat||k.length>72||(cat.id[0]=='r'&&!routes[sf])||
-(cat.id[0]!='r'&&!/^[a-z0-9-]+:[a-z0-9-]+$/.test(sf))||
-(/region$/.test(cat.id)&&!regs[sf.split(':')[1]])||
-(cat.id=='tilt-region'&&!/^-?\d+$/.test(sf.split(':')[0]))||
+var regs={},acs={};REGIONS.forEach(r=>regs[slug(r[0])]=1);
+'lumen-moth thicket-runner posthorn skerry-skimmer veilglider twin-harrow fjord-runner night-parcel cinder-swift aurora-lance vaultwing ringrider'.split(' ').forEach(x=>acs[x]=1);
+K(m.earned).forEach(k=>{var cat=MC.find(c=>k.startsWith(c.id+':')),sf=cat?k.slice(cat.id.length+1):'',pt=sf.split(':'),
+okM=cat&&(cat.id[0]=='r'?routes[sf]:cat.id=='weather-region'?wr[sf]:
+cat.id=='weather-aircraft'?wxs[pt[0]]&&acs[pt[1]]:
+cat.id=='tilt-region'?tr[sf]:cat.id=='aircraft-region'?acs[pt[0]]&&regs[pt[1]]:
+flds[pt[0]]&&['depart','arrive','perfect'].includes(pt[1]));
+if(!m.earned[k]||!okM||k.length>72||
 (perCat[cat.id]=(perCat[cat.id]||0)+1)>cat.count)
 delete m.earned[k];else m.points+=cat.pointsEach});
 K(q.achievements).forEach(k=>{if(!AC.some(a=>a.id===k))delete q.achievements[k]});
 K(q.missionsDone).forEach(k=>{if(!q.missionsDone[k]||
 !/^ch(0[1-9]|1[0-2])-m[1-6]$/.test(k))delete q.missionsDone[k]});
 m.count=min(MT,K(m.earned).length);
+q.stats.medals=m.count;
+q.stats.routes=K(m.earned).filter(k=>k.startsWith('route-postmark:')).length;
+q.stats.chapters=campaignProgress(campaign('aurora'),q.missionsDone,0)
+.chapters.filter(c=>c.complete).length;
 return q},
 records=()=>{var b=createBoard('aurora'),ch={},n=0;
 W.legs.forEach(l=>seededRivals(b,l.id,l.par,l.rings.length).forEach(r=>{n++;
@@ -265,5 +289,5 @@ var checks=[['campaign',camp.totals.routes===288&&camp.totals.legs===2880&&
 camp.chapters.every(ch=>ch.missions.every(m=>m.rewardCredits>0&&m.rewardXp>0))],['routes',!dup&&K(seen).length===288],['medals',MT===1121],['determ',J(dailyContracts('2026-12-19'))===J(dailyContracts('2026-12-19'))],['weather=flown',J(WEATHER)===J(W.weatherKinds)],['ghost',g.samples.length===21&&ghostAt(g,1).x===800],['ranks/upg',RANKS[11].medals===1121&&UG.length===8],['seasons',cal.length===48&&cal.slice(0,12).every((x,j)=>x.auroraPct>cal[j+24].auroraPct)&&jan>jul],['records',rc.ghosts===23040&&K(rc.champions).length===12],['wind',wT.crossKt===20&&/CRAB LEFT/.test(wT.warning)&&windReadout({dir:90,kt:20},0).crossKt===-20&&windReadout({dir:0,kt:20},0).headKt===20&&driftLegs>strongLegs&&strongLegs>0]].map(c=>({name:c[0],ok:!!c[1]}));
 return{ok:checks.every(c=>c.ok),checks,counts:{regions:12,routes:288,legs:2880,medals:MT,chapters:12,missions:72,achievements:AC.length,ranks:12,seasonalForecasts:cal.length*16,winterStorms:jan,summerStorms:jul,ghostTimes:rc.ghosts,driftLegs,strongDriftLegs:strongLegs}}}
 root.AP_SYSTEMS={REGIONS,WEATHER,hashSeed,makeRng,routeId,legId,campaign,campaignProgress,
-dailyContracts,contractVerdict,dailyPaid,MEDAL_CATEGORIES:MC,MEDAL_TOTAL:MT,MEDAL_TIERS,createMedalLedger,awardMedal,medalProgress,nextMedal,RANKS,rankFor,xpForFlight,createRecorder,recordSample,finishGhost,encodeGhost,decodeGhost,ghostAt,createBoard,seededRivals,submitScore,ACHIEVEMENTS:AC,evaluateAchievements,CHATTER,chatter,stormSchedule,stormAt,windReadout,UPGRADES:UG,createWallet,earn,spend,flightPayout,buyUpgrade,applyUpgrades,createProfile,serializeProfile,deserializeProfile,records,validate}
+dailyContracts,contractVerdict,dailyPaid,loadDaily,MEDAL_CATEGORIES:MC,MEDAL_TOTAL:MT,MEDAL_TIERS,createMedalLedger,awardMedal,medalProgress,nextMedal,RANKS,rankFor,xpForFlight,createRecorder,recordSample,finishGhost,encodeGhost,decodeGhost,ghostAt,createBoard,seededRivals,submitScore,ACHIEVEMENTS:AC,evaluateAchievements,CHATTER,chatter,stormSchedule,stormAt,windReadout,UPGRADES:UG,createWallet,earn,spend,flightPayout,buyUpgrade,applyUpgrades,createProfile,serializeProfile,deserializeProfile,records,validate}
 })();

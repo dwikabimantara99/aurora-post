@@ -10,25 +10,34 @@ var rawAudio=audio;audio={};
 audio[k]=typeof v==="function"?function(){try{return v.apply(rawAudio,arguments)}
 catch(e){return false}}:()=>false});
 try{var rawSave=localStorage.getItem("aurora-post-v1");
-pf=sys.deserializeProfile(rawSave);
-if(rawSave&&pf&&!pf.stats.legs&&rawSave.indexOf('"v":1')<0)
-localStorage.setItem("aurora-post-v1.bak",rawSave)}catch(e){}
+if(rawSave)try{localStorage.setItem("aurora-post-v1.bak",rawSave)}catch(e){}
+pf=sys.deserializeProfile(rawSave)}catch(e){}
 if(!pf)pf=sys.createProfile("aurora");
-function save(){var pay=sys.serializeProfile(pf);
-try{localStorage.setItem("aurora-post-v1",pay);return true}catch(e){}
-try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
-if(k&&k.indexOf("ap-g:")===0){localStorage.removeItem(k);i--;
-try{localStorage.setItem("aurora-post-v1",pay);return true}catch(e){}}}
-return false}catch(e){return false}}
-function saveGhost(key,payload){
-try{localStorage.setItem(key,payload);return true}catch(e){}
+function trySet(key,pay){
+try{localStorage.setItem(key,pay);return true}catch(e){}
 var ev=[];
-try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+try{localStorage.removeItem("aurora-post-v1.bak");
+try{localStorage.setItem(key,pay);return true}catch(e){}
+for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
 if(k&&k.indexOf("ap-g:")===0&&k!==key){ev.push([k,localStorage.getItem(k)]);
 localStorage.removeItem(k);i--;
-try{localStorage.setItem(key,payload);return true}catch(e){}}}
+try{localStorage.setItem(key,pay);return true}catch(e){}}}
 ev.forEach(x=>{try{localStorage.setItem(x[0],x[1])}catch(e){}});
 return false}catch(e){return false}}
+function save(){return trySet("aurora-post-v1",sys.serializeProfile(pf))}
+function saveGhost(key,payload){return trySet(key,payload)}
+function syncPf(){try{var np=sys.deserializeProfile(localStorage.getItem("aurora-post-v1"));
+if(!np)return;var mx=(a,b)=>Object.keys(b).forEach(k=>a[k]=M.max(a[k]||0,b[k]));
+Object.assign(pf.missionsDone,np.missionsDone);
+Object.assign(pf.achievements,np.achievements);
+Object.assign(pf.medals.earned,np.medals.earned);
+pf.xp=M.max(pf.xp,np.xp);
+["credits","earned","spent"].forEach(k=>pf.wallet[k]=M.max(pf.wallet[k],np.wallet[k]));
+mx(pf.wallet.upgrades,np.wallet.upgrades);mx(pf.stats,np.stats);
+Object.keys(np.board.boards).forEach(k=>{var a=pf.board.boards[k],b=np.board.boards[k];
+if(b&&b[0]&&(!a||!a[0]||b[0].score>a[0].score))pf.board.boards[k]=b});
+if(np.dc&&(!pf.dc||np.dc.day>pf.dc.day||np.dc.legs.length>(pf.dc.legs||[]).length))pf.dc=np.dc;
+pf=sys.deserializeProfile(sys.serializeProfile(pf))}catch(e){}}
 function rankName(){return sys.rankFor(pf.medals.count,pf.xp).rank.name}
 function upNext(){var nx=null;sys.UPGRADES.forEach(u=>{var t=pf.wallet.upgrades[u.id]||0;
 if(t<u.maxTier&&(!nx||u.costs[t]<nx.cost))nx={id:u.id,name:u.name,tier:t+1,cost:u.costs[t]}});return nx}
@@ -42,24 +51,27 @@ function passport(){
 var pr=sys.campaignProgress(camp,pf.missionsDone,pf.medals.count);
 return{done:pr.missionsDone,missions:72,md:pf.medals.count,
 up:pf.wallet.upgrades,cr:pf.wallet.credits,
-ach:Object.keys(pf.achievements).length,chapters:camp.chapters.map((ch,i)=>({
+chapters:camp.chapters.map((ch,i)=>({
 regionName:ch.regionName,done:pr.chapters[i].done,
 unlocked:pr.chapters[i].unlocked,reason:pr.chapters[i].lockReason}))}}
 function legLock(){var p=passport();if(!p)return null;
 var total=legs().length||2880,idx=((legIndex%total)+total)%total,
 ch=p.chapters[M.min(11,M.floor(idx/240))];
 return ch&&!ch.unlocked?ch.reason:null}
-var maxRi=0,dc0=null,dcDay="";
+var maxRi=0,dc0=null;
 function refreshDaily(){
 var day=new Date().toISOString().slice(0,10);
-dcDay=day;maxRi=0;var pp=passport();
+if(sys.loadDaily)sys.loadDaily();
+if(pf.dc&&pf.dc.day===day&&pf.dc.c){dc0=pf.dc.c;return}
+maxRi=0;var pp=passport();
 if(pp)pp.chapters.forEach((ch,i)=>{if(ch.unlocked)maxRi=i});
-dc0=sys.dailyContracts(day,1,maxRi)[0]}
+dc0=sys.dailyContracts(day,1,maxRi)[0];
+pf.dc={day,id:dc0.id,n:0,legs:[],c:dc0}}
 refreshDaily();
 addEventListener("storage",e=>{
-if(e.key==="aurora-post-v1"&&e.newValue&&sc==="menu"){try{
+if(e.key==="aurora-post-v1"&&e.newValue&&sc!=="fly"&&sc!=="cockpit"&&sc!=="results"){try{
 var np=sys.deserializeProfile(e.newValue);if(np)pf=np}catch(x){}}
-if(e.key==="ap-daily")dcDay="",refreshDaily()});
+if(e.key==="ap-daily")refreshDaily()});
 var sc="menu",prev=[],paused=false,tab=0,keys={},mouse={x:W/2,y:H/2,down:false},
 legIndex=0,aircraftIndex=0,proof=null,st=null,result=null,
 last=performance.now(),warnUntil=0,bankTgt=0,level=false,wasOpen=false,engOff=false,inpObj={bankAbs:1},envObj={},
@@ -68,7 +80,7 @@ on=addEventListener,tm=()=>performance.now();
 function legs(){return world.legs}function currentLeg(){var a=legs();return a[((legIndex%a.length)+a.length)%a.length]}
 function aircraft(){var a=data.aircraft;
 return a[((aircraftIndex%a.length)+a.length)%a.length]}
-function launch(){refreshDaily();
+function launch(){syncPf();refreshDaily();
 if(aircraft().unlockMedals>pf.medals.count||legLock()){
 sc="menu";audio.ui("error");return false}
 var leg=currentLeg(),rings=leg&&leg.rings,r=rings&&rings[0];
@@ -106,7 +118,7 @@ audio.unlock();audio.ui();
 return true
 }
 function finish(ok){
-if(!st||st._finished)return;st._finished=true;
+if(!st||st._finished)return;st._finished=true;syncPf();
 var leg=st.leg||currentLeg();
 var hit=st.ringIndex,shut=st.shutHits||0,dc=dc0;
 var board=null,meta=null,mission=null,cv=null;
@@ -119,8 +131,9 @@ heatBonus=ok&&st.boostSec>=3&&st.peakHeat<=.72?
 M.round(M.min(st.boostSec,15)*10):0,
 totalScore=st.score+bonus+heatBonus,stormMult=1;
 var ghostSaved=0,ghostPayload=null;
-var freshGhost=null;try{freshGhost=sys.decodeGhost(localStorage.getItem("ap-g:"+leg.id))}catch(e){}
-if(ok&&st.rec&&st.rec.samples.length>1&&(!freshGhost||st.time<freshGhost.timeSec)&&(!st.ghost||st.time<st.ghost.timeSec))
+var freshGhost=null;try{freshGhost=sys.decodeGhost(localStorage.getItem("ap-g:"+leg.id));
+if(freshGhost.route!==leg.id)freshGhost=null}catch(e){}
+if(ok&&st.rec&&st.rec.samples.length>1&&st.time-st.rec.samples[st.rec.samples.length-1][0]<=1&&(!freshGhost||st.time<freshGhost.timeSec)&&(!st.ghost||st.time<st.ghost.timeSec))
 ghostPayload=["ap-g:"+st.rec.route,sys.encodeGhost(sys.finishGhost(st.rec,
 {pilot:"YOU",timeSec:st.time,score:totalScore})),st.rec.samples.length]
 stormMult=M.max(st.liveStorm?st.liveStorm.payoutMultiplier:1,
@@ -130,7 +143,6 @@ var xpGain=ok?sys.xpForFlight({legs:1,ringsOpened:hit,
 ringsTotal:leg.rings.length,perfect:perf,storm:stormMult>1,damage:dmg}):0;
 if(rep)xpGain>>=1;
 pf.xp+=xpGain;
-{
 board=ok?sys.submitScore(pf.board,{route:leg.id,parSec:leg.par,pilot:"YOU",
 rings:leg.rings.length,timeSec:st.time,score:totalScore,
 ringsPct:leg.rings.length?M.round(hit/leg.rings.length*100):0}).top:
@@ -169,29 +181,24 @@ if(leg.weather==="aurora"||leg.region==="nocturne-highlands")pf.stats.nightLegs+
 pf.stats.chapters=sys.campaignProgress(camp,pf.missionsDone,0)
 .chapters.filter(c=>c.complete).length;
 pf.stats.creditsEarned+=pay.net;pf.stats.medals=pf.medals.count;
-if(beaten)pf.stats.ghostsBeaten++;
-var ach=sys.evaluateAchievements(pf.stats,pf.achievements),nxt=upNext();
-meta={gross:pay.gross,repairs:pay.repairs,net:pay.net,rep,stormMult:pay.stormMult,
-wallet:pf.wallet.credits,achCount:ach.count,achOf:ach.of,
-achNew:ach.newly.map(a=>a.name),
-nextUpgrade:upTxt(nxt),
-upgrades:upList(),
-nextId:nxt?nxt.id:null}}else{var ach2=sys.evaluateAchievements(pf.stats,pf.achievements),
-nxt2=upNext();
-meta={gross:0,repairs:0,net:0,stormMult:1,wallet:pf.wallet.credits,
-achCount:ach2.count,achOf:ach2.of,achNew:ach2.newly.map(a=>a.name),
-nextUpgrade:upTxt(nxt2),
-upgrades:upList(),nextId:nxt2?nxt2.id:null}}
-if(dc){var pd=pf.dc||(pf.dc={id:dc.id,n:0});
-if(pd.id!==dc.id)pd.id=dc.id,pd.n=0;
-if(ok&&dc.route===leg.route)pd.n++;
+if(beaten)pf.stats.ghostsBeaten++}
+if(dc){var pd=pf.dc||(pf.dc={id:dc.id,n:0,legs:[]});
+if(pd.id!==dc.id)pd.id=dc.id,pd.n=0,pd.legs=[];
+if(!Array.isArray(pd.legs))pd.legs=[];
+if(ok&&dc.route===leg.route&&pd.legs.indexOf(leg.id)<0)pd.legs.push(leg.id);
+pd.n=pd.legs.length;
 cv=ok&&dc.route===leg.route?sys.contractVerdict(dc,{legsDone:pd.n,
 ringPct:hit+shut?hit*100/(hit+shut)|0:0,
-damage:dmg,parSec:leg.par,timeSec:st.time}):{passed:false,fails:[],repeat:!!sys.dailyPaid[dc.id],payout:0};
+damage:dmg,parSec:leg.par,timeSec:st.time}):{passed:false,fails:[],repeat:!!sys.dailyPaid[dc.id.slice(6,16)],payout:0};
 cv.legsDone=pd.n;cv.paid=0;
 if(ok&&dc.route===leg.route&&pd.n>=dc.legs){cv.paid=cv.payout;sys.earn(pf.wallet,cv.paid);
-pf.stats.creditsEarned+=cv.paid;if(cv.passed)pf.stats.contracts++;pd.n=0}
-if(meta)meta.wallet=pf.wallet.credits}}
+pf.stats.creditsEarned+=cv.paid;if(cv.passed)pf.stats.contracts++;
+var dxp=M.round((dc.rewardXp||0)*(cv.passed?1:.15));pf.xp+=dxp;xpGain+=dxp;pd.n=0;pd.legs=[]}}
+var ach=sys.evaluateAchievements(pf.stats,pf.achievements),nxt=upNext();
+meta={gross:ok?pay.gross:0,repairs:ok?pay.repairs:0,net:ok?pay.net:0,
+...(ok?{rep}:{}),stormMult:ok?pay.stormMult:1,wallet:pf.wallet.credits,
+achCount:ach.count,achOf:ach.of,achNew:ach.newly.map(a=>a.name),
+nextUpgrade:upTxt(nxt),upgrades:upList(),nextId:nxt?nxt.id:null}
 var di=dc?{route:dc.route,progress:cv?cv.legsDone:0,of:dc.legs}:null;
 result={ok,leg,aircraft:aircraft(),time:st.time,
 score:totalScore,rings:st.ringIndex,
@@ -209,9 +216,10 @@ daily:dc?dc.title.split(" — ")[0]+" · "+dc.route+" "+di.progress+"/"+dc.legs+
 (cv&&cv.paid?" · +"+cv.paid+" CR PAID"+(cv.passed?"":" (15% locked: "+cv.fails.join(", ")+")"):
 cv&&cv.repeat?" · DONE TODAY +0 CR":""):null,
 pilotRank:rankName()};
-sc="results";paused=false;var saved=save();
-if(ghostPayload)result.ghostSaved=saveGhost(ghostPayload[0],ghostPayload[1])?ghostPayload[2]:-1;
-if(!saved&&!save())result.saveFail=1;
+sc="results";paused=false;var saved=save()||save();
+if(saved&&ghostPayload)result.ghostSaved=saveGhost(ghostPayload[0],ghostPayload[1])?ghostPayload[2]:-1;
+if(!saved){result.saveFail=1;
+if(cv&&cv.paid)try{localStorage.removeItem("ap-daily")}catch(e){}}
 audio.setEngine(0,0);audio.alarm(false);
 if(ok)audio.victory();else audio.alarm()
 }
@@ -309,7 +317,7 @@ mt((c.legs||2880).toLocaleString("en-US")+" LEGS · "+(c.airfields||48)+" AIRFIE
 mt((proof&&proof.passed>=2880?"AUTOPILOT-CHECKED 2,880/2,880":
 "AUTOPILOT CHECKING LEGS "+(proof?proof.passed+proof.failed:0)+"/2,880")+
 " · 25,057 RINGS · GHOST RIVAL EVERY LEG",300,24,"#8ff5c8");
-if(dc0){var dn=sys.dailyPaid[dc0.id],dp=dn?dc0.legs:pf.dc&&pf.dc.id===dc0.id?pf.dc.n:0,
+if(dc0){var dn=sys.dailyPaid[dc0.id.slice(6,16)],dp=dn?dc0.legs:pf.dc&&pf.dc.id===dc0.id?pf.dc.n:0,
 dct="DAILY CONTRACT: "+dc0.title+" · "+dp+"/"+dc0.legs+" legs · "+
 (dn?"DONE TODAY · +0 CR REPEAT":dc0.rewardCredits+" cr ("+M.round(dc0.rewardCredits*.15)+" once if terms missed, locks today)")+
 " · RANK "+rankName()+" · PASSPORT "+(passport()||{}).done+"/72";
@@ -417,15 +425,12 @@ requestAnimationFrame(frame);var proofIdx=0,proofTry=0,almWarm=false,
 proofTimer=setInterval(()=>{
 if(fly()||sc==="results"||document.hidden||frameDt>50)return;
 if(!almWarm){almWarm=true;data.almanac();return}
-if(!proof)proof={legs:2880,passed:0,failed:0,rings:0,score:0,flightTime:0,failures:[],worstMs:0,slow:0};
+if(!proof)proof={legs:2880,passed:0,failed:0};
 var legs=world.legs||[],t0=tm();
 var proofSteps=0;
 while(proofIdx<legs.length&&proofSteps++<40&&tm()<t0+11){
-var lt=tm(),res=flight.proveAttempt(legs[proofIdx],proofTry),
-lm=tm()-lt;
-proof.worstMs=M.max(proof.worstMs,M.round(lm));if(lm>16)proof.slow++;
+var res=flight.proveAttempt(legs[proofIdx],proofTry);
 if(res.ok||++proofTry>=flight.proveAttempts){
-proof.rings+=res.rings;proof.score+=res.score;proof.flightTime+=res.time;
 if(res.ok)proof.passed++;else proof.failed++;
 proofIdx++;proofTry=0}
 }

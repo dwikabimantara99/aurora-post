@@ -1,18 +1,18 @@
 (()=>{var root=typeof window<'u'?window:globalThis,{abs,ceil,exp,floor,imul,max,min,pow,round,sqrt}=Math,WORLD={regions:12,airfields:48,routesPerRegion:24,legsPerRoute:10,routes:288,legs:2880},
 hashSeed=seed=>{var s=String(seed==null?'aurora-post':seed),h=2166136261>>>0,i;for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=imul(h,16777619)}return h>>>0},rng=seed=>{var a=hashSeed(seed);return()=>{a|=0;a=(a+0x6D2B79F5)|0;var t=imul(a^(a>>>15),1|a);t=(t+imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296}},pickW=(r,w)=>{var total=0,i,x;for(i=0;i<w.length;i++)total+=w[i];x=r()*total;for(i=0;i<w.length;i++){x-=w[i];if(x<0)return i}return w.length-1},checksum=s=>('0000000'+hashSeed(s).toString(16)).slice(-8),r1=x=>round(x*10)/10,r2=x=>round(x*100)/100,sum=(arr,f)=>arr.reduce((s,x)=>s+(f?f(x):x),0),zip=(f,rows)=>rows.map(r=>Object.fromEntries(f.split(' ').map((k,i)=>[k,r[i]])));
-var AIRCRAFT=zip('id name maker role seats cargoKg engines engineType powerKw wingspanM lengthM emptyKg mtowKg cruiseKmh maxKmh stallKmh rangeKm ceilingM climbMs turnRateDegS rollRateDegS bankLimitDeg gLimit fuelL burnLph takeoffM landingM hull handling stability priceCredits unlockMedals color desc',[
- ['lumen-moth','Lumen Moth LM-1','Kitehill','Trainer ultralight',2,40,1,'piston',55,9.2,6.1,380,600,145,185,62,620,3800,4.2,18,90,60,4,70,14,220,180,60,8,7,0,0,'#ffd166','Slow, forgiving.'],
- ['thicket-runner','Thicket Runner TR-2','Halvern Works','Bush plane',4,320,1,'piston',160,11,7.4,820,1450,175,215,68,890,4200,5.5,16,75,65,4.5,180,32,160,140,75,8,8,450,12,'#8ac926','Gravel and ice.'],
- ['posthorn','Posthorn PH-3','Ostara Aviation','Mail biplane',2,450,1,'radial piston',240,10.5,7.8,950,1600,195,245,78,980,5000,6,20,110,75,5.5,260,48,240,210,70,9,6,900,30,'#ef476f','Rolls to show off.'],
- ['skerry-skimmer','Skerry Skimmer SS-4','Brineworks','Seaplane',6,500,1,'piston',300,13,9.6,1500,2400,210,255,82,1200,4500,5,14,60,55,4,340,55,380,320,85,6,9,1600,55,'#118ab2','Fjords are runways.'],
- ['veilglider','Veilglider VG-5','Solenne','Motor glider',2,80,1,'piston',60,18,7.2,420,650,155,210,55,1400,6500,3.5,12,45,50,4,90,9,300,260,55,7,10,1400,70,'#cdb4db','Sips fuel.'],
- ['twin-harrow','Twin Harrow TH-6','Halvern Works','Light twin',6,650,2,'piston',360,13.5,9.8,1750,2850,285,335,95,1650,7000,7,15,80,60,4.5,520,78,480,430,80,7,8,3200,110,'#f4a261','One engine sulks.'],
- ['fjord-runner','Fjord Runner FR-7','Driftline','Commuter',19,1400,2,'turboprop',1100,19,15.5,4200,6800,365,420,105,2100,8000,9,13,65,55,4,1600,240,650,580,90,6,9,6800,170,'#2a9d8f','Workhorse.'],
- ['night-parcel','Night Parcel NP-8','Emberfall','Cargo',2,3800,2,'turboprop',1600,22,18,6500,11500,340,395,100,2400,7500,8,11,50,50,3.5,2600,350,780,700,110,5,9,9500,240,'#6d6875','Warehouse.'],
- ['cinder-swift','Cinder Swift CS-9','Vostrel','Light jet',6,600,2,'turbofan',1300,13,12.5,3800,6200,620,720,150,2750,12000,18,17,120,70,5,2400,520,900,820,75,9,7,15000,330,'#e76f51','Urgent letters.'],
- ['aurora-lance','Aurora Lance AL-10','Northlight','Courier jet',2,250,2,'turbofan',2200,11,14,5200,8600,780,920,165,3100,13500,26,22,160,80,7,3400,760,1050,940,70,10,6,24000,450,'#00f5d4','Fast.'],
- ['vaultwing','Vaultwing Freighter VF-11','Vault & Vine','Heavy freighter',4,18000,4,'turboprop',5600,34,29,21000,38000,430,490,125,4200,9000,10,9,40,45,3,13500,1250,1250,1100,140,4,10,38000,600,'#b08968','Turns like a cathedral.'],
-['ringrider','Ringrider RR-12','Northlight','Tiltwing',2,180,2,'electric',840,12.5,10.5,1900,2900,460,560,70,1800,10000,20,24,180,85,8,900,210,120,110,65,10,8,55000,800,'#fee440','Tilts.']]);
+var AIRCRAFT=zip('id name seats cargoKg engines powerKw wingspanM lengthM emptyKg mtowKg cruiseKmh maxKmh stallKmh rangeKm ceilingM climbMs turnRateDegS rollRateDegS bankLimitDeg gLimit fuelL burnLph takeoffM landingM hull handling stability priceCredits unlockMedals color desc',[
+ ['lumen-moth','Lumen Moth LM-1',2,40,1,55,9.2,6.1,380,600,145,185,62,620,3800,4.2,18,90,60,4,70,14,220,180,60,8,7,0,0,'#ffd166','Slow, forgiving.'],
+ ['thicket-runner','Thicket Runner TR-2',4,320,1,160,11,7.4,820,1450,175,215,68,890,4200,5.5,16,75,65,4.5,180,32,160,140,75,8,8,450,12,'#8ac926','Gravel and ice.'],
+ ['posthorn','Posthorn PH-3',2,450,1,240,10.5,7.8,950,1600,195,245,78,980,5000,6,20,110,75,5.5,260,48,240,210,70,9,6,900,30,'#ef476f','Rolls to show off.'],
+ ['skerry-skimmer','Skerry Skimmer SS-4',6,500,1,300,13,9.6,1500,2400,210,255,82,1200,4500,5,14,60,55,4,340,55,380,320,85,6,9,1600,55,'#118ab2','Fjords are runways.'],
+ ['veilglider','Veilglider VG-5',2,80,1,60,18,7.2,420,650,155,210,55,1400,6500,3.5,12,45,50,4,90,9,300,260,55,7,10,1400,70,'#cdb4db','Sips fuel.'],
+ ['twin-harrow','Twin Harrow TH-6',6,650,2,360,13.5,9.8,1750,2850,285,335,95,1650,7000,7,15,80,60,4.5,520,78,480,430,80,7,8,3200,110,'#f4a261','One engine sulks.'],
+ ['fjord-runner','Fjord Runner FR-7',19,1400,2,1100,19,15.5,4200,6800,365,420,105,2100,8000,9,13,65,55,4,1600,240,650,580,90,6,9,6800,170,'#2a9d8f','Workhorse.'],
+ ['night-parcel','Night Parcel NP-8',2,3800,2,1600,22,18,6500,11500,340,395,100,2400,7500,8,11,50,50,3.5,2600,350,780,700,110,5,9,9500,240,'#6d6875','Warehouse.'],
+ ['cinder-swift','Cinder Swift CS-9',6,600,2,1300,13,12.5,3800,6200,620,720,150,2750,12000,18,17,120,70,5,2400,520,900,820,75,9,7,15000,330,'#e76f51','Urgent letters.'],
+ ['aurora-lance','Aurora Lance AL-10',2,250,2,2200,11,14,5200,8600,780,920,165,3100,13500,26,22,160,80,7,3400,760,1050,940,70,10,6,24000,450,'#00f5d4','Fast.'],
+ ['vaultwing','Vaultwing Freighter VF-11',4,18000,4,5600,34,29,21000,38000,430,490,125,4200,9000,10,9,40,45,3,13500,1250,1250,1100,140,4,10,38000,600,'#b08968','Turns like a cathedral.'],
+['ringrider','Ringrider RR-12',2,180,2,840,12.5,10.5,1900,2900,460,560,70,1800,10000,20,24,180,85,8,900,210,120,110,65,10,8,55000,800,'#fee440','Tilts.']]);
 AIRCRAFT.forEach(a=>{var mr=a.maxKmh/3.6*1.32,raw=a.cruiseKmh/3.6*1.35;
 a.flownMaxKmh=round(max(68,mr<=118?mr:118+sqrt(mr-118)*2.2)*3.6);
 a.flownCruiseKmh=round(min(145,max(54,raw<=112?raw:112+sqrt(raw-112)*1.2))*3.6);
@@ -163,16 +163,10 @@ try{var c=root.AP_WORLD.counts();if(c.regions)world=c}catch(e){}
 var best=k=>AIRCRAFT.reduce((m,x)=>x[k]>m[k]?x:m,AIRCRAFT[0]),
 L=x=>x.toLocaleString('en-US'),t=simulateTraffic('almanac',4096),
 w=simulateWeather('almanac',4096),fast=best('maxKmh');
-var data={title:'Aurora Post Almanac',world,aircraft:AIRCRAFT,medals,
+var data={aircraft:AIRCRAFT,medals,
 weatherKinds:WEATHER,traffic,counts:{aircraft:12,weatherKinds:16,flownWeatherKinds:8,
 medals:MEDAL_TOTAL,medalPoints:MEDAL_POINTS,carriers:8,regions:world.regions,
-airfields:world.airfields,routes:world.routes,legs:world.legs,seasonalForecasts:768},
-summary:{fleet:{count:12,fastest:{aircraft:fast.name,value:fast.flownMaxKmh},
-longestRange:best('rangeKm').rangeKm,mostCargo:best('cargoKg').cargoKg,
-highestCeiling:best('ceilingM').ceilingM},
-medals:{total:MEDAL_TOTAL,pointsTotal:MEDAL_POINTS,categories:MEDAL_CATEGORIES},
-weather:{kinds:16,simulation:w},traffic:{carriers:8,simulation:t}},
-validation:validate()};
+airfields:world.airfields,routes:world.routes,legs:world.legs,seasonalForecasts:768}};
 var cal=seasonalCalendar(),wA=r1(sum(cal.slice(0,12),x=>x.auroraPct)/12),
 sA=r1(sum(cal.slice(24,36),x=>x.auroraPct)/12),rc=root.AP_SYSTEMS.records();
 data.entries=['● REC: best run/leg = your ghost · board by score',
@@ -180,7 +174,7 @@ L(rc.ghosts)+' seeded rival times (2,880x8) · 12 region champions',
 L(t.flights)+' traffic flights · '+L(t.totalDistanceKm)+' km · '+t.onTimePct+'% on time · peak '+t.peakConcurrent+' airborne · '+t.heldFlights+' held',
 '8 flown/16 almanac weathers · 768 weights · 1,121 medals',
 L(w.samples)+' weather samples · flyable '+w.flyablePct+'% · aurora '+wA+'% vs '+sA+'%',
-'Fastest: '+data.summary.fleet.fastest.aircraft+' '+data.summary.fleet.fastest.value+' km/h',
+'Fastest: '+fast.name+' '+fast.flownMaxKmh+' km/h',
 'Ring opens only when bank matches current.'];
 return _alm=data};
 var byId=(list,id)=>list.find(x=>x.id===id)||null;
