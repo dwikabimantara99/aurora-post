@@ -275,7 +275,8 @@ ring(c,W/2+ro,ry,H*(s.ringScale||.056),s.tilt,al,t,'',1);
 if(state&&state.demo)return;var px=28;
 readout(c,px,22,W*.205,H*.118,'ALTITUDE',fmt(s.altitude),'FT',aqua);
 readout(c,W-px-W*.205,22,W*.205,H*.118,'AIRSPEED',fmt(s.speed),'KT',gold);
-tape(c,W/2,H*.062,W*.34,H*.082,s.heading);
+txtS(c,'AURORA POST',W/2,H*.036,H*.052,gold);
+txtS(c,'MATCH BANK = CURRENT · THE RING OPENS',W/2,H*.082,H*.034,green);
 var hdgTxt='HDG '+pad(s.heading,3)+'°'+(s.ringsTotal>0?
 '  •  '+nr(s):'')+
 navTxt(s,'  •  ');
