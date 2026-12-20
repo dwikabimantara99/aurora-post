@@ -10,8 +10,8 @@ ring stays shut: hitting it damages hull and cracks cargo. **Threading the final
 ends the leg in a successful delivery immediately — there is no
 landing or rollout to fly afterwards.** Hull gone, or landed with
 empty fuel, and the leg fails. The first two rings of each leg are
-warm-up: gentler tilt (ring 1 also a wider mouth), labelled
-WARM-UP in flight.
+warm-up: 1.5x bank tolerance on rings 1-2 (ring 1 also a
+1.45x wider mouth), labelled WARM-UP in flight.
 
 ## The numbers are measured, not asserted
 

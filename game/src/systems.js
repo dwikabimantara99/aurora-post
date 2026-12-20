@@ -7,7 +7,7 @@ t=(t+imul(t^(t>>>7),61|t))^t;return((t^(t>>>14))>>>0)/4294967296};
 return{next,range:(lo,hi)=>lo+next()*(hi-lo),int:(lo,hi)=>lo+floor(next()*(hi-lo+1)),
 pick:a=>a[floor(next()*a.length)],chance:p=>next()<p}},
 subRng=(seed,tag)=>makeRng(seed+':'+tag),
-routeId=(ri,rt)=>slug(REGIONS[clamp(ri|0,0,11)][0])+'-'+pad2(clamp(rt|0,0,23)+1);
+routeId=(ri,rt)=>slug(REGIONS[clamp(ri|0,0,11)][0])+'-'+pad2(clamp(rt|0,0,23)+1),_dv=null;
 var REGIONS=[['Where Light Leans',0],['Letters over Cold Water',12],['The Glass Remembers',30],['The Pines Keep Time',55],['White Ground, Honest Wind',85],['The River Signs Parcels',120],['Cold Is Slow Light',165],['Grass Bends, Post Arrives',215],['Islands Are Stamps',275],['The Canyon Reads First',345],['Thousand Mirrors, One Route',435],['Night Sorts the Mail',550]]
 .map((r,i)=>[W.regions[i].name,r[0],r[1]]);
 var CARGO=W.cargoKinds.slice(0,8),
@@ -189,10 +189,11 @@ K(q).forEach(k=>{if(!Object.hasOwn(q0,k))delete q[k]});
 [q.wallet,q.stats,q.board,q.medals].forEach((o,i)=>{var t=[q0.wallet,q0.stats,q0.board,q0.medals][i];
 if(o&&TY(o,'object'))K(o).forEach(k=>{if(!Object.hasOwn(t,k))delete o[k]})});
 K(q.achievements).forEach(k=>{if(!q.achievements[k])delete q.achievements[k]});
-var legIds={},wr={},tr={},flds={},wxs={};
-W.legs.forEach(l=>{legIds[l.id]=l;wr[l.weather+':'+l.region]=1;wxs[l.weather]=1;
-l.rings.forEach(r=>tr[rd(r.tilt/10)*10+':'+l.region]=1)});
-W.airfields.forEach(f=>flds[f.id]=1);
+if(!_dv){var li={},w2={},t2={},f2={},x2={};
+W.legs.forEach(l=>{li[l.id]=l;w2[l.weather+':'+l.region]=1;x2[l.weather]=1;
+l.rings.forEach(r=>t2[rd(r.tilt/10)*10+':'+l.region]=1)});
+W.airfields.forEach(f=>f2[f.id]=1);_dv=[li,w2,t2,f2,x2]}
+var legIds=_dv[0],wr=_dv[1],tr=_dv[2],flds=_dv[3],wxs=_dv[4];
 q.dc=(()=>{var d=q.dc,c=d&&d.c;
 if(O(d)!==d||O(c)!==c||!TY(d.day,'string')||!/^\d{4}-\d{2}-\d{2}$/.test(d.day)||
 c.id!=='daily-'+d.day+'-'+c.route||!TY(c.route,'string'))return void 0;

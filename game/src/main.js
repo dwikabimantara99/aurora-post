@@ -432,12 +432,12 @@ if(!almWarm){almWarm=true;data.almanac();return}
 if(!proof)proof={legs:2880,passed:0,failed:0};
 var legs=world.legs||[],t0=tm();
 var proofSteps=0;
-while(proofIdx<legs.length&&proofSteps++<12&&tm()<t0+3){
+while(proofIdx<legs.length&&proofSteps++<12&&tm()<t0+8){
 var res=flight.proveAttempt(legs[proofIdx],proofTry);
 if(res.ok||++proofTry>=flight.proveAttempts){
 if(res.ok)proof.passed++;else proof.failed++;
 proofIdx++;proofTry=0}
 }
 if(proofIdx>=legs.length)clearInterval(proofTimer)
-},33)
+},16)
 })();
