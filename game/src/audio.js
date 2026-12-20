@@ -24,11 +24,13 @@ BE=()=>{var out=Y(0),lp=L(LP,320,1.1);J(out,A);J(lp,out);
 var droneA=O('sawtooth',55),droneB=O('sawtooth',55.4),sub=O(SI,27.5),fifth=O(TR,82.5),
 chop=Y(.72),chopLfo=O(SI,22),chopDepth=Y(.28);
 j(chopLfo,chopDepth,chop.gain);J(chop,lp);
-j(droneA,Y(.16),chop);j(droneB,Y(.13),chop);j(sub,Y(.5),chop);j(fifth,Y(.1),chop);
-var wash=N(),washBp=L(BP,700,.6),washG=Y(0);j(wash,washBp,washG);J(washG,out);
-var wind=N(),windLp=L(LP,500,.4),windG=Y(0),gust=O(SI,.13);
-j(gust,Y(160),F(windLp));j(wind,windLp,windG);J(windG,A);
-var whistle=N(),whBp=L(BP,1400,9),whG=Y(0);j(whistle,whBp,whG);J(whG,A);
+[[droneA,.16],[droneB,.13],[sub,.5],[fifth,.1]].forEach(p=>j(p[0],Y(p[1]),chop));
+var nc=(type,f,q,dest)=>{var s=N(),b=L(type,f,q),g=Y(0);j(s,b,g);J(g,dest);return[s,b,g]},
+wash,washBp,washG,wind,windLp,windG,whistle,whBp,whG,gust=O(SI,.13);
+[wash,washBp,washG]=nc(BP,700,.6,out);
+[wind,windLp,windG]=nc(LP,500,.4,A);
+j(gust,Y(160),F(windLp));
+[whistle,whBp,whG]=nc(BP,1400,9,A);
 [droneA,droneB,sub,fifth,chopLfo,wash,wind,whistle,gust].forEach(n=>n.start())
 EN={out,lp,droneA,droneB,sub,fifth,chopLfo,chopDepth,washBp,washG,windLp,windG,whBp,whG}},
 setEngine=(rpm,wind)=>{var r=K((rpm=+rpm)>1.5?rpm/3000:(rpm||0),0,1),
@@ -71,8 +73,8 @@ var base=3+CB;
 T(f,t+i*.07,1.1,.16);T(f*3,t+i*.07,.35,.035)});
 T(PE[K(base+6,0,10)]*2,t+.3,1.4,.07)},
 alarm=active=>{if(!x){if(active!=null)AF=active;return}var t=W();
-if(active===false){if(AO)AO.stop(t+.05);AO=0;return}
-if(active===true){if(AO)return;
+if(active===false){if(AO){try{AO.stop(t+.05)}catch(e){}}AO=0;return}
+if(active===true){if(AO||!Q())return;
 var o=O(SQ,880),g=Y(0),lfo=O(SQ,4.5);j(lfo,Y(.045),g.gain);
 j(o,L(LP,2600),g);J(g,A);g.gain.setTargetAtTime(.05,t,.03);
 o.start();lfo.start();AO=o;

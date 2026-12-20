@@ -114,9 +114,9 @@ WARM-UP in flight.
   Per-aircraft variance is measured, not hidden: one coarse
   autopilot attempt per leg-aircraft (dtFar .13/dtNear 1/18,
   no retries, base aircraft, completion not cleanliness —
-  18 passes still clip a shut ring) over all 2,880 legs fails
-  just 3 of 34,560 leg-flights fleet-wide, none of them the
-  heavy Vaultwing freighter.
+  0 passes clip a shut ring) over all 2,880 legs fails
+  just 1 of 34,560 leg-flights fleet-wide (a Veilglider
+  timeout), none of them the heavy Vaultwing freighter.
   The reference-aircraft proof re-runs in the
   background in the browser on menu, map and almanac (paused
   while you fly and on results; the menu only claims
@@ -128,8 +128,9 @@ WARM-UP in flight.
 
 Open `game/index.html` in a desktop browser. No network, no build.
 
-- `W/S` or `↑/↓` pitch · `A/D` or `←/→` bank · `Shift/Ctrl`
-  throttle up/down (holds when released) · hold mouse to steer
+- `W/S` or `↑/↓` pitch · `A/D` or `←/→` bank · `Shift/Z`
+  throttle up/down (holds when released; no Ctrl, so browser
+  shortcuts stay yours) · hold mouse to steer
   (bank/pitch follow the cursor)
 - `Space` boost (full throttle plus extra thrust) · `X` level the
   wings (bank target back to 0). Hands off holds your last bank —

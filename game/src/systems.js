@@ -210,8 +210,9 @@ contracts:0,medals:0,creditsEarned:0,ghostsBeaten:0,chapters:0}}),
 ghostDelta=(g,t,pos)=>{var p=ghostAt(g,t);if(!p)return null;
 var dx=p.x-(pos.x||0),dy=p.y-(pos.y||0),dz=p.z-(pos.z||0);
 return{ghost:p,distanceM:rd(sqrt(dx*dx+dy*dy+dz*dz)),ringsBehind:p.rings-(pos.rings|0)}},
-serializeProfile=p=>J(p,(k,v)=>k=='boards'?Object.fromEntries(K(v).map(r=>[r,
-v[r].filter(e=>!e.rival)])):v),
+serializeProfile=p=>J(p,(k,v)=>k=='boards'&&v&&typeof v=='object'?
+Object.fromEntries(K(v).filter(r=>A(v[r])).map(r=>[r,
+v[r].filter(e=>e&&!e.rival)])):v),
 deserializeProfile=str=>{var p=typeof str=='string'?P(str):str,
 O=x=>x&&typeof x=='object'&&!A(x)?x:{},
 N=(x,d)=>typeof x=='number'&&isFinite(x)?min(1e7,max(0,x)):d,
@@ -224,9 +225,10 @@ q0.dc=1;
 q.name=S(q.name).slice(0,40);
 K(q).forEach(k=>{if(!(k in q0))delete q[k]});
 q.dc=O(q.dc)===q.dc&&typeof q.dc.id=='string'?
-{id:q.dc.id.slice(0,24),n:min(99,floor(N(q.dc.n,0)))}:void 0;
+{id:q.dc.id.slice(0,24),n:min(10,floor(N(q.dc.n,0)))}:void 0;
 K(u).forEach(k=>u[k]=min(5,floor(N(u[k],0))));
-K(bd).forEach(k=>{var a=bd[k];bd[k]=A(a)?a.filter(x=>O(x)===x&&!x.rival).slice(0,50).map(x=>(x.score=N(x.score,0),x.timeSec=N(x.timeSec,0),x)):void 0});
+K(bd).forEach(k=>{var a=bd[k];if(!A(a)){delete bd[k];return}
+bd[k]=a.filter(x=>O(x)===x&&!x.rival).slice(0,50).map(x=>(x.score=N(x.score,0),x.timeSec=N(x.timeSec,0),x))});
 var perCat={},routes={};for(var a=288;a--;)routes[routeId(a/24|0,a%24)]=1;
 m.points=0;
 K(m.earned).forEach(k=>{var cat=MC.find(c=>k.startsWith(c.id+':'));
@@ -239,7 +241,7 @@ K(q.missionsDone).forEach(k=>{if(!q.missionsDone[k]||
 m.count=min(MT,K(m.earned).length);
 return q},
 records=()=>{var b=createBoard('aurora'),ch={},n=0;
-W.legs.forEach(l=>seededRivals(b,l.id,l.par).forEach(r=>{n++;
+W.legs.forEach(l=>seededRivals(b,l.id,l.par,l.rings.length).forEach(r=>{n++;
 var c=ch[l.region];if(!c||r.timeSec<l.par*c.r)ch[l.region]={pilot:r.pilot,r:r.timeSec/l.par}}));
 return{ghosts:n,champions:ch}},
 validate=()=>{var camp=campaign('v'),seen={},dup=0,rec=createRecorder(routeId(0,0),10),i,g,rc=records(),

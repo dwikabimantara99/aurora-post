@@ -91,9 +91,7 @@ var DF=[
  ['Cindermere Canyon','canyon','arid high',760,860,.85,.15,21000,-50,-16,160,13,19,'red gravel',[40,30,12,6,2,3,5,2],['#8a5a44','#ffc46b','#261826'],['rotor turbulence','rockfall','thermal sink'],'Canyon reads mail first.'],
  ['Lumenlake Basin','lake country','boreal wet',210,340,.25,0,25000,150,4,300,10,4,'gravel',[16,24,22,12,12,10,2,2],['#46655e','#b8f2c9','#122636'],['lake fog','loon flock','rime icing'],'Thousand mirrors, one route.'],
  ['Nocturne Highlands','high moor','alpine',980,920,.80,.05,23000,-35,26,320,19,-4,'stone slabs',[12,20,22,10,18,10,4,4],['#5d5a72','#c9a8ff','#141126'],['mountain wave','rime icing','sudden fog'],'Night sorts the mail.']
-].map(d=>({name:d[0],biome:d[1],climate:d[2],base:d[3],relief:d[4],ridge:d[5],
-dune:d[6],scale:d[7],water:d[8],tiltBias:d[9],windDir:d[10],windKt:d[11],
-temp:d[12],surface:d[13],wx:d[14],palette:d[15],hazards:d[16],motto:d[17]}));
+].map(d=>Object.fromEntries('name biome climate base relief ridge dune scale water tiltBias windDir windKt temp surface wx palette hazards motto'.split(' ').map((k,i)=>[k,d[i]])));
 var SV=['fuel','hangar','repair shop','mail depot','weather station',
 'beacon','lodging','cargo crane','de-icing rig','radio room'],
 CG=['letters','medicine','film reels','seed grain','machine parts',

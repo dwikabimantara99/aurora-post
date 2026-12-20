@@ -1,5 +1,5 @@
 (function(root){'use strict';var{max:mx,min:mn,abs:ab,sqrt:sq,atan:at,atan2:at2,sin:sn,cos:cs,PI,round:rd,tan,pow,floor:fl}=Math,IA=Array.isArray,G=9.81,RING_TOL=.21,RING_PERFECT=.10,TURN_BOOST=1.7,MAX_DT=.25;
- var C=(v,lo,hi)=>!(v>=lo)?lo:v>hi?hi:v,N=v=>typeof v=='number'&&isFinite(v),
+ var C=(v,lo,hi)=>!(v>=lo)?lo:v>hi?hi:v,N=v=>typeof v=='number'&&isFinite(v),df=(v,d)=>N(v)?v:d,
  wrapAngle=a=>{a%=6.283185307;return a>PI?a-6.283185307:a<-PI?a+6.283185307:a},
  pick=(o,names,def)=>{if(o)for(var n of names)if(N(o[n]))return o[n];return def},
  dist3=(ax,ay,az,bx,by,bz)=>Math.hypot(ax-bx,ay-by,az-bz);function NA(a){if(a&&a._n) return a;
@@ -10,7 +10,7 @@
    cruiseSpeed:C(raw<=112?raw:112+sq(raw-112)*1.2,54,145),
    stallSpeed:C(N(a.stallKmh)?a.stallKmh/3.6:pick(a,['stallSpeed','stall'],23),8,60),
    accel:C(N(a.accel)?a.accel:N(a.powerKw)&&N(a.mtowKg)?7.2+4*a.powerKw/a.mtowKg:7.5,2,20),
-   climbRate:C(pick(a,['climbRate','climbMs'],16),4,40),agility:C(N(a.handling)?a.handling/6.5:pick(a,['agility'],1),.4,2.2),
+   climbRate:C(pick(a,['climbRate','climbMs'],16)+.5,3,40),agility:C(N(a.handling)?a.handling/6.5:pick(a,['agility'],1),.4,2.2),
    maxBank:C(N(a.bankLimitDeg)?a.bankLimitDeg*PI/180:pick(a,['maxBank'],1.05),.5,1.45),maxPitch:C(pick(a,['maxPitch','pitchLimit'],.62),.3,1.1),
    fuelCapacity:mx(5,pick(a,['fuelCapacity','fuelL'],100)),
    burn:N(a.burnLph)?a.burnLph/150:0,ceiling:pick(a,['ceilingM'],6000),hull:mx(10,pick(a,['hull','armor'],100)),
@@ -23,7 +23,11 @@
  if(typeof weather=='string') kind=weather.toLowerCase();else if(weather&&typeof weather=='object'){
    kind=String(weather.kind||weather.name||weather.type||'clear').toLowerCase();if(N(weather.gust)) gust=weather.gust;if(N(weather.turbulence)) turb=weather.turbulence
    }var p={kind,gust:.6,turbulence:.15,dragMul:1};for(var i=0;i<WEATHER_TABLE.length;i++){var r=WEATHER_TABLE[i];
-   if(r[0].test(kind)){p.gust=r[1];p.turbulence=r[2];p.dragMul=r[3];break}}if(gust!==null) p.gust=gust;if(turb!==null) p.turbulence=turb; return p}
+   if(r[0].test(kind)){p.gust=r[1];p.turbulence=r[2];p.dragMul=r[3];break}}
+ var ex={'crystal-calm':.05,'aurora-clear':.12,'high-cirrus':.2,drizzle:.22,
+ 'rime-fog':.15,katabatic:.65,'dust-haze':.4,'solar-storm':.3}[kind];
+ if(ex!==undefined)p.turbulence=ex;
+ if(gust!==null) p.gust=gust;if(turb!==null) p.turbulence=turb; return p}
  function NW(wind,profile){var x=0,z=0;if(N(wind)) x=wind;else if(wind&&typeof wind=='object'){
    if(N(wind.x)||N(wind.z)){x=N(wind.x)?wind.x:0;z=N(wind.z)?wind.z:0}
    else{var sp=C(pick(wind,['speed','strength'],0),0,60);
@@ -37,34 +41,36 @@
  RS=(d,r)=>C(.24*pow(170/mx(d,170),.62)*C((r||56)/56,.8,1.25),.03,.26),
  isRingOpen=(s,ring)=>!!ring&&BE(s,ring)<=RING_TOL;function create(aircraft,opts){
  opts=opts||{};var ac=NA(aircraft);var rings=opts.rings||(opts.leg&&opts.leg.rings)||null,pos=opts.pos||{};var s={
-   pos:{x:N(pos.x)?pos.x:0,y:N(pos.y)?pos.y:220,z:N(pos.z)?pos.z:0},
-   heading:N(opts.heading)?wrapAngle(opts.heading):0,
-   pitch:C(N(opts.pitch)?opts.pitch:0,-1,1),bank:C(N(opts.bank)?opts.bank:0,-1.5,1.5),
-   speed:N(opts.speed)?opts.speed:ac.cruiseSpeed,altitude:0,vspeed:0, throttle:N(opts.throttle)?C(opts.throttle,0,1):.62,currentTilt:0,ringIndex:0,score:0,
-   hull:N(opts.hull)?opts.hull:ac.hull,fuel:N(opts.fuel)?opts.fuel:ac.fuelCapacity,time:0,
+   pos:{x:df(pos.x,0),y:df(pos.y,220),z:df(pos.z,0)},
+   heading:wrapAngle(df(opts.heading,0)),
+   pitch:C(df(opts.pitch,0),-1,1),bank:C(df(opts.bank,0),-1.5,1.5),
+   speed:df(opts.speed,ac.cruiseSpeed),altitude:0,vspeed:0, throttle:C(df(opts.throttle,.62),0,1),currentTilt:0,ringIndex:0,score:0,
+   hull:df(opts.hull,ac.hull),fuel:df(opts.fuel,ac.fuelCapacity),time:0,
    weather:opts.weather||(opts.leg&&opts.leg.weather)||'clear',wind:opts.wind!==undefined?opts.wind:(opts.leg?opts.leg.wind:0),
-   aircraft:ac,rings,stalled:false,alignment:0,ringOpen:false,loadFactor:1,rpm:0,gust:{x:0,y:0,z:0},windVec:{x:0,z:0},
-   groundSpeed:0,landed:false,crashed:false,events:[],heat:0,peakHeat:0,boostSec:0,_ss:0,_tt:null,_rc:0,_ot:0,_fw:false,_bst:false,_bt:null,_hot:false,_oh:false,
+   aircraft:ac,rings,stalled:false,ringOpen:false,loadFactor:1,rpm:0,gust:{x:0,y:0,z:0},windVec:{x:0,z:0},
+   landed:false,crashed:false,events:[],heat:0,peakHeat:0,boostSec:0,_ss:0,_tt:null,_ot:0,_fw:false,_bst:false,_bt:null,_hot:false,_oh:false,
    _ek:null,_pr:null,_wv:null,_se:-9,_gu:{x:0,y:0,z:0,roll:0}};s.altitude=s.pos.y;
  if(rings&&rings.length) s.currentTilt=RT(rings[0]);return s}function dmg(s,amount,cause){
  if(amount<=0||s.crashed) return;s.hull=mx(0,s.hull-amount);s.events.push({type:'damage',amount,cause,hull:s.hull});
  if(s.hull<=0){s.crashed=true;s.events.push({type:'crashed',cause})}}
- function step(s,inp,dt,env){if(!s) return s;inp=inp||{};env=env||{};dt=C(N(dt)?dt:1/60,0,MAX_DT);
+ function step(s,inp,dt,env){if(!s) return s;inp=inp||{};env=env||{};dt=C(df(dt,1/60),0,MAX_DT);
   if(!N(s.pos.x)||!N(s.pos.y)||!N(s.pos.z))s.pos={x:0,y:220,z:0};
   if(!N(s.heading))s.heading=0;if(!N(s.bank))s.bank=0;if(!N(s.pitch))s.pitch=0;
   if(!N(s.speed))s.speed=s.aircraft?s.aircraft.cruiseSpeed:60;
   if(!N(s.fuel))s.fuel=0;if(!N(s.hull))s.hull=1;if(!N(s.time))s.time=0;
+  if(!N(s.heat))s.heat=0;if(!N(s.peakHeat))s.peakHeat=s.heat;if(!N(s.throttle))s.throttle=.62;
   s.events.length=0;if(dt===0) return s;
  var n=mx(1,Math.ceil(dt/.1)),h=dt/n;for(var i=0;i<n;i++) SO(s,inp,h,env,i===0);return s}
  function SO(s,inp,dt,env,first){var ac=s.aircraft||(s.aircraft=NA(null)),leg=env.leg||null;if(env.rings) s.rings=env.rings;else if(leg&&leg.rings) s.rings=leg.rings;
  var we=env.weather!==undefined?env.weather:(leg&&leg.weather!==undefined?leg.weather:s.weather),
  wi=env.wind!==undefined?env.wind:(leg&&leg.wind!==undefined?leg.wind:s.wind);
- s.weather=we;s.wind=wi;if(env!==s._envRef||!s._pr){var key=(typeof we=='string'?we:'obj')+'|'+
+ s.weather=we;s.wind=wi;var key=(typeof we=='string'?we:'obj')+'|'+
    (N(wi)?wi:(wi&&(wi.x+','+wi.z+','+wi.speed+','+wi.dir)));
- if(s._ek!==key||(we&&typeof we=='object'&&s._wo!==we)){s._ek=key;s._wo=we;s._pr=WP(we);s._wv=NW(wi,s._pr)}s._envRef=env}
+ if(!s._pr||s._ek!==key||(we&&typeof we=='object'&&s._wo!==we)){
+ s._ek=key;s._wo=we;s._pr=WP(we);s._wv=NW(wi,s._pr)}
  var pr=s._pr,wind=s._wv;s.windVec=wind;
- var pitchIn=C(N(inp.pitch)?inp.pitch:0,-1,1),rollIn=C(N(inp.roll)?inp.roll:(N(inp.bank)?inp.bank:0),-1,1),
- yawIn=C(N(inp.yaw)?inp.yaw:(N(inp.rudder)?inp.rudder:0),-1,1);if(inp.up) pitchIn+=1;
+ var pitchIn=C(df(inp.pitch,0),-1,1),rollIn=C(df(inp.roll,df(inp.bank,0)),-1,1),
+ yawIn=C(df(inp.yaw,df(inp.rudder,0)),-1,1);if(inp.up) pitchIn+=1;
  if(inp.down) pitchIn-=1;if(inp.left) rollIn-=1;if(inp.right) rollIn+=1;
  pitchIn=C(pitchIn,-1,1);rollIn=C(rollIn,-1,1);if(N(inp.throttleSet)) s._tt=C(inp.throttleSet,0,1);else if(N(inp.throttle)&&inp.throttle>=0) s._tt=C(inp.throttle,0,1);
  else if(N(inp.throttle)) inp.throttleDelta=inp.throttle*.55;if(N(inp.throttleDelta)) s._tt=C((s._tt!==null?s._tt:
@@ -91,9 +97,9 @@
  thrust=hf?ac.accel*s.throttle*boostMul:0,
  dragK=ac.accel/(ac.maxSpeed*ac.maxSpeed)*ac.drag*pr.dragMul,
  accel=thrust-dragK*s.speed*s.speed*(.55+.45*s.loadFactor+mx(0,s.pitch)*.55)
-   -G*sn(s.pitch)*.88-mx(0,ss*1.5-s.speed)*.06;if(inp.brake) accel-=4.5;
+   -(s.landed?0:G*sn(s.pitch)*.88)-mx(0,ss*1.5-s.speed)*.06;if(inp.brake) accel-=4.5;
  if(s.speed>overLim) accel-=(s.speed-overLim)*.1;
- if(s.landed) accel-=s.speed*.9;s.speed=C(s.speed+accel*dt,0,ac.maxSpeed*1.35);
+ if(s.landed) accel-=s.speed*2.5+2;s.speed=C(s.speed+accel*dt,0,ac.maxSpeed*1.35);
  s.rpm=hf?.18+s.throttle*.82:mx(0,s.rpm-dt*.4);if(hf&&!s.landed){var vr=s.speed/ac.cruiseSpeed;
   s.fuel=mx(0,s.fuel-(ac.burn||ac.fuelCapacity/460)*(.22+s.throttle*sq(s.throttle))*
     mn(1.7,.55+.45*vr*vr)*(bst?3.2:1)*dt);if(s.fuel===0&&!s._fw){
@@ -111,12 +117,12 @@
  else s._ot=0;var horiz=s.speed*cs(s.pitch);var sink=s.stalled?(ss-s.speed)*.55+5:
    mx(0,ac.stallSpeed*1.15-s.speed)*.22;var cc=ac.climbRate*(.9+s.throttle*1.4)*(hf?1:.25);
  s.vspeed=C(s.speed*sn(s.pitch)-sink,-42,mx(6,cc))+gust.y*.3;var vx=sn(s.heading)*horiz+wind.x+gust.x*.75;var vz=cs(s.heading)*horiz+wind.z+gust.z*.75;
- s.groundSpeed=sq(vx*vx+vz*vz);s._px=s.pos.x;s._py=s.pos.y;s._pz=s.pos.z;
+ s._px=s.pos.x;s._py=s.pos.y;s._pz=s.pos.z;
  if(!s.crashed){s.pos.x+=vx*dt;s.pos.z+=vz*dt;s.pos.y+=s.vspeed*dt}
- var ceiling=N(env.ceiling)?env.ceiling:(ac.ceiling||6000);if(s.pos.y>ceiling){s.pos.y=ceiling;s.vspeed=mn(s.vspeed,0)}s.time+=dt;s._rc=mx(0,s._rc-dt);
+ var ceiling=df(env.ceiling,ac.ceiling||6000);if(s.pos.y>ceiling){s.pos.y=ceiling;s.vspeed=mn(s.vspeed,0)}s.time+=dt;
  var rings=s.rings,next=rings&&s.ringIndex<rings.length?rings[s.ringIndex]:null,
- tt=N(env.currentTilt)?env.currentTilt:(next?RT(next):s.currentTilt);
- s.currentTilt+=(tt-s.currentTilt)*mn(1,1.6*dt);s.alignment=next?C(1-BE(s,next)/RING_TOL,0,1):0;
+ tt=df(env.currentTilt,next?RT(next):s.currentTilt);
+ s.currentTilt+=(tt-s.currentTilt)*mn(1,1.6*dt);
  s.ringOpen=isRingOpen(s,next);if(next&&!s.crashed) CR(s,next);CG(s,env);s.altitude=s.pos.y;s.headingDeg=((s.heading*180/PI)%360+360)%360}
  function CR(s,ring){var ry=ring.y||0;var dx=s.pos.x-ring.x,dy=s.pos.y-ry,dz=s.pos.z-ring.z;
  var dist=sq(dx*dx+dy*dy+dz*dz),r=RR(ring);s.ringDist=dist;s.ringScale=RS(dist,r);
@@ -134,8 +140,12 @@
    s.pos.x=ring.x+cx-nx*r;s.pos.y=ry+cy;s.pos.z=ring.z+cz-nz*r;
    s._px=s.pos.x;s._py=s.pos.y;s._pz=s.pos.z;
    s.events.push({type:'ringClosed',index:s.ringIndex,BE:err,tilt:RT(ring),damage:impact})}}
- function CG(s,env){var groundY=N(env.groundY)?env.groundY:0;if(typeof env.terrainHeight=='function'){
+ function CG(s,env){var groundY=df(env.groundY,0);if(typeof env.terrainHeight=='function'){
    var th=env.terrainHeight(s.pos.x,s.pos.z);if(N(th)) groundY=mx(groundY,th)}
+ if(N(env.waterHeight))groundY=mx(groundY,env.waterHeight);
+ else if(s.pos.y<200&&root.AP_WORLD&&root.AP_WORLD.regionAt){
+ var rg=root.AP_WORLD.regionAt(s.pos.x,s.pos.z);
+ if(rg&&rg.def&&N(rg.def.water))groundY=mx(groundY,rg.def.water)}
  if(s.pos.y>groundY+.5){if(s.speed>4) s.landed=false;return}s.pos.y=groundY;var ac=s.aircraft;
  var gentle=s.vspeed>-6.5&&ab(s.bank)<.4&&s.speed<ac.stallSpeed*1.9;if(!s.landed&&!s.crashed){
    if(gentle){s.landed=true;s.events.push({type:'landed',speed:s.speed,vspeed:s.vspeed})}else{
