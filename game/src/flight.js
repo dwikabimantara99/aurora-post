@@ -5,7 +5,7 @@
  dist3=(ax,ay,az,bx,by,bz)=>Math.hypot(ax-bx,ay-by,az-bz);function NA(a){if(a&&a._n) return a;
  a=a||{};var kmh=N(a.cruiseKmh),mr=(kmh?(a.maxKmh||a.cruiseKmh*1.25)/3.6:pick(a,['maxSpeed','topSpeed'],104))*1.32,
  raw=(kmh?a.cruiseKmh/3.6:pick(a,['cruiseSpeed','cruise'],70))*1.35;
- var out={_n:true,name:a.name||a.title||'Aurora Standard',
+ var out={_n:true,name:a.name||a.title||'Aurora Standard',color:a.color,engines:a.engines,wingspanM:a.wingspanM,
    maxSpeed:mx(68,mr<=118?mr:118+sq(mr-118)*2.2),
    cruiseSpeed:C(raw<=112?raw:112+sq(raw-112)*1.2,54,145),
    stallSpeed:C(N(a.stallKmh)?a.stallKmh/3.6:pick(a,['stallSpeed','stall'],23),8,60),
@@ -66,7 +66,7 @@
  wi=env.wind!==undefined?env.wind:(leg&&leg.wind!==undefined?leg.wind:s.wind);
  s.weather=we;s.wind=wi;var key=(typeof we=='string'?we:'obj')+'|'+
    (N(wi)?wi:(wi&&(wi.x+','+wi.z+','+wi.speed+','+wi.dir)));
- if(!s._pr||s._ek!==key||(we&&typeof we=='object'&&s._wo!==we)){
+ if(!s._pr||s._ek!==key||(we&&typeof we=='object')){
  s._ek=key;s._wo=we;s._pr=WP(we);s._wv=NW(wi,s._pr)}
  var pr=s._pr,wind=s._wv;s.windVec=wind;
  var pitchIn=C(df(inp.pitch,0),-1,1),rollIn=C(df(inp.roll,df(inp.bank,0)),-1,1),
@@ -117,6 +117,7 @@
  else s._ot=0;var horiz=s.speed*cs(s.pitch);var sink=s.stalled?(ss-s.speed)*.55+5:
    mx(0,ac.stallSpeed*1.15-s.speed)*.22;var cc=ac.climbRate*(.9+s.throttle*1.4)*(hf?1:.25);
  s.vspeed=C(s.speed*sn(s.pitch)-sink,-42,mx(6,cc))+gust.y*.3;var vx=sn(s.heading)*horiz+wind.x+gust.x*.75;var vz=cs(s.heading)*horiz+wind.z+gust.z*.75;
+ if(s.landed){vx=sn(s.heading)*horiz;vz=cs(s.heading)*horiz}
  s._px=s.pos.x;s._py=s.pos.y;s._pz=s.pos.z;
  if(!s.crashed){s.pos.x+=vx*dt;s.pos.z+=vz*dt;s.pos.y+=s.vspeed*dt}
  var ceiling=df(env.ceiling,ac.ceiling||6000);if(s.pos.y>ceiling){s.pos.y=ceiling;s.vspeed=mn(s.vspeed,0)}s.time+=dt;

@@ -11,12 +11,20 @@ audio[k]=typeof v==="function"?function(){try{return v.apply(rawAudio,arguments)
 catch(e){return false}}:()=>false});
 try{pf=sys.deserializeProfile(localStorage.getItem("aurora-post-v1"))}catch(e){}
 if(!pf)pf=sys.createProfile("aurora");
-function save(){try{localStorage.setItem("aurora-post-v1",sys.serializeProfile(pf));return true}catch(e){return false}}
+function save(){var pay=sys.serializeProfile(pf);
+try{localStorage.setItem("aurora-post-v1",pay);return true}catch(e){}
+try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
+if(k&&k.indexOf("ap-g:")===0){localStorage.removeItem(k);i--;
+try{localStorage.setItem("aurora-post-v1",pay);return true}catch(e){}}}
+return false}catch(e){return false}}
 function saveGhost(key,payload){
 try{localStorage.setItem(key,payload);return true}catch(e){}
+var ev=[];
 try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);
-if(k&&k.indexOf("ap-g:")===0&&k!==key){localStorage.removeItem(k);i--;
+if(k&&k.indexOf("ap-g:")===0&&k!==key){ev.push([k,localStorage.getItem(k)]);
+localStorage.removeItem(k);i--;
 try{localStorage.setItem(key,payload);return true}catch(e){}}}
+ev.forEach(x=>{try{localStorage.setItem(x[0],x[1])}catch(e){}});
 return false}catch(e){return false}}
 function rankName(){return sys.rankFor(pf.medals.count,pf.xp).rank.name}
 function upNext(){var nx=null;sys.UPGRADES.forEach(u=>{var t=pf.wallet.upgrades[u.id]||0;
@@ -46,7 +54,7 @@ if(pp)pp.chapters.forEach((ch,i)=>{if(ch.unlocked)maxRi=i});
 dc0=sys.dailyContracts(day,1,maxRi)[0]}
 refreshDaily();
 addEventListener("storage",e=>{
-if(e.key==="aurora-post-v1"&&e.newValue){try{
+if(e.key==="aurora-post-v1"&&e.newValue&&sc==="menu"){try{
 var np=sys.deserializeProfile(e.newValue);if(np)pf=np}catch(x){}}
 if(e.key==="ap-daily")dcDay="",refreshDaily()});
 var sc="menu",prev=[],paused=false,tab=0,keys={},mouse={x:W/2,y:H/2,down:false},
@@ -183,7 +191,7 @@ rival:st.rival,bonus,heatBonus,peakHeat:st.peakHeat||0,
 boostSec:st.boostSec||0,stormMult,ghostSaved,
 beaten,board,meta,mission,xpGain,
 medals:pf.medals.count,passport:passport(),
-medalCats:sys.medalProgress(pf.medals).byCategory,
+medalCats:sys.medalProgress(pf.medals).byCategory,hunt:sys.nextMedal(pf.medals),
 proof,counts:world.counts(),shutHits:shut,
 accuracy:hit+shut?hit/(hit+shut):0,
 daily:dc?dc.title.split(" — ")[0]+" · "+dc.route+" "+di.progress+"/"+dc.legs+
@@ -371,7 +379,8 @@ if(!(r.width>0&&r.height>0))return;
 mouse.x=(e.clientX-r.left)*W/r.width;mouse.y=(e.clientY-r.top)*H/r.height;
 if(!isFinite(mouse.x))mouse.x=W/2;if(!isFinite(mouse.y))mouse.y=H/2};
 ["mousemove","pointermove"].forEach(t=>canvas.addEventListener(t,trackMouse));
-canvas.addEventListener("pointerdown",()=>{if(paused){paused=false;return}
+canvas.addEventListener("pointerdown",e=>{if(e&&e.button)return;
+if(paused){paused=false;if(st&&st.stalled)audio.alarm(true);return}
 audio.unlock();
 if(sc==="menu"||sc==="results")launch();
 mouse.down=fly()});

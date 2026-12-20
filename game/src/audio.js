@@ -72,7 +72,7 @@ var base=3+CB;
 [0,2,4,6].forEach((n,i)=>{var f=PE[K(base+n,0,10)];
 T(f,t+i*.07,1.1,.16);T(f*3,t+i*.07,.35,.035)});
 T(PE[K(base+6,0,10)]*2,t+.3,1.4,.07)},
-alarm=active=>{if(!x){if(active!=null)AF=active;return}var t=W();
+alarm=active=>{if(active!=null)AF=active;if(!x)return;var t=W();
 if(active===false){if(AO){try{AO.stop(t+.05)}catch(e){}}AO=0;return}
 if(active===true){if(AO||!Q())return;
 var o=O(SQ,880),g=Y(0),lfo=O(SQ,4.5);j(lfo,Y(.045),g.gain);
@@ -101,8 +101,10 @@ unlock=()=>{if(!AC)return false;
 if(!x){x=new AC();CP=x.createDynamicsCompressor();
 CP.threshold.value=-16;CP.ratio.value=6;J(CP,x.destination);
 A=Y(MU?0:.9);J(A,CP);NF=MN();BV();BE();SM();if(AF)alarm(true)}
-if(x.state!=='running')x.resume()?.catch(()=>{});setEngine(RS,WS);return true},
+if(x.state!=='running')x.resume()?.then(()=>{if(AF)alarm(true)}).catch(()=>{});
+setEngine(RS,WS);return true},
 toggleMute=()=>{MU=!MU;
-if(x&&A)A.gain.setTargetAtTime(MU?0:.9,W(),.04);return MU};
+if(x&&A)A.gain.setTargetAtTime(MU?0:.9,W(),.04);
+if(!MU&&AF)alarm(true);return MU};
 window.AP_AUDIO={unlock,setEngine,ring,alarm,ui,victory,toggleMute,radio,setMusic,
 isMuted:()=>MU,isUnlocked:()=>!!x&&x.state==='running'}})();

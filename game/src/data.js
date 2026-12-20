@@ -15,7 +15,8 @@ var AIRCRAFT=zip('id name maker role seats cargoKg engines engineType powerKw wi
 ['ringrider','Ringrider RR-12','Northlight Atelier','Experimental tiltwing',2,180,2,'electric tiltwing',840,12.5,10.5,1900,2900,460,560,70,1800,10000,20,24,180,85,8,900,210,120,110,65,10,8,55000,800,'#fee440','Wing tilts with the current.']]);
 AIRCRAFT.forEach(a=>{var mr=a.maxKmh/3.6*1.32,raw=a.cruiseKmh/3.6*1.35;
 a.flownMaxKmh=round(max(68,mr<=118?mr:118+sqrt(mr-118)*2.2)*3.6);
-a.flownCruiseKmh=round(min(145,max(54,raw<=112?raw:112+sqrt(raw-112)*1.2))*3.6)});
+a.flownCruiseKmh=round(min(145,max(54,raw<=112?raw:112+sqrt(raw-112)*1.2))*3.6);
+a.flownRangeKm=round(a.flownCruiseKmh*a.fuelL/a.burnLph/20)});
 var WEATHER=zip('id name glyph freqPct tempC windKmh gustKmh visibilityKm precipMmH turbulence icing aurora ringStability hazard scoreMult hullDps desc',[
  ['crystal-calm','Crystal Calm','○',8,[-14,-2],[0,8],12,60,0,.05,0,.9,.98,0,1,0,'Still; rings hang like coins.'],
  ['aurora-clear','Aurora Clear','✦',14,[-18,-6],[5,18],24,50,0,.12,0,1,.95,1,1.1,0,'Strong aurora, tilt easy to read.'],
@@ -180,7 +181,7 @@ var cal=seasonalCalendar(),wA=r1(sum(cal.slice(0,12),x=>x.auroraPct)/12),
 sA=r1(sum(cal.slice(24,36),x=>x.auroraPct)/12),rc=root.AP_SYSTEMS.records();
 data.entries=['● REC: best run/leg = your ghost · board by score',
 L(rc.ghosts)+' seeded rival times (2,880x8) · 12 region champions',
-L(t.flights)+' traffic flights · '+L(t.totalDistanceKm)+' km · '+t.onTimePct+'% on time',
+L(t.flights)+' traffic flights · '+L(t.totalDistanceKm)+' km · '+t.onTimePct+'% on time · peak '+t.peakConcurrent+' airborne · '+t.heldFlights+' held',
 '8 flown/16 almanac weathers · 768 weights · 1,121 medals',
 L(w.samples)+' weather samples · flyable '+w.flyablePct+'% · aurora '+wA+'% vs '+sA+'%',
 'Fastest: '+data.summary.fleet.fastest.aircraft+' '+data.summary.fleet.fastest.value+' km/h',
