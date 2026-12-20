@@ -1,4 +1,4 @@
-//AP_GAME: state/input/save recovery, launch/finish flow, background proof scheduler
+//AP_GAME state/input/save/launch/finish/proof
 (function(){
 "use strict";
 var canvas=document.getElementById("game"),ctx=canvas.getContext("2d"),
@@ -10,14 +10,13 @@ var rawAudio=audio;audio={};
 .forEach(k=>{var v=rawAudio[k];
 audio[k]=typeof v==="function"?function(){try{return v.apply(rawAudio,arguments)}
 catch(e){return false}}:()=>false});
-try{var rawSave=LS.getItem(K1),okSave=s=>{try{return JSON.parse(s).v===1}catch(e){return false}};
-if(okSave(rawSave)){try{pf=sys.deserializeProfile(rawSave)}catch(e){pf=null}
-if(pf)try{LS.setItem(K1+".bak",rawSave)}catch(e){}}
+try{var rawSave=LS.getItem(K1),okSave=s=>{try{return s&&s.length<=1048576&&JSON.parse(s).v===1}catch(e){return false}};
+if(okSave(rawSave)){try{pf=sys.deserializeProfile(rawSave)}catch(e){pf=null}}
 if(!pf){var bakSave=LS.getItem(K1+".bak");
 if(okSave(bakSave))pf=sys.deserializeProfile(bakSave)}}catch(e){}
 if(!pf)pf=sys.createProfile("aurora");
 var evictN=0;
-function trySet(key,pay){
+function trySet(key,pay,keepBak){
 var q=e=>e&&(e.name==="QuotaExceededError"||e.code===22||e.code===1014),ev=[];
 var back=()=>ev.forEach(x=>{try{LS.setItem(x[0],x[1])}catch(e){}});
 try{LS.setItem(key,pay);return true}catch(e){if(!q(e))return false}
@@ -27,13 +26,17 @@ if(k&&k.indexOf("ap-g:")===0&&k!==key){var v=LS.getItem(k)||"",
 m=/"savedAt":(\d+)/.exec(v);gs.push([m?+m[1]:0,k,v])}}
 gs.sort((a,b)=>a[0]-b[0]);
 gs.forEach(g=>victims.push([g[1],g[2]]));
-if(bak)victims.push([K1+".bak",bak]);
+if(bak&&!keepBak)victims.push([K1+".bak",bak]);
 for(var j=0;j<victims.length;j++){ev.push(victims[j]);
 LS.removeItem(victims[j][0]);
 try{LS.setItem(key,pay);evictN+=ev.length;return true}
 catch(e){if(!q(e)){back();return false}}}
 back();return false}catch(e){back();return false}}
-function save(){return trySet(K1,sys.serializeProfile(pf))}
+function save(){var pay=sys.serializeProfile(pf);
+try{var old=LS.getItem(K1);
+if(old&&old!==pay&&old.length<=1048576&&JSON.parse(old).v===1)
+LS.setItem(K1+".bak",sys.serializeProfile(sys.deserializeProfile(old)))}catch(e){}
+return trySet(K1,pay)}
 function syncPf(){try{var np=sys.deserializeProfile(LS.getItem(K1));
 if(!np)return;var mx=(a,b)=>Object.keys(b).forEach(k=>a[k]=M.max(a[k]||0,b[k]));
 Object.assign(pf.missionsDone,np.missionsDone);
@@ -45,7 +48,11 @@ pf.wallet.credits+=M.max(0,np.wallet.earned-pf.wallet.earned)-M.max(0,np.wallet.
 mx(pf.wallet.upgrades,np.wallet.upgrades);mx(pf.stats,np.stats);
 Object.keys(np.board.boards).forEach(k=>{var a=pf.board.boards[k],b=np.board.boards[k];
 if(b&&b[0]&&(!a||!a[0]||b[0].score>a[0].score))pf.board.boards[k]=b});
-if(np.dc&&(!pf.dc||np.dc.day>pf.dc.day||(np.dc.day===pf.dc.day&&np.dc.id===pf.dc.id&&np.dc.legs.length>(pf.dc.legs||[]).length)))pf.dc=np.dc;
+if(np.dc&&pf.dc&&np.dc.day===pf.dc.day&&np.dc.id===pf.dc.id){
+var dn=pf.dc.done||np.dc.done;
+if(np.dc.legs.length>(pf.dc.legs||[]).length)pf.dc=np.dc;
+if(dn)pf.dc.done=dn}
+else if(np.dc&&(!pf.dc||np.dc.day>pf.dc.day))pf.dc=np.dc;
 pf=sys.deserializeProfile(sys.serializeProfile(pf))}catch(e){}}
 function rankName(){return sys.rankFor(pf.medals.count,pf.xp).rank.name}
 function upNext(){var nx=null;sys.UPGRADES.forEach(u=>{var t=pf.wallet.upgrades[u.id]||0;
@@ -61,12 +68,12 @@ function refreshDaily(){var day=new Date().toISOString().slice(0,10);if(sys.load
 refreshDaily();
 addEventListener("storage",e=>{
 if(e.key===K1&&e.newValue&&sc!=="fly"&&sc!=="cockpit"&&sc!=="results"){try{
-if(JSON.parse(e.newValue).v===1)pf=sys.deserializeProfile(e.newValue)}catch(x){}}
+if(e.newValue.length<=1048576&&JSON.parse(e.newValue).v===1)pf=sys.deserializeProfile(e.newValue)}catch(x){}}
 if(e.key==="ap-daily")refreshDaily()});
 var sc="menu",prev=[],paused=false,tab=0,keys={},mouse={x:W/2,y:H/2,down:false},
-legIndex=0,aircraftIndex=0,proof=null,st=null,result=null,PK="aurora-post-proof-v2",
+legIndex=0,aircraftIndex=0,proof=null,st=null,result=null,PK="aurora-post-proof-v3",
 proofCache=(()=>{try{var raw=LS.getItem(PK);if(raw&&raw.length<160){var p=JSON.parse(raw),c=world.counts();
-if(p&&p.v===2&&p.seed===c.seed&&p.legs===c.legs&&p.rings===c.rings&&p.passed===c.legs&&p.failed===0)
+if(p&&p.v===3&&p.seed===c.seed&&p.legs===c.legs&&p.rings===c.rings&&p.passed===c.legs&&p.failed===0)
 return{legs:c.legs,passed:c.legs,failed:0,cached:1}}}catch(e){}return null})(),
 last=performance.now(),warnUntil=0,bankTgt=0,level=false,wasOpen=false,engOff=false,inpObj={bankAbs:1},envObj={},apH=null,apA=null,pend={},
 fly=()=>sc==="fly"||sc==="cockpit",clr=()=>{keys={};mouse.down=false},
@@ -211,8 +218,8 @@ daily:dc?dc.title.split(" — ")[0]+" · "+dc.route+" "+di.progress+"/"+dc.legs+
 cv&&cv.repeat?" · DONE TODAY +0 CR":""):null,
 pilotRank:rankName()};
 sc="results";paused=false;var ev0=evictN,saved=save()||save();
-if(saved)trySet("ap-daily",JSON.stringify(sys.dailyPaid));
-if(saved&&ghostPayload)result.ghostSaved=trySet(ghostPayload[0],ghostPayload[1])?ghostPayload[2]:-1;
+if(saved)trySet("ap-daily",JSON.stringify(sys.dailyPaid),1);
+if(saved&&ghostPayload)result.ghostSaved=trySet(ghostPayload[0],ghostPayload[1],1)?ghostPayload[2]:-1;
 if(!saved)result.saveFail=1;
 if(evictN>ev0)result.evicted=evictN-ev0;
 audio.setEngine(0,0);audio.alarm(false);
@@ -232,8 +239,8 @@ inpObj.boost=!!keys.Space;
 inpObj.flapStep=pend.flap||0;inpObj.gearToggle=!!pend.gear;pend={};
 inpObj.trimDelta=K("Period")-K("Comma");
 inpObj.deice=!!keys.KeyI;
-st.apHdg=inpObj.apHdg=roll||mouse.down?null:apH;
-st.apAlt=inpObj.apAlt=M.abs(inpObj.pitch)>.04?null:apA;
+if(roll||mouse.down)apH=null;if(M.abs(inpObj.pitch)>.04)apA=null;
+st.apHdg=inpObj.apHdg=apH;st.apAlt=inpObj.apAlt=apA;
 if(apH!==null&&!roll&&!mouse.down)bankTgt=st.bank;
 return inpObj
 }
@@ -266,6 +273,8 @@ else if(e.type==="overheat"){warn("ENGINE HOT — EASE BOOST",4);A.alarm()}
 else if(e.type==="boostCut"){warn("BOOST CUT — COOLING",4);A.alarm()}
 else if(e.type==="landed"){warn("LANDED",4);st.radioMsg=sys.chatter(leg.id,"idle",{});A.radio()}
 else if(e.type==="overspeed"){warn("OVERSPEED");A.alarm()}
+else if(e.type==="flapInhibit"){warn("TOO FAST FOR FLAPS — Z SLOW DOWN",3);A.alarm()}
+else if(e.type==="gearInhibit"){warn("TOO FAST FOR GEAR — Z SLOW DOWN",3);A.alarm()}
 });
 var ring=st.rings&&st.rings[st.ringIndex];
 var rd=ring?M.hypot(ring.x-st.pos.x,ring.y-st.pos.y,ring.z-st.pos.z):9e9;
@@ -362,7 +371,7 @@ audio.setEngine(0,0);audio.alarm(false)}}else{if(engOff&&st&&st.stalled)audio.al
 if(paused&&fly()){
 ctx.fillStyle="rgba(3,10,16,.45)";ctx.fillRect(0,0,W,H);
 ctx.textAlign="center";ctx.fillStyle="#ffe9a8";
-ctx.font="700 54px system-ui,sans-serif";ctx.fillText("PAUSED — P resume · input cleared",W/2,H/2)
+ctx.font="700 54px system-ui,sans-serif";ctx.fillText("PAUSED — P resume · ESC abort · input cleared",W/2,H/2)
 }
 }
 on("keydown",e=>{var C=e.code,inF=fly();
@@ -383,8 +392,7 @@ else if(C==="KeyM"||C==="KeyB"){var tg=C==="KeyM"?"map":"almanac";
 if(sc===tg)sc=prev.pop()||"menu";
 else{if(sc!=="map"&&sc!=="almanac")prev=[sc];sc=tg}
 clr()}
-else if(C==="Escape"){if(paused&&inF)paused=false;
-else if(sc==="map"||sc==="almanac")
+else if(C==="Escape"){if(sc==="map"||sc==="almanac")
 sc=prev.pop()||"menu",paused=fly()?paused:false;
 else{sc="menu";paused=false;prev=[];st=null}}
 else if(C==="KeyN"&&sc==="results"){legIndex++;
@@ -444,7 +452,7 @@ if(res.ok)proof.passed++;else proof.failed++;
 proofIdx++;proofTry=0}
 }
 if(proofIdx>=legs.length){clearInterval(proofTimer);
-if(!proof.failed)try{var c2=world.counts();LS.setItem(PK,JSON.stringify({v:2,seed:c2.seed,
+if(!proof.failed)try{var c2=world.counts();LS.setItem(PK,JSON.stringify({v:3,seed:c2.seed,
 legs:proof.legs,rings:c2.rings,passed:proof.passed,failed:0}))}catch(e){}}
 },16)
 })();

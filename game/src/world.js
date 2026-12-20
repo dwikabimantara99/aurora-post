@@ -1,4 +1,4 @@
-//AP_WORLD: seeded 12 regions/48 airfields/288 circuits/2,880 legs/25,057 rings, terrain height
+//AP_WORLD 12/48/288/2,880/25,057 seeded terrain
 (function(){
 'use strict';
 var root=globalThis,

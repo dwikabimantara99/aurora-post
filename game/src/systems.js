@@ -1,4 +1,4 @@
-//AP_SYSTEMS: 72 missions, daily, 1,121 medals, 23,040 rival times, ghost replay, rival board, wallet/upgrades, save
+//AP_SYSTEMS 72 missions/daily/medals/23,040 paces/ghost/board/wallet/save
 (()=>{var root=globalThis,{abs,cos,floor,imul,max,min,pow,round:rd,sin,sqrt}=Math,clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v,pad2=n=>(n<10?'0':'')+n,r1=x=>rd(x*10)/10,r2=x=>rd(x*100)/100,slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-'),find=(a,id)=>a.find(x=>x.id===id),K=Object.keys,J=JSON.stringify,A=Array.isArray,P=JSON.parse,S=String,TY=(v,t)=>typeof v==t,D='aurora-post',W=root.AP_WORLD,
 hashSeed=seed=>{var s=S(seed??D),h=2166136261,i;
 for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=imul(h,16777619)}return h>>>0},
@@ -171,7 +171,7 @@ contracts:0,medals:0,creditsEarned:0,ghostsBeaten:0,chapters:0}}),
 serializeProfile=p=>J(p,(k,v)=>k=='boards'&&v&&TY(v,'object')?
 Object.fromEntries(K(v).filter(r=>A(v[r])&&v[r].some(e=>e&&!e.rival)).map(r=>[r,
 v[r].filter(e=>e&&!e.rival)])):v),
-deserializeProfile=str=>{var p=TY(str,'string')?P(str):str,
+deserializeProfile=str=>{if(TY(str,'string')&&str.length>1048576)throw Error('save');var p=TY(str,'string')?P(str):str,
 O=x=>x&&TY(x,'object')&&!A(x)?x:{},
 N=(x,d)=>TY(x,'number')&&isFinite(x)?min(1e7,max(0,x)):d,
 F=(a,b)=>{if(O(a)===a){if(O(b)!==b)return a;
@@ -227,10 +227,10 @@ cat.id=='tilt-region'?tr[sf]:cat.id=='aircraft-region'?acs[pt[0]]&&regs[pt[1]]:
 flds[pt[0]]&&['depart','arrive','perfect'].includes(pt[1]));
 if(!m.earned[k]||!okM||k.length>72||
 (perCat[cat.id]=(perCat[cat.id]||0)+1)>cat.count)
-delete m.earned[k];else m.points+=cat.pointsEach});
-K(q.achievements).forEach(k=>{if(!AC.some(a=>a.id===k))delete q.achievements[k]});
+delete m.earned[k];else{m.earned[k]=1;m.points+=cat.pointsEach}});
+K(q.achievements).forEach(k=>{if(!AC.some(a=>a.id===k))delete q.achievements[k];else q.achievements[k]=1});
 K(q.missionsDone).forEach(k=>{if(!q.missionsDone[k]||
-!/^ch(0[1-9]|1[0-2])-m[1-6]$/.test(k))delete q.missionsDone[k]});
+!/^ch(0[1-9]|1[0-2])-m[1-6]$/.test(k))delete q.missionsDone[k];else q.missionsDone[k]=1});
 m.count=min(MT,K(m.earned).length);
 q.stats.medals=m.count;
 q.stats.routes=K(m.earned).filter(k=>k.startsWith('route-postmark:')).length;
