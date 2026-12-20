@@ -233,7 +233,7 @@ function sysStrip(c,W,H,s,y){if(s.sys&&!/^FLAP 0\.0 GEAR UP TRIM 0% ICE 0%$/.tes
 function drawChase(c,W,H,state,world){if(!(W>=1&&H>=1))return;var s=sView(state),t=s.time,hor=H*.545,al=alignedOf(s);
 SV(c);TR(c,W/2,hor);RO(c,-clamp(s.bank,-50,50)*.0065);c.scale(1.12,1.12);TR(c,-W/2,-hor);
 sky(c,W,H,t,hor,s.weather,s.pal);TR(c,clamp(s.bank,-50,50)*W*.0016,clamp(s.pitch,-20,20)*H*.0022);
-terrC(c,W,H,t,hor,s.heading,s.ringsTotal>0&&s.ringIndex>=s.ringsTotal-1?0:-1,s.pal);RS(c);
+terrC(c,W,H,t,hor,s.heading,s.ringsTotal>0&&s.ringIndex>=s.ringsTotal-1?0:-1,s.pal,s.rwy);RS(c);
 wxFx(c,W,H,t,s.weather);for(var ti=0;ti<3;ti++){SV(c);GA(c,.16);plane(c,W*((hash(ti*7+1)+t*.008*(ti+1))%1),H*(.3+ti*.07),W*.07,H*.09,{bank:ti*9-9,pitch:0},t,1,.58);RS(c)}SV(c);GC(c,'lighter');c.lineCap='round';
 var ro=ringOff(s,W),ry=H*clamp(.415-clamp(s.dy,-220,220)*.0004,.33,.49);
 for(var p=0;p<3;p++){
@@ -256,7 +256,7 @@ for(var gt=0;gt<3;gt++)line(c,gx-W*(.11-gt*.025),gy+H*(.085-gt*.008),
 gx-W*(.04-gt*.01),gy+H*(.04-gt*.01),aq(.55-gt*.15),4-gt);
 SV(c);GA(c,.65);
 plane(c,clamp(gx,W*.16,W*.84),clamp(gy,H*.34,H*.62),W*.24,H*.3,{bank:gn?gn.roll:s.tilt,pitch:gn?gn.pitch:0},t,1,.58);RS(c);
-var gl='GHOST '+UC(s.rival.pilot)+' '+abs(gd).toFixed(1)+'R'+(gb?' ▼ BEHIND':' ▲ AHEAD'),
+var gl=(gn?'GHOST ':'PACE ~')+UC(s.rival.pilot)+' '+abs(gd).toFixed(1)+'R'+(abs(gd)<.05?' LEVEL':gb?' ▼ BEHIND':' ▲ AHEAD'),
 gly=clamp(gy+(gb?-H*.138:H*.145),H*.262,H*.752),glx=clamp(gx+(gb?-1:1)*W*.07,
 gly<H*.32?W*.42:W*.155,gly<H*.55?W*.75:W*.845);
 pn(c,glx-W*.145,gly-H*.03,W*.29,H*.06,9,a5(.88),aq(.9));
@@ -306,7 +306,7 @@ line(c,toX(d),ty-gh*.09,toX(d),ty+gh*.09,ak(.6),2)});var txp=toX(s.tilt);
 poly(c,[[txp,ty-gh*.13],[txp+9,ty],[txp,ty+gh*.13],[txp-9,ty]],mg);
 SV(c);TR(c,toX(s.bank),ty);RO(c,clamp(s.bank,-45,45)*PI/180);
 poly(c,[[-gw*.055,0],[0,-gh*.1],[gw*.055,0],[0,gh*.07]],
-al?green:gold);RS(c);if(s.bankTarget!=null)txt(c,'▼',toX(s.bankTarget),ty-H*.022,H*.032,aqua);if(sin(t*4)>-.6)txt(c,'● REC',28,H*.185,H*.03,red,LF);
+al?green:gold);RS(c);if(s.bankTarget!=null)txt(c,'▼',toX(s.bankTarget),ty-H*.022,H*.032,aqua);pn(c,18,H*.16,W*.085,H*.045,8);if(sin(t*4)>-.6)txt(c,'● REC',28,H*.185,H*.03,red,LF);
 if(s.warning&&sin(t*7)>-.95){
 var good=/STREAK|PERFECT/.test(s.warning), wt=(good?'★ ':'⚠ ')+UC(s.warning);
 pn(c,28,H*.245,W*.27,H*.055,10,good?A('6,60,34',.9):A('120,10,20',.88),
@@ -373,16 +373,21 @@ var bkT='BANK '+sg(s.bank),cuT='CURRENT '+sg(s.tilt),
 bd=R(s.tilt-s.bank);
 tf(c,bkT,W*.165,H*.103,H*.034,W*.135,al?green:mg);
 tf(c,cuT,W*.835,H*.103,H*.034,W*.16,al?green:aqua);
-txtS(c,'AURORA POST',W/2,H*.032,H*.042,gold);
+txtS(c,'AURORA POST',W/2,H*.032,H*.042,gold);pn(c,18,H*.012,W*.085,H*.04,8);if(sin(t*4)>-.6)txt(c,'● REC',28,H*.034,H*.03,red,LF);
 pn(c,W*.39,H*.07,W*.22,H*.056,14,a5(.9),al?n9:m9);
 tf(c,al?'✓ MATCH '+sg(s.tilt):'✕ BANK '+(bd>0?'RIGHT ':'LEFT ')+abs(bd)+'°',
 W/2,H*.099,H*.037,W*.2,al?green:mg);
 if(s.rival){var gn2=s.ghostNow,gd2=gn2?s.ringIndex-gn2.rings:
 s.ringIndex-s.ringsTotal*min(1,s.time/(s.rival.timeSec||1));
-var gt3=(s.ringIndex>=s.ringsTotal-1?'LAST RING · ':'')+
-'GHOST '+UC(s.rival.pilot)+' · '+(gn2?'':'~')+abs(gd2).toFixed(gn2?0:1)+' '+
-(gd2>=0?'BEHIND':'AHEAD'),gw3=min(w9(c,H*.04,gt3)+36,W*.9);
-SV(c);GA(c,.65);plane(c,W*(gd2>=0?.23:.77),H*.38,W*.24,H*.28,{bank:s.tilt,pitch:0},t,1);RS(c);
+var gt3=(s.ringIndex>=s.ringsTotal-1?'LAST RING · RWY '+s.rwy+' · ':'')+
+(gn2?'GHOST ':'PACE ~')+UC(s.rival.pilot)+' · '+abs(gd2).toFixed(1)+'R '+
+(abs(gd2)<.05?'LEVEL':gd2>0?'BEHIND':'AHEAD'),gw3=min(w9(c,H*.04,gt3)+36,W*.9);
+var px2=W*(gd2>=0?.23:.77),py2=H*.38;
+if(gn2){var dx2=gn2.x-s.pos.x,dz2=gn2.z-s.pos.z,hd2=s.heading*PI/180,
+fw2=dx2*sin(hd2)+dz2*cos(hd2);
+px2=clamp(W/2+clamp(dx2*cos(hd2)-dz2*sin(hd2),-500,500)*W*.00064,W*.16,W*.84);
+py2=clamp(H*.52-clamp(fw2,-500,500)*H*.00042-clamp(gn2.y-s.pos.y,-120,120)*H*.0005,H*.2,H*.46)}
+SV(c);GA(c,.65);plane(c,px2,py2,W*.24,H*.28,{bank:gn2?gn2.roll:s.tilt,pitch:gn2?gn2.pitch:0},t,1);RS(c);
 pn(c,W/2-gw3/2,H*.468,gw3,H*.052,9,a5(.88),aq(.7));
 tf(c,gt3,W/2,H*.494,H*.04,gw3-28,aqua)}
 poly(c,[[W*.44,H*.63],[W*.475,H*.535],[W/2,H*.512],[W*.525,H*.535],[W*.56,H*.63]],
@@ -395,7 +400,7 @@ disc(c,W/2,H*.522,H*.017,gold);var dy=H*.585;
 bp(c);MT(c,0,H);LT(c,0,dy+H*.05);
 QT(c,W/2,dy-H*.045,W,dy+H*.05);LT(c,W,H);CP(c);
 fs(c,grad(c,0,dy,0,H,[[0,'#17394a'],[.12,'#0d2836'],[1,'#050f18']]));
-FL(c);ss(c,gold);LW(c,3.5);SK(c);sysStrip(c,W,H,s,H*.552);var r=H*.104,gy=H*.745;
+FL(c);ss(c,gold);LW(c,3.5);SK(c);sysStrip(c,W,H,s,H*.595);var r=H*.104,gy=H*.745;
 var gx=[.115,.295,.475,.655,.835].map(f=>W*f);
 dialBaseC(c,W,H,gx,r,gy);
 needle(c,gx[0],gy,r,2.356+clamp(s.speed,0,260)/260*4.712,gold);
@@ -707,10 +712,11 @@ if(passed&&!bd.some(e=>e.pilot==='YOU'))bd=bd.concat({pilot:'YOU',score}).sort((
 var rk=passed?bd.findIndex(e=>e.pilot==='YOU')+1:0;
 var sub=UC(legName)+'  •  '+(passed?'MAIL DELIVERED':'MAIL LOST')+(rk>0?'  •  BOARD #'+rk:'');
 tf(c,sub,W/2,H*.126,H*.028,W*.94,cr);
-if(r.rival){var gt2=(r.beaten?'GHOST BEATEN':'GHOST TIME WINS')+' — '+UC(r.rival.pilot)+' '+fTime(r.rival.timeSec),
+if(r.rival){var gw2=r.rival.recorded?'GHOST':'PACE',
+gt2=(!passed?'DNF — '+gw2+' NOT BEATEN':r.beaten?gw2+' BEATEN':gw2+' TIME WINS')+' — '+UC(r.rival.pilot)+' '+fTime(r.rival.timeSec),
 gs=r.ghostSaved>0?'● GHOST SAVED — '+r.ghostSaved+' SAMPLES':
 r.ghostSaved<0?'GHOST SAVE FAILED (STORAGE)':
-r.rival.recorded&&r.ok?'YOUR BEST GHOST KEPT — BEAT IT TO REPLACE IT':'';
+r.rival.recorded?'YOUR BEST GHOST KEPT — BEAT IT TO REPLACE IT':'';
 var gtw=min(max(w9(c,H*.03,gt2),w9(c,H*.027,gs))+44,W*.96);
 pn(c,W/2-gtw/2,H*.14,gtw,gs?H*.066:H*.05,10,a5(.9),
 r.ghostSaved>0?g8:r.beaten?n9:m9);

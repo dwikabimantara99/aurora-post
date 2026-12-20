@@ -64,7 +64,10 @@ if(e.key===K1&&e.newValue&&sc!=="fly"&&sc!=="cockpit"&&sc!=="results"){try{
 if(JSON.parse(e.newValue).v===1)pf=sys.deserializeProfile(e.newValue)}catch(x){}}
 if(e.key==="ap-daily")refreshDaily()});
 var sc="menu",prev=[],paused=false,tab=0,keys={},mouse={x:W/2,y:H/2,down:false},
-legIndex=0,aircraftIndex=0,proof=null,st=null,result=null,
+legIndex=0,aircraftIndex=0,proof=null,st=null,result=null,PK="aurora-post-proof-v1",
+proofCache=(()=>{try{var raw=LS.getItem(PK);if(raw&&raw.length<160){var p=JSON.parse(raw),c=world.counts();
+if(p&&p.v===1&&p.seed===c.seed&&p.legs===c.legs&&p.rings===c.rings&&p.passed===c.legs&&p.failed===0)
+return{legs:c.legs,passed:c.legs,failed:0,cached:1}}}catch(e){}return null})(),
 last=performance.now(),warnUntil=0,bankTgt=0,level=false,wasOpen=false,engOff=false,inpObj={bankAbs:1},envObj={},apH=null,apA=null,pend={},
 fly=()=>sc==="fly"||sc==="cockpit",clr=()=>{keys={};mouse.down=false},
 on=addEventListener,tm=()=>performance.now();
@@ -429,15 +432,18 @@ if(["menu","fly","cockpit","map","almanac"].indexOf(sc)<0)sc="menu"}
 requestAnimationFrame(frame);var proofIdx=0,proofTry=0,almWarm=false,
 proofTimer=setInterval(()=>{
 if(fly()||sc==="results"||document.hidden||frameDt>50)return;
+if(proofCache){proof=proofCache;clearInterval(proofTimer);return}
 if(!almWarm){almWarm=true;data.almanac();return}
 if(!proof)proof={legs:2880,passed:0,failed:0};
 var legs=world.legs||[],t0=tm();
-while(proofIdx<legs.length&&tm()<t0+3){
-var res=flight.proveAttempt(legs[proofIdx],proofTry);
+while(proofIdx<legs.length&&tm()<t0+(frameDt>25?3:6)){
+var res;try{res=flight.proveAttempt(legs[proofIdx],proofTry)}catch(e){res={ok:false};proofTry=flight.proveAttempts}
 if(res.ok||++proofTry>=flight.proveAttempts){
 if(res.ok)proof.passed++;else proof.failed++;
 proofIdx++;proofTry=0}
 }
-if(proofIdx>=legs.length)clearInterval(proofTimer)
+if(proofIdx>=legs.length){clearInterval(proofTimer);
+if(!proof.failed)try{var c2=world.counts();LS.setItem(PK,JSON.stringify({v:1,seed:c2.seed,
+legs:proof.legs,rings:c2.rings,passed:proof.passed,failed:0}))}catch(e){}}
 },16)
 })();
