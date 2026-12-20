@@ -1,5 +1,5 @@
 //systems AP_SYSTEMS: 72 missions, daily, medals/ranks, ghost replay, rival board, wallet/upgrades, save
-(()=>{var root=typeof window<'u'?window:globalThis,{abs,cos,floor,imul,max,min,pow,round:rd,sin,sqrt}=Math,clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v,pad2=n=>(n<10?'0':'')+n,r1=x=>rd(x*10)/10,r2=x=>rd(x*100)/100,slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-'),find=(a,id)=>a.find(x=>x.id===id),K=Object.keys,J=JSON.stringify,A=Array.isArray,P=JSON.parse,S=String,TY=(v,t)=>typeof v==t,D='aurora-post',W=root.AP_WORLD,
+(()=>{var root=globalThis,{abs,cos,floor,imul,max,min,pow,round:rd,sin,sqrt}=Math,clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v,pad2=n=>(n<10?'0':'')+n,r1=x=>rd(x*10)/10,r2=x=>rd(x*100)/100,slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-'),find=(a,id)=>a.find(x=>x.id===id),K=Object.keys,J=JSON.stringify,A=Array.isArray,P=JSON.parse,S=String,TY=(v,t)=>typeof v==t,D='aurora-post',W=root.AP_WORLD,
 hashSeed=seed=>{var s=S(seed??D),h=2166136261,i;
 for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=imul(h,16777619)}return h>>>0},
 makeRng=seed=>{var a=hashSeed(seed)||1,
@@ -36,8 +36,8 @@ return out},dailyPaid={},_dlRaw=null,loadDaily=()=>{try{var raw=localStorage.get
 if(raw===_dlRaw)return;_dlRaw=raw;var d=P(raw),td=new Date().toISOString().slice(0,10);
 K(dailyPaid).forEach(k=>{if(k!==td)delete dailyPaid[k]});
 if(d&&TY(d,'object')&&!A(d))K(d).forEach(k=>{if(d[k]===1&&(k===td||k.indexOf('daily-'+td+'-')===0))dailyPaid[td]=1})}catch(e){}};loadDaily();
-var contractVerdict=(c,r)=>{loadDaily();
-var day=S(c.id).slice(6,16),fails=[],ld=r.legsDone||0,rp=r.ringPct||0,done=ld>=c.legs,repeat=done&&!!dailyPaid[day];if(!done)fails.push('legs '+ld+'/'+c.legs);if(rp<c.minRingPct)fails.push('rings '+rp+'%<'+c.minRingPct+'%');if((r.damage||0)>c.maxDamage)fails.push('damage '+r.damage+'>'+c.maxDamage);if(r.parSec&&r.timeSec>r.parSec*c.parFactor)fails.push('over par');if(repeat)fails.push('daily done');if(done&&!repeat){dailyPaid[day]=1;_dlRaw=J(dailyPaid);try{localStorage.setItem('ap-daily',_dlRaw)}catch(e){}}return{passed:!fails.length,fails,repeat,payout:!done||repeat?0:fails.length?rd(c.rewardCredits*.15):c.rewardCredits}}
+var contractVerdict=(c,r,cm)=>{loadDaily();
+var day=S(c.id).slice(6,16),fails=[],ld=r.legsDone||0,rp=r.ringPct||0,done=ld>=c.legs,repeat=done&&!!dailyPaid[day];if(!done)fails.push('legs '+ld+'/'+c.legs);if(rp<c.minRingPct)fails.push('rings '+rp+'%<'+c.minRingPct+'%');if((r.damage||0)>c.maxDamage)fails.push('damage '+r.damage+'>'+c.maxDamage);if(r.parSec&&r.timeSec>r.parSec*c.parFactor)fails.push('over par');if(repeat)fails.push('daily done');if(done&&!repeat&&cm)dailyPaid[day]=1;return{passed:!fails.length,fails,repeat,payout:!done||repeat?0:fails.length?rd(c.rewardCredits*.15):c.rewardCredits}}
 var MC=root.AP_DATA.medals,
 MT=MC.reduce((s,c)=>s+c.count,0),
 createMedalLedger=()=>({earned:{},count:0,points:0}),
@@ -73,7 +73,7 @@ return{v:1,route:rec.route,pilot:meta.pilot||'You',aircraft:meta.aircraft||null,
 timeSec:meta.timeSec??(rec.samples.length?rec.samples[rec.samples.length-1][0]:0),
 score:meta.score||0,hz:rec.hz,samples:rec.samples.slice()}},
 encodeGhost=g=>{var prev=[0,0,0],src=g.samples;
-while(src.length>900)src=src.filter((s,i)=>i%2===0||i===src.length-1);
+if(src.length>900){var stp=Math.ceil(src.length/900);src=src.filter((s,i)=>i%stp===0||i===src.length-1)}
 return J({v:1,route:g.route,pilot:S(g.pilot||'You').slice(0,24),savedAt:Date.now(),timeSec:g.timeSec,
 score:g.score,hz:g.hz,d:src.map(s=>{
 var d=[s[0],s[1]-prev[0],s[2]-prev[1],s[3]-prev[2],...s.slice(4)];

@@ -11,8 +11,8 @@ var rawAudio=audio;audio={};
 audio[k]=typeof v==="function"?function(){try{return v.apply(rawAudio,arguments)}
 catch(e){return false}}:()=>false});
 try{var rawSave=LS.getItem(K1),okSave=s=>{try{return JSON.parse(s).v===1}catch(e){return false}};
-if(okSave(rawSave)){try{pf=sys.deserializeProfile(rawSave);
-LS.setItem(K1+".bak",rawSave)}catch(e){pf=null}}
+if(okSave(rawSave)){try{pf=sys.deserializeProfile(rawSave)}catch(e){pf=null}
+if(pf)try{LS.setItem(K1+".bak",rawSave)}catch(e){}}
 if(!pf){var bakSave=LS.getItem(K1+".bak");
 if(okSave(bakSave))pf=sys.deserializeProfile(bakSave)}}catch(e){}
 if(!pf)pf=sys.createProfile("aurora");
@@ -40,7 +40,7 @@ Object.assign(pf.missionsDone,np.missionsDone);
 Object.assign(pf.achievements,np.achievements);
 Object.assign(pf.medals.earned,np.medals.earned);
 pf.xp=M.max(pf.xp,np.xp);
-if(np.wallet.spent>pf.wallet.spent)pf.wallet.credits=np.wallet.credits;
+pf.wallet.credits+=M.max(0,np.wallet.earned-pf.wallet.earned)-M.max(0,np.wallet.spent-pf.wallet.spent);
 ["earned","spent"].forEach(k=>pf.wallet[k]=M.max(pf.wallet[k],np.wallet[k]));
 mx(pf.wallet.upgrades,np.wallet.upgrades);mx(pf.stats,np.stats);
 Object.keys(np.board.boards).forEach(k=>{var a=pf.board.boards[k],b=np.board.boards[k];
@@ -126,10 +126,10 @@ var freshGhost=null;try{freshGhost=sys.decodeGhost(LS.getItem("ap-g:"+leg.id));
 if(freshGhost.route!==leg.id)freshGhost=null}catch(e){}
 if(ok&&st.rec&&st.rec.samples.length>1&&st.time-st.rec.samples[st.rec.samples.length-1][0]<=1&&(!freshGhost||st.time<freshGhost.timeSec)&&(!st.ghost||st.time<st.ghost.timeSec))
 ghostPayload=["ap-g:"+st.rec.route,sys.encodeGhost(sys.finishGhost(st.rec,
-{pilot:"YOU",timeSec:st.time,score:totalScore})),st.rec.samples.length>900?M.ceil(st.rec.samples.length/2):st.rec.samples.length]
+{pilot:"YOU",timeSec:st.time,score:totalScore})),st.rec.samples.length>900?M.min(901,M.ceil(st.rec.samples.length/M.ceil(st.rec.samples.length/900))+1):st.rec.samples.length]
 stormMult=M.max(st.liveStorm?st.liveStorm.payoutMultiplier:1,
 leg.weather==="storm"?1.5:1);
-var perf=!!(ok&&!shut&&hit>=leg.rings.length);
+var perf=!!(ok&&!shut&&!st._miss&&hit>=leg.rings.length);
 var xpGain=ok?sys.xpForFlight({legs:1,ringsOpened:hit,
 ringsTotal:leg.rings.length,perfect:perf,storm:stormMult>1,damage:dmg}):0;
 if(rep)xpGain>>=1;
@@ -178,13 +178,13 @@ if(pd.id!==dc.id)pd.id=dc.id,pd.n=0,pd.legs=[];
 if(!Array.isArray(pd.legs))pd.legs=[];
 if(ok&&dc.route===leg.route&&pd.legs.indexOf(leg.id)<0)pd.legs.push(leg.id);
 pd.n=pd.legs.length;
-cv=ok&&dc.route===leg.route?sys.contractVerdict(dc,{legsDone:pd.n,
+cv=ok&&dc.route===leg.route&&pd.done!==dc.id.slice(6,16)?sys.contractVerdict(dc,{legsDone:pd.n,
 ringPct:hit+shut?hit*100/(hit+shut)|0:0,
-damage:dmg,parSec:leg.par,timeSec:st.time}):{passed:false,fails:[],repeat:!!sys.dailyPaid[dc.id.slice(6,16)],payout:0};
+damage:dmg,parSec:leg.par,timeSec:st.time},1):{passed:false,fails:[],repeat:pd.done===dc.id.slice(6,16)||!!sys.dailyPaid[dc.id.slice(6,16)],payout:0};
 cv.legsDone=pd.n;cv.paid=0;
 if(ok&&dc.route===leg.route&&pd.n>=dc.legs){cv.paid=cv.payout;sys.earn(pf.wallet,cv.paid);
 pf.stats.creditsEarned+=cv.paid;if(cv.passed)pf.stats.contracts++;
-var dxp=cv.payout>0?M.round((dc.rewardXp||0)*(cv.passed?1:.15)):0;pf.xp+=dxp;xpGain+=dxp;pd.n=0;pd.legs=[]}}
+var dxp=cv.payout>0?M.round((dc.rewardXp||0)*(cv.passed?1:.15)):0;pf.xp+=dxp;xpGain+=dxp;if(cv.paid>0||cv.repeat)pd.done=dc.id.slice(6,16)}}
 var ach=sys.evaluateAchievements(pf.stats,pf.achievements),nxt=upNext();
 meta={gross:ok?pay.gross:0,repairs:ok?pay.repairs:0,net:ok?pay.net:0,
 ...(ok?{rep}:{}),stormMult:ok?pay.stormMult:1,wallet:pf.wallet.credits,
@@ -354,7 +354,7 @@ else if(sc==="map")render.drawMap(ctx,W,H,world,legIndex,passport());
 else if(sc==="almanac")render.drawAlmanac(ctx,W,H,data,tab);
 else if(sc==="results")render.drawResults(ctx,W,H,result);
 if(paused||!fly()){if(!engOff){engOff=true;
-audio.setEngine(0,0);audio.alarm(false)}}else engOff=false;
+audio.setEngine(0,0);audio.alarm(false)}}else{if(engOff&&st&&st.stalled)audio.alarm(true);engOff=false}
 if(paused&&fly()){
 ctx.fillStyle="rgba(3,10,16,.45)";ctx.fillRect(0,0,W,H);
 ctx.textAlign="center";ctx.fillStyle="#ffe9a8";
@@ -432,7 +432,7 @@ if(fly()||sc==="results"||document.hidden||frameDt>50)return;
 if(!almWarm){almWarm=true;data.almanac();return}
 if(!proof)proof={legs:2880,passed:0,failed:0};
 var legs=world.legs||[],t0=tm();
-while(proofIdx<legs.length&&tm()<t0+5){
+while(proofIdx<legs.length&&tm()<t0+3){
 var res=flight.proveAttempt(legs[proofIdx],proofTry);
 if(res.ok||++proofTry>=flight.proveAttempts){
 if(res.ok)proof.passed++;else proof.failed++;

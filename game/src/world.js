@@ -1,7 +1,7 @@
 //world AP_WORLD: seeded 12 regions/48 airfields/288 circuits/2,880 legs/25,057 rings, terrain height
 (function(){
 'use strict';
-var root=typeof window<'u'?window:globalThis,
+var root=globalThis,
 {round:rd,imul:im,abs:ab,sin:sn,floor:fl,max:mx,sqrt:sq,cos,PI,min,atan2:a2}=Math,DEG=PI/180,
 cl=(v,lo,hi)=>v<lo?lo:v>hi?hi:v,r1=v=>rd(v*10)/10,
 p2=n=>(n<10?'0':'')+n,sl=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-'),
