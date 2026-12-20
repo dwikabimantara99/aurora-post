@@ -118,8 +118,9 @@ WARM-UP in flight.
   autopilot attempt per leg-aircraft (dtFar .13/dtNear 1/18,
   no retries, base aircraft, completion not cleanliness —
   0 passes clip a shut ring) over all 2,880 legs fails
-  just 1 of 34,560 leg-flights fleet-wide (a Veilglider
-  timeout), none of them the heavy Vaultwing freighter.
+  just 4 of 34,560 leg-flights fleet-wide (storm timeouts:
+  Vaultwing 2, Night Parcel 1, Fjord Runner 1 — the heavy
+  freighter in 59 kt crosswind is the honest weak spot).
   The reference-aircraft proof re-runs in the
   background in the browser on menu, map and almanac (paused
   while you fly and on results; the menu only claims
@@ -137,16 +138,18 @@ Open `game/index.html` in a desktop browser. No network, no build.
   (bank/pitch follow the cursor)
 - `F`/`Shift+F` flaps (stall −22% full, drag +, Vfe overspeed) ·
   `G` gear (drag, Vle, belly landing hurts) · `,`/`.` trim ·
-  hold `I` de-ice (icing builds in snow/storm/fog: stall/drag up,
-  authority down) · `H`/`J` autopilot heading/altitude capture
-  (manual input overrides; no autothrottle) · storm cells drift
-  across storm legs and push the plane (downdraft + swirl);
-  every leg shows a measured TIER 1–5 difficulty score.
+  hold `I` de-ice (icing builds in snow/storm/fog/overcast:
+  stall/drag up, authority down, de-ice costs thrust) ·
+  `H`/`J` autopilot heading/altitude capture (manual input
+  suspends, then capture resumes; no autothrottle) · storm
+  cells drift across storm legs and push the plane (downdraft
+  + swirl); every leg shows a computed TIER 1–5 difficulty.
 - `Space` boost (full throttle plus extra thrust) · `X` level the
   wings (bank target back to 0). Hands off holds your last bank —
   nothing auto-matches the ring tilt for you (a heading assist
-  capped at 55% weight damps route drift while your bank is
-  near the current tilt; the rest of the turn is yours).
+  capped at 55% weight blends turn rate toward the tilt error
+  while your bank is near the current tilt — the same assist
+  the autopilot proof flies with, no hidden yaw channel).
   Boost is a budget,
   not a held key: it burns **3.2× fuel** and builds engine heat
   (HEAT bar) — past 72% the hull slowly cooks, at 100% boost cuts

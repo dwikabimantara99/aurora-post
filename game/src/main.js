@@ -9,10 +9,11 @@ var rawAudio=audio;audio={};
 .forEach(k=>{var v=rawAudio[k];
 audio[k]=typeof v==="function"?function(){try{return v.apply(rawAudio,arguments)}
 catch(e){return false}}:()=>false});
-try{var rawSave=LS.getItem(K1);
-pf=sys.deserializeProfile(rawSave);
-if(!pf){var bakSave=LS.getItem(K1+".bak");pf=sys.deserializeProfile(bakSave)}
-else try{LS.setItem(K1+".bak",rawSave)}catch(e){}}catch(e){}
+try{var rawSave=LS.getItem(K1),okSave=s=>{try{return JSON.parse(s).v===1}catch(e){return false}};
+if(okSave(rawSave)){pf=sys.deserializeProfile(rawSave);
+try{LS.setItem(K1+".bak",rawSave)}catch(e){}}
+else{var bakSave=LS.getItem(K1+".bak");
+if(okSave(bakSave))pf=sys.deserializeProfile(bakSave)}}catch(e){}
 if(!pf)pf=sys.createProfile("aurora");
 function trySet(key,pay){
 try{LS.setItem(key,pay);return true}catch(e){}
@@ -33,7 +34,8 @@ Object.assign(pf.missionsDone,np.missionsDone);
 Object.assign(pf.achievements,np.achievements);
 Object.assign(pf.medals.earned,np.medals.earned);
 pf.xp=M.max(pf.xp,np.xp);
-["credits","earned","spent"].forEach(k=>pf.wallet[k]=M.max(pf.wallet[k],np.wallet[k]));
+if(np.wallet.spent>pf.wallet.spent)pf.wallet.credits=np.wallet.credits;
+["earned","spent"].forEach(k=>pf.wallet[k]=M.max(pf.wallet[k],np.wallet[k]));
 mx(pf.wallet.upgrades,np.wallet.upgrades);mx(pf.stats,np.stats);
 Object.keys(np.board.boards).forEach(k=>{var a=pf.board.boards[k],b=np.board.boards[k];
 if(b&&b[0]&&(!a||!a[0]||b[0].score>a[0].score))pf.board.boards[k]=b});
@@ -152,7 +154,7 @@ leg.rings.forEach(r=>aw(4,M.round(r.tilt/10)*10+":"+leg.region));
 if(perf)pf.stats.perfectRoutes++;
 var pay=sys.flightPayout({legs:1,ringsOpened:hit,ringsTotal:leg.rings.length,
 distanceKm:leg.distanceKm||0,
-cargoKg:sys.applyUpgrades(aircraft(),pf.wallet).cargoKg||0,damage:dmg,
+cargoKg:(sys.applyUpgrades(aircraft(),pf.wallet).cargoKg||0)*M.max(0,M.min(1,st.cargo/100)),damage:dmg,
 perfect:perf,stormMult});
 if(rep)pay.net>>=1;
 sys.earn(pf.wallet,pay.net);
@@ -201,8 +203,7 @@ cv&&cv.repeat?" · DONE TODAY +0 CR":""):null,
 pilotRank:rankName()};
 sc="results";paused=false;var saved=save()||save();
 if(saved&&ghostPayload)result.ghostSaved=saveGhost(ghostPayload[0],ghostPayload[1])?ghostPayload[2]:-1;
-if(!saved){result.saveFail=1;
-if(cv&&cv.paid)try{LS.removeItem("ap-daily")}catch(e){}}
+if(!saved)result.saveFail=1;
 audio.setEngine(0,0);audio.alarm(false);
 if(ok)audio.victory();else audio.alarm()
 }
@@ -377,7 +378,7 @@ else{sc="menu";paused=false;prev=[];st=null}}
 else if(C==="KeyN"&&sc==="results"){legIndex++;
 if(!launch())legIndex--,sc="results"}
 else if(C==="KeyG"&&sc==="results"&&result&&result.meta&&result.meta.nextId){
-if(sys.buyUpgrade(pf.wallet,result.meta.nextId).ok){
+syncPf();if(sys.buyUpgrade(pf.wallet,result.meta.nextId).ok){
 var nx=upNext();result.meta.wallet=pf.wallet.credits;save();
 result.meta.upgrades=upList();
 result.meta.nextUpgrade=upTxt(nx);
