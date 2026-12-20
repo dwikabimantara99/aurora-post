@@ -90,7 +90,7 @@ if(prev.some(v=>abs(v)>1e6))throw Error('ghost');
 return[s[0],...prev,...s.slice(4,10)]});
 for(var i=1;i<g.samples.length;i++)if(g.samples[i][0]<g.samples[i-1][0])throw Error('ghost');
 if(g.samples.length>1&&(g.timeSec<=0||abs(g.timeSec-g.samples[g.samples.length-1][0])>1))throw Error('ghost');
-var gl=W&&find(W.legs,g.route);if(gl&&g.timeSec<gl.par*.35)throw Error('ghost');
+var gl=W&&find(W.legs,g.route);if(gl&&g.timeSec<gl.par*.22)throw Error('ghost');
 g.pilot=S(g.pilot||'You').slice(0,24);g.score=min(20000,max(0,+g.score||0));
 delete g.aircraft;delete g.d;return g},
 ghostAt=(g,t)=>{var s=g&&g.samples;if(!s||!s.length||!isFinite(t))return null;
@@ -212,7 +212,7 @@ K(u).forEach(k=>{if(UG.some(g=>g.id===k))u[k]=min(5,floor(N(u[k],0)));else delet
 K(bd).forEach(k=>{var a=bd[k];if(!A(a)||!legIds[k]){delete bd[k];return}
 bd[k]=a.filter(x=>O(x)===x&&!x.rival).slice(0,1).map(x=>({pilot:S(x.pilot||'YOU').slice(0,24),
 score:min(legIds[k].rings.length*300+650,N(x.score,0)),
-timeSec:min(3600,max(legIds[k].par*.35,N(x.timeSec,0))),
+timeSec:min(3600,max(legIds[k].par*.22,N(x.timeSec,0))),
 ringsPct:min(100,max(0,N(x.ringsPct,0)))}))});
 var perCat={},routes={};for(var a=288;a--;)routes[routeId(a/24|0,a%24)]=1;
 m.points=0;

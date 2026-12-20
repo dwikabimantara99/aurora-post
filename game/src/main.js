@@ -21,12 +21,12 @@ var q=e=>e&&(e.name==="QuotaExceededError"||e.code===22||e.code===1014),ev=[];
 var back=()=>ev.forEach(x=>{try{LS.setItem(x[0],x[1])}catch(e){}});
 try{LS.setItem(key,pay);return true}catch(e){if(!q(e))return false}
 try{var gs=[],bak=LS.getItem(K1+".bak"),victims=[];
-if(bak)victims.push([K1+".bak",bak]);
 for(var i=0;i<LS.length;i++){var k=LS.key(i);
 if(k&&k.indexOf("ap-g:")===0&&k!==key){var v=LS.getItem(k)||"",
 m=/"savedAt":(\d+)/.exec(v);gs.push([m?+m[1]:0,k,v])}}
 gs.sort((a,b)=>a[0]-b[0]);
 gs.forEach(g=>victims.push([g[1],g[2]]));
+if(bak)victims.push([K1+".bak",bak]);
 for(var j=0;j<victims.length;j++){ev.push(victims[j]);
 LS.removeItem(victims[j][0]);
 try{LS.setItem(key,pay);evictN+=ev.length;return true}
@@ -125,7 +125,7 @@ var freshGhost=null;try{freshGhost=sys.decodeGhost(LS.getItem("ap-g:"+leg.id));
 if(freshGhost.route!==leg.id)freshGhost=null}catch(e){}
 if(ok&&st.rec&&st.rec.samples.length>1&&st.time-st.rec.samples[st.rec.samples.length-1][0]<=1&&(!freshGhost||st.time<freshGhost.timeSec)&&(!st.ghost||st.time<st.ghost.timeSec))
 ghostPayload=["ap-g:"+st.rec.route,sys.encodeGhost(sys.finishGhost(st.rec,
-{pilot:"YOU",timeSec:st.time,score:totalScore})),st.rec.samples.length]
+{pilot:"YOU",timeSec:st.time,score:totalScore})),st.rec.samples.length>900?M.ceil(st.rec.samples.length/2):st.rec.samples.length]
 stormMult=M.max(st.liveStorm?st.liveStorm.payoutMultiplier:1,
 leg.weather==="storm"?1.5:1);
 var perf=!!(ok&&!shut&&hit>=leg.rings.length);
@@ -207,6 +207,7 @@ daily:dc?dc.title.split(" — ")[0]+" · "+dc.route+" "+di.progress+"/"+dc.legs+
 cv&&cv.repeat?" · DONE TODAY +0 CR":""):null,
 pilotRank:rankName()};
 sc="results";paused=false;var ev0=evictN,saved=save()||save();
+if(saved)trySet("ap-daily",JSON.stringify(sys.dailyPaid));
 if(saved&&ghostPayload)result.ghostSaved=trySet(ghostPayload[0],ghostPayload[1])?ghostPayload[2]:-1;
 if(!saved)result.saveFail=1;
 if(evictN>ev0)result.evicted=evictN-ev0;
@@ -431,7 +432,7 @@ if(!almWarm){almWarm=true;data.almanac();return}
 if(!proof)proof={legs:2880,passed:0,failed:0};
 var legs=world.legs||[],t0=tm();
 var proofSteps=0;
-while(proofIdx<legs.length&&proofSteps++<40&&tm()<t0+11){
+while(proofIdx<legs.length&&proofSteps++<40&&tm()<t0+6){
 var res=flight.proveAttempt(legs[proofIdx],proofTry);
 if(res.ok||++proofTry>=flight.proveAttempts){
 if(res.ok)proof.passed++;else proof.failed++;

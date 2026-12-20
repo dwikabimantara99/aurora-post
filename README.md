@@ -23,10 +23,9 @@ WARM-UP in flight.
   wind and weather are per leg. Each leg carries 5–13 rings,
   paced along the route so every tilt change arrives as its own
   beat between departure and the final ring.
-- **48 airfields** (4 per region) with runway heading, elevation,
-  services and hazards.
+- **48 airfields** (4 per region) with runway heading and elevation.
 - **12 aircraft**, from the Lumen Moth trainer to the Ringrider
-  tiltwing; map strip and almanac print flown cruise (spec
+  tiltwing; almanac prints flown cruise (spec
   cruise scaled ×1.35 with sqrt compression past 403 km/h, so
   all 12 airframes keep distinct flown cruise, 196–461 km/h)
   and cargo, from the data the flight
