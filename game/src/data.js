@@ -38,11 +38,11 @@ var weatherWeights=WEATHER.map(w=>w.freqPct),TILT_BANDS=[-40,-30,-20,-10,0,10,20
 MEDAL_CATEGORIES=zip('id name factors pointsEach basis desc',[
 ['route-postmark','Route Postmark',[288,1],10,'288 routes × 1 completion','Complete a route.'],
 ['route-perfect','Route Perfection',[288,1],25,'288 routes × 1 flawless run','Every ring opened.'],
-['weather-region','Weather over Regions',[93,1],15,'93 weather×region combos in 2,880 legs (96 possible, 3 absent)','Flown weather, each region it occurs in.'],
+['weather-region','Weather over Regions',[93,1],15,'93 weather×region combos','Flown weather, each region.'],
 ['weather-aircraft','Weather over Aircraft',[8,12],15,'8 flown kinds × 12 aircraft','Flown weather, each aircraft.'],
-['tilt-region','Tilt Bands',[68,1],20,'68 tilt-band×region combos in 25,057 rings (bands -40°..40° step 10°)','Each occurring tilt band/region.'],
+['tilt-region','Tilt Bands',[68,1],20,'68 tilt×region combos','Each tilt band/region.'],
 ['aircraft-region','Fleet over Regions',[12,12],12,'12 aircraft × 12 regions','Each aircraft/region.'],
-['airfield-stamps','Airfield Stamps',[48,3],8,'48 airfields × 3 stamps (arrive/depart/perfect)','Three stamps everywhere.']]);
+['airfield-stamps','Airfield Stamps',[48,3],8,'48×3 stamps','Three stamps everywhere.']]);
 MEDAL_CATEGORIES.forEach((c,i)=>{c.count=c.factors[0]*c.factors[1];c.points=c.count*c.pointsEach;
 c.tier=['bronze','gold','silver','aurora','gold','silver','bronze'][i]});
 var MEDAL_TOTAL=sum(MEDAL_CATEGORIES,c=>c.count),MEDAL_POINTS=sum(MEDAL_CATEGORIES,c=>c.points),

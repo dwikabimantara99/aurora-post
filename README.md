@@ -72,8 +72,9 @@ WARM-UP in flight.
   contract route and judge ring%/damage/par on the final leg.
 - **Storm fronts on the map** — the day's seeded schedule badges
   regions with severity, hours (UTC), wind and payout multiplier;
-  a front active now is LIVE. Delivering under a LIVE front pays
-  that multiplier on the whole gross; storm weather alone ×1.5.
+  a front active now is LIVE. Launching under a LIVE front flies
+  the leg as storm weather at the front's wind and pays that
+  multiplier on the whole gross; storm weather alone ×1.5.
 - **Payout, achievements, upgrades** — every delivery pays credits
   (gross minus repairs; re-flying a leg you already completed
   pays half credits and half XP, labelled REPEAT 50%) into your

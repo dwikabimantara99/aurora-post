@@ -76,6 +76,15 @@ if(rings){rings=rings.map((q,i)=>{var f=i?.75:.5;
 return i<2?{...q,tilt:q.tilt*f,tiltRad:q.tiltRad*f,
 r:q.r*(i?1:1.15)}:q});
 leg={...leg,rings};r=rings[0]}
+var nowD=new Date(),liveFront=sys.stormSchedule("aurora",
+nowD.toISOString().slice(0,10)).find(f=>f.region===leg.region&&
+nowD.getUTCHours()>=f.startHour&&nowD.getUTCHours()<f.endHour);
+if(liveFront){var sp=M.max(leg.wind.speed,liveFront.windKt*.514444),
+wr=(leg.wind.dir+180)*M.PI/180;
+leg={...leg,weather:"storm",wind:{...leg.wind,speed:sp,
+kt:M.max(leg.wind.kt,liveFront.windKt),
+gustKt:M.max(leg.wind.gustKt,liveFront.gustKt),
+x:M.sin(wr)*sp,z:M.cos(wr)*sp}}}
 var r2=(rings&&rings[1])||r,opts={leg,throttle:.85};
 if(r){
 var dx=r.x-r2.x,dz=r.z-r2.z,dl=M.hypot(dx,dz)||1;
@@ -83,7 +92,7 @@ opts.pos={x:r.x+dx/dl*400,y:r.y||220,z:r.z+dz/dl*400};
 opts.heading=M.atan2(-dx,-dz);opts.bank=r.tiltRad||0
 }
 st=flight.create(sys.applyUpgrades(aircraft(),pf.wallet),opts);
-st.leg=leg;st.warning="";st.cargo=100;st.shutHits=0;st._finished=false;
+st.leg=leg;st.liveStorm=liveFront||null;st.warning="";st.cargo=100;st.shutHits=0;st._finished=false;
 clr();
 st.streak=0;st.bestStreak=0;st.streakBonus=0;paused=false;sc="fly";
 warnUntil=0;bankTgt=opts.bank||0;level=false;wasOpen=false;
@@ -113,10 +122,8 @@ var ghostSaved=0,ghostPayload=null;
 if(ok&&st.rec&&st.rec.samples.length>1&&(!st.ghost||st.time<st.ghost.timeSec))
 ghostPayload=["ap-g:"+st.rec.route,sys.encodeGhost(sys.finishGhost(st.rec,
 {pilot:"YOU",timeSec:st.time,score:totalScore})),st.rec.samples.length]
-{var nowD=new Date(),hr=nowD.getUTCHours();
-var front=sys.stormSchedule("aurora",nowD.toISOString().slice(0,10))
-.find(f=>f.region===leg.region&&hr>=f.startHour&&hr<f.endHour);
-stormMult=front?front.payoutMultiplier:leg.weather==="storm"?1.5:1}
+stormMult=M.max(st.liveStorm?st.liveStorm.payoutMultiplier:1,
+leg.weather==="storm"?1.5:1);
 var perf=!!(ok&&!shut&&hit>=leg.rings.length);
 var xpGain=ok?sys.xpForFlight({legs:1,ringsOpened:hit,
 ringsTotal:leg.rings.length,perfect:perf,storm:stormMult>1,damage:dmg}):0;
