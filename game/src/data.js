@@ -51,11 +51,7 @@ MEDAL_TIERS=[['bronze','Bronze Postmark',.1],['silver','Silver Postmark',.3],
 .map(t=>({id:t[0],name:t[1],at:t[2],medals:ceil(t[2]*MEDAL_TOTAL)})),medals=MEDAL_CATEGORIES;
 medals.total=MEDAL_TOTAL;medals.pointsTotal=MEDAL_POINTS;medals.categories=MEDAL_CATEGORIES;
 medals.tiers=MEDAL_TIERS;medals.tiltBands=TILT_BANDS;
-var medalProgress=earned=>{earned=max(0,min(MEDAL_TOTAL,floor(earned||0)));
-var tier=null,next=null;MEDAL_TIERS.forEach(t=>{if(earned>=t.medals)tier=t;else if(!next)next=t});
-return{earned,total:MEDAL_TOTAL,pct:r1(earned/MEDAL_TOTAL*100),
-tier:tier?tier.name:'Unranked',nextTier:next?next.name:null,toNext:next?next.medals-earned:0}},
-CARRIERS=zip('id name callsign sharePct',[
+var CARRIERS=zip('id name callsign sharePct',[
 ['aurora-post','Aurora Post','AURORA',34],['halvern-air','Halvern Air','HALVERN',16],
 ['brine-line','Brine Line','BRINE',12],['ostara-cargo','Ostara Cargo','OSTARA',11],
 ['kitehill-charter','Kitehill Charter','KITEHILL',8],['solenne-air','Solenne Air','SOLENNE',8],
@@ -64,7 +60,7 @@ traffic={carriers:CARRIERS,regions:12,airfields:48,slotCapacityPer10Min:2,ringsP
 dayMinutes:1440,peakWindows:[['dawn post rush',360,540,3],['midday',600,900,2],
 ['aurora night run',1140,1440,3],['quiet hours',0,360,1]]
 .map(p=>({name:p[0],fromMin:p[1],toMin:p[2],weight:p[3]}))},
-fleetWeights=AIRCRAFT.map(a=>1/(1+a.priceCredits/4000)),fleetSum=sum(fleetWeights);
+fleetWeights=AIRCRAFT.map(a=>1/(1+a.priceCredits/4000));
 var simulateTraffic=(seed,n)=>{n=max(1,floor(n||5000));
 var r=rng('traffic:'+seed),i,a,w,from,to,byAircraft={},byWeather={},byCarrier={},
 byRegion=Array(12).fill(0),departures=Array(48).fill(0),arrivals=Array(48).fill(0),
@@ -190,4 +186,4 @@ return _alm=data};
 var byId=(list,id)=>list.find(x=>x.id===id)||null;
 root.AP_DATA={aircraft:AIRCRAFT,medals,weatherKinds:WEATHER,traffic,seasons:SEASONS,
 seasonalCalendar,almanac,simulateTraffic,simulateWeather,world:WORLD,tiltBands:TILT_BANDS,
-medalProgress,validate,aircraftById:id=>byId(AIRCRAFT,id),rng}})();
+validate,aircraftById:id=>byId(AIRCRAFT,id),rng}})();

@@ -1,6 +1,6 @@
 (function(root){'use strict';var{max:mx,min:mn,abs:ab,sqrt:sq,atan:at,atan2:at2,sin:sn,cos:cs,PI,round:rd,tan,pow,floor:fl}=Math,IA=Array.isArray,G=9.81,RING_TOL=.21,RING_PERFECT=.10,TURN_BOOST=1.7,MAX_DT=.25;
  var C=(v,lo,hi)=>!(v>=lo)?lo:v>hi?hi:v,N=v=>typeof v=='number'&&isFinite(v),df=(v,d)=>N(v)?v:d,
- wrapAngle=a=>{a%=6.283185307;return a>PI?a-6.283185307:a<-PI?a+6.283185307:a},
+ wrapAngle=a=>{if(!N(a))return 0;a%=2*PI;return a>PI?a-2*PI:a<-PI?a+2*PI:a},
  pick=(o,names,def)=>{if(o)for(var n of names)if(N(o[n]))return o[n];return def},
  dist3=(ax,ay,az,bx,by,bz)=>Math.hypot(ax-bx,ay-by,az-bz);function NA(a){if(a&&a._n) return a;
  a=a||{};var kmh=N(a.cruiseKmh),mr=(kmh?(a.maxKmh||a.cruiseKmh*1.25)/3.6:pick(a,['maxSpeed','topSpeed'],104))*1.32,
@@ -13,7 +13,7 @@
    climbRate:C(pick(a,['climbRate','climbMs'],16)+.5,3,40),agility:C(N(a.handling)?a.handling/6.5:pick(a,['agility'],1),.4,2.2),
    maxBank:C(N(a.bankLimitDeg)?a.bankLimitDeg*PI/180:pick(a,['maxBank'],1.05),.5,1.45),maxPitch:C(pick(a,['maxPitch','pitchLimit'],.62),.3,1.1),
    fuelCapacity:mx(5,pick(a,['fuelCapacity','fuelL'],100)),
-   burn:N(a.burnLph)?a.burnLph/150:0,ceiling:pick(a,['ceilingM'],6000),hull:mx(10,pick(a,['hull','armor'],100)),
+   burn:N(a.burnLph)?mx(0,a.burnLph)/150:0,ceiling:pick(a,['ceilingM'],6000),hull:mx(10,pick(a,['hull','armor'],100)),
    drag:C(pick(a,['drag'],1),.8,2),stability:C(N(a.stability)&&a.stability>2?a.stability/7:pick(a,['stability'],1),.4,2)};
  if(out.stallSpeed>=out.cruiseSpeed) out.stallSpeed=out.cruiseSpeed*.45;return out}var WEATHER_TABLE=[
  [/storm|thunder/,5.5,.8,1.12],[/gale|squall|blizzard/,5,.75,1],
@@ -21,7 +21,8 @@
  [/aurora|current|river/,1.6,.3,1],[/breeze|wind|katabatic|dust|smoke|cirrus/,2,.35,1],
  [/calm|clear|fair/,.4,.08,1]];function WP(weather){var kind='clear',gust=null,turb=null;
  if(typeof weather=='string') kind=weather.toLowerCase();else if(weather&&typeof weather=='object'){
-   kind=String(weather.kind||weather.name||weather.type||'clear').toLowerCase();if(N(weather.gust)) gust=weather.gust;if(N(weather.turbulence)) turb=weather.turbulence
+   var rawKind=weather.kind||weather.name||weather.type||'clear';
+   kind=(typeof rawKind=='string'?rawKind:'clear').toLowerCase();if(N(weather.gust)) gust=C(weather.gust,0,12);if(N(weather.turbulence)) turb=C(weather.turbulence,0,2)
    }var p={kind,gust:.6,turbulence:.15,dragMul:1};for(var i=0;i<WEATHER_TABLE.length;i++){var r=WEATHER_TABLE[i];
    if(r[0].test(kind)){p.gust=r[1];p.turbulence=r[2];p.dragMul=r[3];break}}
  var ex={'crystal-calm':.05,'aurora-clear':.12,'high-cirrus':.2,drizzle:.22,
@@ -51,7 +52,7 @@
    landed:false,crashed:false,events:[],heat:0,peakHeat:0,boostSec:0,_ss:0,_tt:null,_ot:0,_fw:false,_bst:false,_bt:null,_hot:false,_oh:false,
    _ek:null,_pr:null,_wv:null,_se:-9,_gu:{x:0,y:0,z:0,roll:0}};s.altitude=s.pos.y;
  if(rings&&rings.length) s.currentTilt=RT(rings[0]);return s}function dmg(s,amount,cause){
- if(amount<=0||s.crashed) return;s.hull=mx(0,s.hull-amount);s.events.push({type:'damage',amount,cause,hull:s.hull});
+ if(!N(amount)||amount<=0||s.crashed) return;s.hull=mx(0,s.hull-amount);s.events.push({type:'damage',amount,cause,hull:s.hull});
  if(s.hull<=0){s.crashed=true;s.events.push({type:'crashed',cause})}}
  function step(s,inp,dt,env){if(!s) return s;inp=inp||{};env=env||{};dt=C(df(dt,1/60),0,MAX_DT);
   if(!N(s.pos.x)||!N(s.pos.y)||!N(s.pos.z))s.pos={x:0,y:220,z:0};
@@ -82,7 +83,7 @@
    s.throttle+=C(s._tt-s.throttle,-spool,spool)}s.throttle=C(s.throttle,0,1);s.loadFactor=1/mx(.35,cs(s.bank));
  var ss=ac.stallSpeed*1.12*sq(s.loadFactor)*(1+mx(0,s.pitch)*.55);s._ss=ss;var was=s.stalled;
  s.stalled=!s.landed&&s.speed<ss*(was?1.08:1);
- if(first&&s.stalled!==was&&s.time-s._se>=.6){s._se=s.time;
+ if(first&&s.stalled!==was){s._se=s.time;
    s.events.push(s.stalled?{type:'stall',speed:s.speed,stallSpeed:ss}:{type:'stallRecover',speed:s.speed})}var au=C(s.speed/(ac.stallSpeed*1.6),.25,1)*(s.stalled?.45:1);
  var gust=GA(s,pr,s._gu);s.gust.x=gust.x;s.gust.y=gust.y;s.gust.z=gust.z;
  var bt=inp.level?0:inp.bankAbs&&N(inp.bank)?rollIn*ac.maxBank:ab(rollIn)>.04?rollIn*ac.maxBank:s.bank,pt=pitchIn*ac.maxPitch;if(s.stalled) pt=mn(pt,-.45);

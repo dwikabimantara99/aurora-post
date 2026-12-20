@@ -72,6 +72,9 @@ for (const name of ["game", "screenshots"]) {
 
 // Clear the previous staging so the dossier describes only the
 // current tree, then stage the game and its screenshots.
+if (resolve(out) === resolve(root) || resolve(root).startsWith(resolve(out) + "/")) {
+  throw new Error(`Refusing to stage into repository root ${out}`);
+}
 mkdirSync(out, { recursive: true });
 for (const stale of ["game", "screenshots", "dossier.json"]) {
   rmSync(join(out, stale), { recursive: true, force: true });
