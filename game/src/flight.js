@@ -1,4 +1,3 @@
-/* flight: bank=ring tilt opens it; boost=heat+fuel, pulse it; prove fallback never counts */
 (function(root){'use strict';var{max:mx,min:mn,abs:ab,sqrt:sq,atan:at,atan2:at2,sin:sn,cos:cs,PI,round:rd,tan,pow,floor:fl}=Math,IA=Array.isArray,G=9.81,RING_TOL=.21,RING_PERFECT=.10,TURN_BOOST=1.7,MAX_DT=.25;
  var C=(v,lo,hi)=>!(v>=lo)?lo:v>hi?hi:v,N=v=>typeof v=='number'&&isFinite(v),
  wrapAngle=a=>{a%=6.283185307;return a>PI?a-6.283185307:a<-PI?a+6.283185307:a},
@@ -6,7 +5,6 @@
  dist3=(ax,ay,az,bx,by,bz)=>Math.hypot(ax-bx,ay-by,az-bz);function NA(a){if(a&&a._n) return a;
  a=a||{};var kmh=N(a.cruiseKmh),mr=(kmh?(a.maxKmh||a.cruiseKmh*1.25)/3.6:pick(a,['maxSpeed','topSpeed'],104))*1.32,
  raw=(kmh?a.cruiseKmh/3.6:pick(a,['cruiseSpeed','cruise'],70))*1.35;
- /* soft-cap: sustained distinct per class */
  var out={_n:true,name:a.name||a.title||'Aurora Standard',
    maxSpeed:mx(68,mr<=118?mr:118+sq(mr-118)*2.2),
    cruiseSpeed:C(raw<=112?raw:112+sq(raw-112)*1.2,54,145),
@@ -192,7 +190,6 @@ inp.roll=C((bd-s.bank)*gain,-1,1);inp.yaw=C(he*.3*(1-blend),-.6,.6);var pd=C(at2
   {dtFar:1/12,dtNear:1/30,speedScale:.82},{dtFar:1/12,dtNear:1/30,speedScale:1.18},
   {dtFar:1/16,dtNear:1/60,speedScale:.65},{dtFar:1/16,dtNear:1/60,speedScale:1.35},
   {dtFar:1/12,dtNear:1/30,speedScale:.55}];
- /* one attempt/call: no long task */
  function proveAttempt(leg,i){return i<ATT.length?flyLeg(leg,null,ATT[i]):null}
  function FLP(leg,aircraft,coarse,noFb){var r2=null;
  for(var i=coarse?0:1;i<ATT.length;i++){r2=flyLeg(leg,aircraft,ATT[i]);if(r2.ok) return r2}
@@ -234,5 +231,5 @@ inp.roll=C((bd-s.bank)*gain,-1,1);inp.yaw=C(he*.3*(1-blend),-.6,.6);var pd=C(at2
  root.AP_FLIGHT={create,step,autopilot,proveAll,
  flyLeg,proveLeg:leg=>FLP(leg,null,true,true),proveAttempt,proveAttempts:ATT.length,
  pilotInput,normalizeAircraft:NA,weatherProfile:WP,normalizeWind:NW,
- bankError:BE,ringScale:RS,DEFAULT_AIRCRAFT:NA(null),RING_TOL,BOOST_CAP:1.15,OVERSPEED_MARGIN:1.18};
+ bankError:BE,ringScale:RS,DEFAULT_AIRCRAFT:NA(null),RING_TOL,BOOST_CAP:1.12,OVERSPEED_MARGIN:1.14};
  if(typeof module!='undefined'&&module.exports) module.exports=root.AP_FLIGHT})(typeof window!='undefined'?window:globalThis);

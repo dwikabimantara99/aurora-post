@@ -47,7 +47,7 @@ if(e.key==="aurora-post-v1"&&e.newValue){try{
 var np=sys.deserializeProfile(e.newValue);if(np)pf=np}catch(x){}}
 if(e.key==="ap-daily")dcDay="",refreshDaily()});
 var sc="menu",prev=[],paused=false,tab=0,keys={},mouse={x:W/2,y:H/2,down:false},
-legIndex=0,aircraftIndex=0,proof=null,traffic=null,weatherSim=null,st=null,result=null,
+legIndex=0,aircraftIndex=0,proof=null,st=null,result=null,
 last=performance.now(),warnUntil=0,bankTgt=0,level=false,wasOpen=false,inpObj={bankAbs:1},envObj={};
 function legs(){return world?world.legs||[]:[]}function currentLeg(){var a=legs();return a.length?a[((legIndex%a.length)+a.length)%a.length]:null}
 function aircraft(){var a=data&&data.aircraft;
@@ -81,7 +81,7 @@ st.rec=sys&&leg?sys.createRecorder(leg.id,5):null;
 if(audio){audio.unlock&&audio.unlock();audio.ui&&audio.ui()}
 return true
 }
-function finish(ok){ /* credits launch-day contract */
+function finish(ok){
 if(!st||st._finished)return;st._finished=true;
 var leg=(st&&st.leg)||currentLeg();
 var hit=st?st.ringIndex:0,shut=st?st.shutHits||0:0,dc=dc0;
@@ -188,7 +188,7 @@ roll=K("KeyD","ArrowRight")-K("KeyA","ArrowLeft");
 bankTgt+=roll*mb*.8*dt;
 if(mouse.down)bankTgt=(mouse.x-W/2)/(W/2)*mb;
 bankTgt=M.max(-mb,M.min(mb,bankTgt));st.bankTarget=bankTgt;
-inpObj.pitch=K("KeyW","ArrowUp")-K("KeyS","ArrowDown")+(mouse.down?(mouse.y-H/2)/(H/2):0);
+inpObj.pitch=K("KeyW","ArrowUp")-K("KeyS","ArrowDown")-(mouse.down?(mouse.y-H/2)/(H/2):0);
 if(roll||mouse.down)level=false;inpObj.level=level;inpObj.bank=bankTgt/mb;
 inpObj.throttleDelta=(K("ShiftLeft","ShiftRight")-K("ControlLeft","ControlRight"))*.6;
 inpObj.boost=!!keys.Space;
@@ -303,7 +303,7 @@ var acc=0,frameDt=16;
 function frame(now){
 requestAnimationFrame(frame);
 var dt=M.min(.1,M.max(0,(now-last)/1000));last=now;frameDt=dt*1000;
-if((sc==="fly"||sc==="cockpit")&&!paused){ /* fixed 60Hz sim */
+if((sc==="fly"||sc==="cockpit")&&!paused){
 acc+=dt;var n=0;while(acc>=1/60&&n<4){step(1/60);acc-=1/60;n++}
 if(n===4)acc=0}else acc=0;
 if(sc==="menu")menu();
@@ -365,7 +365,7 @@ s.medalHunter=sys&&pf?sys.nextMedal(pf.medals):null;
 s.daily=dc0?{route:dc0.route,
 progress:pf&&pf.dc&&pf.dc.id===dc0.id?pf.dc.n:0,of:dc0.legs}:null;return s},
 result(){return result},proof(){return proof},
-traffic(){return traffic},weatherSim(){return weatherSim},legIndex(i){if(i!=null&&isFinite(i))legIndex=M.floor(i);return legIndex}};
+legIndex(i){if(i!=null&&isFinite(i))legIndex=M.floor(i);return legIndex}};
 var q=new URLSearchParams(location.search),ql=+q.get("leg"),qs=q.get("screen");
 if(isFinite(ql))legIndex=M.floor(ql);
 if(qs){sc=qs;

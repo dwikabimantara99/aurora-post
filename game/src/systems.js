@@ -34,7 +34,7 @@ rewardCredits:rd(90*legs*kind[1]*diff),rewardXp:rd(45*legs*kind[1]*diff)})}
 return out},dailyPaid={},loadDaily=()=>{try{var d=P(localStorage.getItem('ap-daily'));
 if(d&&typeof d=='object'&&!A(d)){K(dailyPaid).forEach(k=>delete dailyPaid[k]);
 Object.assign(dailyPaid,d)}}catch(e){}};loadDaily();
-var contractVerdict=(c,r)=>{loadDaily(); /* re-read before paying */
+var contractVerdict=(c,r)=>{loadDaily();
 var fails=[],ld=r.legsDone||0,rp=r.ringPct||0,done=ld>=c.legs,repeat=done&&!!dailyPaid[c.id];if(!done)fails.push('legs '+ld+'/'+c.legs);if(rp<c.minRingPct)fails.push('rings '+rp+'%<'+c.minRingPct+'%');if((r.damage||0)>c.maxDamage)fails.push('damage '+r.damage+'>'+c.maxDamage);if(r.parSec&&r.timeSec>r.parSec*c.parFactor)fails.push('over par');if(repeat)fails.push('daily done');if(done&&!repeat){dailyPaid[c.id]=1;try{localStorage.setItem('ap-daily',J(dailyPaid))}catch(e){}}return{passed:!fails.length,fails,repeat,payout:!done||repeat?0:fails.length?rd(c.rewardCredits*.15):c.rewardCredits}}
 var MC=[['route-postmark',288,10],['route-perfect',288,25],['weather-region',93,15],['weather-aircraft',96,15],['tilt-region',68,20],['aircraft-region',144,12],['airfield-stamps',144,8]]
 .map(c=>({id:c[0],count:c[1],pointsEach:c[2],points:c[1]*c[2]})),
@@ -67,7 +67,7 @@ xpForFlight=f=>{var xp=(f.legs||0)*40+(f.ringsOpened||0)*6;
 if(f.ringsTotal&&f.ringsOpened>=f.ringsTotal)xp+=150;
 if(f.perfect)xp+=200;if(f.storm)xp=rd(xp*1.5);return max(0,xp-(f.damage||0)*3)},
 createRecorder=(route,hz)=>({route:route||'unknown',hz:clamp(hz||10,1,30),samples:[],lastT:-1e9}),
-recordSample=(rec,t,s)=>{ /* cap 3600; no NaN ghosts */
+recordSample=(rec,t,s)=>{
 if(!isFinite(t)||t<0||rec.samples.length>=3600||t-rec.lastT<1/rec.hz-1e-9)return false;
 var f=v=>isFinite(v)?v:0;rec.lastT=t;s=s||{};
 rec.samples.push([r2(t),rd(f(s.x)),rd(f(s.y)),rd(f(s.z)),
@@ -211,7 +211,7 @@ ghostDelta=(g,t,pos)=>{var p=ghostAt(g,t);if(!p)return null;
 var dx=p.x-(pos.x||0),dy=p.y-(pos.y||0),dz=p.z-(pos.z||0);
 return{ghost:p,distanceM:rd(sqrt(dx*dx+dy*dy+dz*dz)),ringsBehind:p.rings-(pos.rings|0)}},
 serializeProfile=p=>J(p,(k,v)=>k=='boards'?Object.fromEntries(K(v).map(r=>[r,
-v[r].filter(e=>!e.rival)])):v), /* rivals never persist */
+v[r].filter(e=>!e.rival)])):v),
 deserializeProfile=str=>{var p=typeof str=='string'?P(str):str,
 O=x=>x&&typeof x=='object'&&!A(x)?x:{},
 N=(x,d)=>typeof x=='number'&&isFinite(x)?min(1e7,max(0,x)):d,
@@ -219,9 +219,10 @@ F=(a,b)=>{if(O(a)===a){if(O(b)!==b)return a;
 K(a).forEach(k=>b[k]=F(a[k],b[k]));return b}
 return typeof a=='number'?N(b,a):typeof b=='string'&&b?b:a};
 if(O(p)!==p||p.v!==1)throw Error('bad save');
-var q=F(createProfile(p.seed,typeof p.name=='string'?p.name:0),p),u=q.wallet.upgrades,bd=q.board.boards,m=q.medals;
+var q0=createProfile(p.seed,typeof p.name=='string'?p.name:0),q=F(q0,p),u=q.wallet.upgrades,bd=q.board.boards,m=q.medals;
+q0.dc=1;
 q.name=S(q.name).slice(0,40);
-K(q).forEach(k=>{if(!'v,seed,name,wallet,medals,xp,missionsDone,achievements,board,stats,dc'.split(',').includes(k))delete q[k]});
+K(q).forEach(k=>{if(!(k in q0))delete q[k]});
 q.dc=O(q.dc)===q.dc&&typeof q.dc.id=='string'?
 {id:q.dc.id.slice(0,10),n:min(99,floor(N(q.dc.n,0)))}:void 0;
 K(u).forEach(k=>u[k]=min(5,floor(N(u[k],0))));
