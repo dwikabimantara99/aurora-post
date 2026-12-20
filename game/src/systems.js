@@ -1,4 +1,4 @@
-(()=>{var root=typeof window<'u'?window:globalThis,{abs,ceil,cos,floor,imul,max,min,pow,round:rd,sin,sqrt}=Math,clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v,pad2=n=>(n<10?'0':'')+n,r1=x=>rd(x*10)/10,r2=x=>rd(x*100)/100,slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-'),find=(a,id)=>a.find(x=>x.id===id),K=Object.keys,J=JSON.stringify,A=Array.isArray,P=JSON.parse,S=String,D='aurora-post',W=root.AP_WORLD,
+(()=>{var root=typeof window<'u'?window:globalThis,{abs,ceil,cos,floor,imul,max,min,pow,round:rd,sin,sqrt}=Math,clamp=(v,lo,hi)=>v<lo?lo:v>hi?hi:v,pad2=n=>(n<10?'0':'')+n,r1=x=>rd(x*10)/10,r2=x=>rd(x*100)/100,slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-'),find=(a,id)=>a.find(x=>x.id===id),K=Object.keys,J=JSON.stringify,A=Array.isArray,P=JSON.parse,S=String,TY=(v,t)=>typeof v==t,D='aurora-post',W=root.AP_WORLD,
 hashSeed=seed=>{var s=S(seed??D),h=2166136261,i;
 for(i=0;i<s.length;i++){h^=s.charCodeAt(i);h=imul(h,16777619)}return h>>>0},
 makeRng=seed=>{var a=hashSeed(seed)||1,
@@ -34,7 +34,7 @@ rewardCredits:rd(90*legs*kind[1]*diff),rewardXp:rd(45*legs*kind[1]*diff)})}
 return out},dailyPaid={},_dlRaw=null,loadDaily=()=>{try{var raw=localStorage.getItem('ap-daily');
 if(raw===_dlRaw)return;_dlRaw=raw;var d=P(raw),td=new Date().toISOString().slice(0,10);
 K(dailyPaid).forEach(k=>delete dailyPaid[k]);
-if(d&&typeof d=='object'&&!A(d))K(d).forEach(k=>{if(d[k]===1&&(k===td||k.indexOf('daily-'+td+'-')===0))dailyPaid[td]=1})}catch(e){}};loadDaily();
+if(d&&TY(d,'object')&&!A(d))K(d).forEach(k=>{if(d[k]===1&&(k===td||k.indexOf('daily-'+td+'-')===0))dailyPaid[td]=1})}catch(e){}};loadDaily();
 var contractVerdict=(c,r)=>{loadDaily();
 var day=S(c.id).slice(6,16),fails=[],ld=r.legsDone||0,rp=r.ringPct||0,done=ld>=c.legs,repeat=done&&!!dailyPaid[day];if(!done)fails.push('legs '+ld+'/'+c.legs);if(rp<c.minRingPct)fails.push('rings '+rp+'%<'+c.minRingPct+'%');if((r.damage||0)>c.maxDamage)fails.push('damage '+r.damage+'>'+c.maxDamage);if(r.parSec&&r.timeSec>r.parSec*c.parFactor)fails.push('over par');if(repeat)fails.push('daily done');if(done&&!repeat){dailyPaid[day]=1;_dlRaw=J(dailyPaid);try{localStorage.setItem('ap-daily',_dlRaw)}catch(e){}}return{passed:!fails.length,fails,repeat,payout:!done||repeat?0:fails.length?rd(c.rewardCredits*.15):c.rewardCredits}}
 var MC=[['route-postmark',288,10],['route-perfect',288,25],['weather-region',93,15],['weather-aircraft',96,15],['tilt-region',68,20],['aircraft-region',144,12],['airfield-stamps',144,8]]
@@ -45,8 +45,8 @@ MEDAL_TIERS=[['bronze','Bronze',.1],['silver','Silver',.3],['gold','Gold',.55],[
 createMedalLedger=()=>({earned:{},count:0,points:0}),
 inCategory=(l,id)=>K(l.earned||{}).filter(k=>k.startsWith(id+':')).length,
 awardMedal=(ledger,categoryId,key)=>{var cat=find(MC,categoryId);
-if(!cat||!ledger||!ledger.earned||typeof key!='string'||!/^[a-z0-9-]+(:[a-z0-9-]+)?$/.test(key))return{awarded:false,reason:'unknown'};var id=categoryId+':'+key;if(ledger.earned[id])return{awarded:false,reason:'earned',id};if(inCategory(ledger,categoryId)>=cat.count)return{awarded:false,reason:'full'};ledger.earned[id]=1;ledger.count++;ledger.points+=cat.pointsEach;return{awarded:true,id,points:cat.pointsEach,total:ledger.count}},
-medalProgress=ledger=>{var num=typeof ledger=='number',n=num?ledger:(ledger.count||0),tier=null,next=null;
+if(!cat||!ledger||!ledger.earned||!TY(key,'string')||!/^[a-z0-9-]+(:[a-z0-9-]+)?$/.test(key))return{awarded:false,reason:'unknown'};var id=categoryId+':'+key;if(ledger.earned[id])return{awarded:false,reason:'earned',id};if(inCategory(ledger,categoryId)>=cat.count)return{awarded:false,reason:'full'};ledger.earned[id]=1;ledger.count++;ledger.points+=cat.pointsEach;return{awarded:true,id,points:cat.pointsEach,total:ledger.count}},
+medalProgress=ledger=>{var num=TY(ledger,'number'),n=num?ledger:(ledger.count||0),tier=null,next=null;
 MEDAL_TIERS.forEach(t=>{if(n>=t.medals)tier=t;else if(!next)next=t});
 return{earned:n,total:MT,pct:r1(n/MT*100),
 byCategory:MC.map(c=>{var got=num?0:inCategory(ledger,c.id);
@@ -84,10 +84,10 @@ return J({v:1,route:g.route,pilot:g.pilot,aircraft:g.aircraft,timeSec:g.timeSec,
 score:g.score,hz:g.hz,d:g.samples.map(s=>{
 var d=[s[0],s[1]-prev[0],s[2]-prev[1],s[3]-prev[2],...s.slice(4)];
 prev=[s[1],s[2],s[3]];return d})})},
-decodeGhost=str=>{var g=typeof str=='string'?P(str):str,prev=[0,0,0];
-if(!g||typeof g.route!='string'||g.route.length>64||!A(g.d)||!g.d.length||g.d.length>7200||
-typeof g.timeSec!='number'||!isFinite(g.timeSec)||g.timeSec<0||g.timeSec>3600)throw Error('ghost');
-g.samples=g.d.map(s=>{if(!A(s)||s.length<10||s.some(v=>typeof v!='number'||!isFinite(v))||
+decodeGhost=str=>{var g=TY(str,'string')?P(str):str,prev=[0,0,0];
+if(!g||!TY(g.route,'string')||g.route.length>64||!A(g.d)||!g.d.length||g.d.length>7200||
+!TY(g.timeSec,'number')||!isFinite(g.timeSec)||g.timeSec<0||g.timeSec>3600)throw Error('ghost');
+g.samples=g.d.map(s=>{if(!A(s)||s.length<10||s.some(v=>!TY(v,'number')||!isFinite(v))||
 s[0]<0||s[0]>3600||abs(s[4])>720||abs(s[5])>180||abs(s[6])>180||
 s[7]<0||s[7]>400||s[8]<0||s[8]>1||s[9]<0||s[9]>99)throw Error('ghost');
 prev=[prev[0]+s[1],prev[1]+s[2],prev[2]+s[3]];
@@ -132,50 +132,12 @@ evaluateAchievements=(stats,unlocked)=>{unlocked=unlocked||{};var fresh=[];
 AC.forEach(a=>{if(!unlocked[a.id]&&(stats[a.metric]||0)>=a.at){
 unlocked[a.id]=1;fresh.push(a)}});
 return{unlocked,newly:fresh,count:K(unlocked).length,of:AC.length}};
-var CHATTER={takeoff:['{callsign}, wind {wind}kt, runway yours.',
-'{callsign} airborne, {region}.'],
-ring:['Ring open, {callsign}. {rings} clear.'],
-storm:['{callsign}, storm, wind {wind}. Mind sink.',
-'Tower: Godspeed, {callsign}.'],
-landing:['{callsign} down, {field}. {cargo} in.'],
-contract:['Contract: {cargo} to {region}, pays {credits}.'],
-aurora:['Aurora leaning {tilt}°, {callsign}. Match it.'],
-idle:['{callsign}, traffic: one goose.']},
-chatter=(seed,context,vars)=>{vars=vars||{};
-return subRng(seed,'chatter:'+context).pick(
-Object.hasOwn(CHATTER,context)?CHATTER[context]:CHATTER.idle)
-.replace(/\{(\w+)\}/g,(_,k)=>S(vars[k]??
-{callsign:'Post One',region:'here',wind:12,rings:0,field:'home',
-cargo:'letters',credits:500,tilt:10}[k]??k))},
-stormSchedule=(seed,dayKey)=>{var out=[],mo=+S(dayKey).slice(5,7)||1,
-cold=mo%12<3?1:mo>5&&mo<9?-1:0;
-REGIONS.forEach((reg,ri)=>{var rng=subRng(seed,'storm:'+dayKey+':'+ri);
-if(!rng.chance(.38+cold*.12))return;
-var startHour=rng.int(0,20),endHour=min(24,startHour+rng.int(1,5)),
-severity=clamp(rng.int(1,5)+cold,1,5),sev=severity;
-out.push({region:slug(reg[0]),startHour,endHour,severity,
-windKt:18+sev*rng.int(5,9),gustKt:28+sev*rng.int(7,12),
-turbulence:r1(.4+sev*.35),visKm:r1(max(.4,6-sev*1.1)),
-payoutMultiplier:r1(1+sev*.25),ringFactor:r1(max(.45,1-sev*.11))})});
-return out},
-stormAt=(seed,dayKey,regionIdx,hour)=>{
-var id=slug(REGIONS[clamp(regionIdx|0,0,11)][0]);
-return stormSchedule(seed,dayKey)
-.find(x=>x.region===id&&hour>=x.startHour&&hour<x.endHour)||null},
-windReadout=(w,hd)=>{w=w||{};var kt=w.kt||0,head,cross;
-if(hd!=null){var r=((w.dir||0)-hd)*.01745;head=kt*cos(r);cross=-kt*sin(r)}
-else{head=(w.headwind||0)/.514;cross=(w.crosswind||0)/.514}
-var a=abs(cross),side=cross>0?'RIGHT':'LEFT';
-return{headKt:rd(head),crossKt:rd(cross),
-level:a>=14?'strong':a>=8?'drift':'calm',
-label:'WIND '+(w.dir||0)+'°/'+rd(kt)+'KT G'+rd(w.gustKt||kt)+
-(a>=4?' DRIFT '+(cross>0?'R':'L')+rd(a):'')+
-(abs(head)>=4?' '+(head>0?'HEAD ':'TAIL ')+rd(abs(head)):'')+'KT',
-warning:a>=14?'DRIFT '+side+' '+rd(a)+'KT — CRAB '+
-(side==='RIGHT'?'LEFT':'RIGHT'):null}},
-UG=[['Engine','cruiseKmh',.04],['Propeller','climbMs',.06],['Fuel Tank','fuelL',.12],['Hull','hull',.1],['Flaps','stallKmh',-.05],['Radio','stability',-.05],['Cargo','cargoKg',.15],['De-ice','drag',-.04]]
-.map((u,i)=>({id:slug(u[0]),name:u[0],stat:u[1],perTier:u[2],maxTier:5,
-costs:[0,1,2,3,4].map(t=>rd((300+i*90)*pow(1.9,t)))})),
+var CHATTER={takeoff:['{callsign}, wind {wind}kt, runway yours.','{callsign} airborne, {region}.'],ring:['Ring open, {callsign}. {rings} clear.'],storm:['{callsign}, storm, wind {wind}. Mind sink.','Tower: Godspeed, {callsign}.'],landing:['{callsign} down, {field}. {cargo} in.'],contract:['Contract: {cargo} to {region}, pays {credits}.'],aurora:['Aurora leaning {tilt}°, {callsign}. Match it.'],idle:['{callsign}, traffic: one goose.']},
+chatter=(seed,context,vars)=>{vars=vars||{};return subRng(seed,'chatter:'+context).pick(Object.hasOwn(CHATTER,context)?CHATTER[context]:CHATTER.idle).replace(/\{(\w+)\}/g,(_,k)=>S(vars[k]??{callsign:'Post One',region:'here',wind:12,rings:0,field:'home',cargo:'letters',credits:500,tilt:10}[k]??k))},
+stormSchedule=(seed,dayKey)=>{var out=[],mo=+S(dayKey).slice(5,7)||1,cold=mo%12<3?1:mo>5&&mo<9?-1:0;REGIONS.forEach((reg,ri)=>{var rng=subRng(seed,'storm:'+dayKey+':'+ri);if(!rng.chance(.38+cold*.12))return;var startHour=rng.int(0,20),endHour=min(24,startHour+rng.int(1,5)),severity=clamp(rng.int(1,5)+cold,1,5),sev=severity;out.push({region:slug(reg[0]),startHour,endHour,severity,windKt:18+sev*rng.int(5,9),gustKt:28+sev*rng.int(7,12),turbulence:r1(.4+sev*.35),visKm:r1(max(.4,6-sev*1.1)),payoutMultiplier:r1(1+sev*.25),ringFactor:r1(max(.45,1-sev*.11))})});return out},
+stormAt=(seed,dayKey,regionIdx,hour)=>{var id=slug(REGIONS[clamp(regionIdx|0,0,11)][0]);return stormSchedule(seed,dayKey).find(x=>x.region===id&&hour>=x.startHour&&hour<x.endHour)||null},
+windReadout=(w,hd)=>{w=w||{};var kt=w.kt||0,head,cross;if(hd!=null){var r=((w.dir||0)-hd)*.01745;head=kt*cos(r);cross=-kt*sin(r)}else{head=(w.headwind||0)/.514;cross=(w.crosswind||0)/.514}var a=abs(cross),side=cross>0?'RIGHT':'LEFT';return{headKt:rd(head),crossKt:rd(cross),level:a>=14?'strong':a>=8?'drift':'calm',label:'WIND '+(w.dir||0)+'°/'+rd(kt)+'KT G'+rd(w.gustKt||kt)+(a>=4?' DRIFT '+(cross>0?'R':'L')+rd(a):'')+(abs(head)>=4?' '+(head>0?'HEAD ':'TAIL ')+rd(abs(head)):'')+'KT',warning:a>=14?'DRIFT '+side+' '+rd(a)+'KT — CRAB '+(side==='RIGHT'?'LEFT':'RIGHT'):null}},
+UG=[['Engine','cruiseKmh',.04],['Propeller','climbMs',.06],['Fuel Tank','fuelL',.12],['Hull','hull',.1],['Flaps','stallKmh',-.05],['Radio','stability',-.05],['Cargo','cargoKg',.15],['De-ice','drag',-.04]].map((u,i)=>({id:slug(u[0]),name:u[0],stat:u[1],perTier:u[2],maxTier:5,costs:[0,1,2,3,4].map(t=>rd((300+i*90)*pow(1.9,t)))})),
 createWallet=start=>({credits:start||250,earned:0,spent:0,upgrades:{}}),
 amt=a=>isFinite(a)?max(0,rd(a)):0,
 earn=(w,amount)=>{amount=amt(amount);
@@ -197,29 +159,29 @@ var paid=spend(w,cost);if(!paid.ok)return paid;
 w.upgrades[id]=tier+1;return{ok:true,id,tier:tier+1,cost,credits:w.credits}},
 applyUpgrades=(base,w)=>{var out={...base};
 UG.forEach(u=>{var tier=(w.upgrades&&w.upgrades[u.id])||0;if(!tier)return;
-var b=typeof out[u.stat]=='number'?out[u.stat]:1;
+var b=TY(out[u.stat],'number')?out[u.stat]:1;
 out[u.stat]=(u.stat==='drag'?r2:r1)(b*(1+u.perTier*tier));
 if(u.id==='engine'){
-if(typeof out.maxKmh=='number')out.maxKmh=r1(out.maxKmh*(1+.04*tier));
-out.accel=r2((typeof out.accel=='number'?out.accel:
+if(TY(out.maxKmh,'number'))out.maxKmh=r1(out.maxKmh*(1+.04*tier));
+out.accel=r2((TY(out.accel,'number')?out.accel:
 7.2+4*(out.powerKw||0)/(out.mtowKg||1))*(1+.07*tier));
-if(typeof out.burnLph=='number')out.burnLph=r1(out.burnLph*(1-.03*tier));
-out.drag=r2((typeof out.drag=='number'?out.drag:1)*(1-.02*tier))}});return out},
+if(TY(out.burnLph,'number'))out.burnLph=r1(out.burnLph*(1-.03*tier));
+out.drag=r2((TY(out.drag,'number')?out.drag:1)*(1-.02*tier))}});return out},
 createProfile=(seed,name)=>({v:1,seed:S(seed||D),name:name||'Post One',
 wallet:createWallet(250),medals:createMedalLedger(),xp:0,missionsDone:{},achievements:{},
 board:createBoard(seed),stats:{legs:0,routes:0,rings:0,perfectRoutes:0,stormLegs:0,nightLegs:0,
 contracts:0,medals:0,creditsEarned:0,ghostsBeaten:0,chapters:0}}),
-serializeProfile=p=>J(p,(k,v)=>k=='boards'&&v&&typeof v=='object'?
+serializeProfile=p=>J(p,(k,v)=>k=='boards'&&v&&TY(v,'object')?
 Object.fromEntries(K(v).filter(r=>A(v[r])).map(r=>[r,
 v[r].filter(e=>e&&!e.rival)])):v),
-deserializeProfile=str=>{var p=typeof str=='string'?P(str):str,
-O=x=>x&&typeof x=='object'&&!A(x)?x:{},
-N=(x,d)=>typeof x=='number'&&isFinite(x)?min(1e7,max(0,x)):d,
+deserializeProfile=str=>{var p=TY(str,'string')?P(str):str,
+O=x=>x&&TY(x,'object')&&!A(x)?x:{},
+N=(x,d)=>TY(x,'number')&&isFinite(x)?min(1e7,max(0,x)):d,
 F=(a,b)=>{if(O(a)===a){if(O(b)!==b)return a;
 K(a).forEach(k=>b[k]=F(a[k],b[k]));return b}
-return typeof a=='number'?N(b,a):typeof b=='string'&&b?b:a};
+return TY(a,'number')?N(b,a):TY(b,'string')&&b?b:a};
 if(O(p)!==p||p.v!==1)return createProfile('aurora');
-var q0=createProfile(p.seed,typeof p.name=='string'?p.name:0),q=F(q0,p),u=q.wallet.upgrades,bd=q.board.boards,m=q.medals;
+var q0=createProfile(p.seed,TY(p.name,'string')?p.name:0),q=F(q0,p),u=q.wallet.upgrades,bd=q.board.boards,m=q.medals;
 q0.dc=1;
 q.name=S(q.name).slice(0,40);q.seed=S(q.seed).slice(0,32);
 q.board.seed='aurora';q.xp=floor(N(q.xp,0));
@@ -228,15 +190,15 @@ q.wallet[['credits','earned','spent'][i]]=floor(N(v,0)));
 K(q.stats).forEach(k=>q.stats[k]=floor(N(q.stats[k],0)));
 K(q).forEach(k=>{if(!Object.hasOwn(q0,k))delete q[k]});
 [q.wallet,q.stats,q.board,q.medals].forEach((o,i)=>{var t=[q0.wallet,q0.stats,q0.board,q0.medals][i];
-if(o&&typeof o=='object')K(o).forEach(k=>{if(!Object.hasOwn(t,k))delete o[k]})});
+if(o&&TY(o,'object'))K(o).forEach(k=>{if(!Object.hasOwn(t,k))delete o[k]})});
 K(q.achievements).forEach(k=>{if(!q.achievements[k])delete q.achievements[k]});
 var legIds={},wr={},tr={},flds={},wxs={};
 W.legs.forEach(l=>{legIds[l.id]=1;wr[l.weather+':'+l.region]=1;wxs[l.weather]=1;
 l.rings.forEach(r=>tr[rd(r.tilt/10)*10+':'+l.region]=1)});
 W.airfields.forEach(f=>flds[f.id]=1);
 q.dc=(()=>{var d=q.dc,c=d&&d.c;
-if(O(d)!==d||O(c)!==c||typeof d.day!='string'||!/^\d{4}-\d{2}-\d{2}$/.test(d.day)||
-c.id!=='daily-'+d.day+'-'+c.route||typeof c.route!='string')return void 0;
+if(O(d)!==d||O(c)!==c||!TY(d.day,'string')||!/^\d{4}-\d{2}-\d{2}$/.test(d.day)||
+c.id!=='daily-'+d.day+'-'+c.route||!TY(c.route,'string'))return void 0;
 var legs=A(d.legs)?[...new Set(d.legs.filter(x=>legIds[x]&&x.indexOf(c.route+'-')===0))].slice(0,10):[];
 return{day:d.day,id:c.id,n:legs.length,legs,c:{id:c.id,kind:S(c.kind).slice(0,24),
 title:S(c.title).slice(0,64),region:S(c.region).slice(0,32),route:c.route,
