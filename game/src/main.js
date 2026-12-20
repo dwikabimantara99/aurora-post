@@ -57,7 +57,7 @@ var np=sys.deserializeProfile(e.newValue);if(np)pf=np}catch(x){}}
 if(e.key==="ap-daily")refreshDaily()});
 var sc="menu",prev=[],paused=false,tab=0,keys={},mouse={x:W/2,y:H/2,down:false},
 legIndex=0,aircraftIndex=0,proof=null,st=null,result=null,
-last=performance.now(),warnUntil=0,bankTgt=0,level=false,wasOpen=false,engOff=false,inpObj={bankAbs:1},envObj={},
+last=performance.now(),warnUntil=0,bankTgt=0,level=false,wasOpen=false,engOff=false,inpObj={bankAbs:1},envObj={},apH=null,apA=null,pend={},
 fly=()=>sc==="fly"||sc==="cockpit",clr=()=>{keys={};mouse.down=false},
 on=addEventListener,tm=()=>performance.now();
 function legs(){return world.legs}function currentLeg(){var a=legs();return a[((legIndex%a.length)+a.length)%a.length]}
@@ -87,7 +87,7 @@ opts.pos={x:r.x+dx/dl*400,y:r.y||220,z:r.z+dz/dl*400};
 opts.heading=M.atan2(-dx,-dz);opts.bank=r.tiltRad||0
 }
 st=flight.create(sys.applyUpgrades(aircraft(),pf.wallet),opts);
-st.leg=leg;st.liveStorm=liveFront||null;st.warning="";st.cargo=100;st.shutHits=0;st._finished=false;
+st.leg=leg;st.liveStorm=liveFront||null;st.cellSev=liveFront?liveFront.severity:leg.weather==="storm"?3:0;st.tier=sys.tierOf(leg,aircraft(),st.cellSev);apH=apA=null;pend={};st.warning="";st.cargo=100;st.shutHits=0;st._finished=false;
 clr();
 st.streak=0;st.bestStreak=0;st.streakBonus=0;paused=false;sc="fly";
 warnUntil=0;bankTgt=opts.bank||0;level=false;wasOpen=false;
@@ -217,12 +217,18 @@ inpObj.pitch=K("KeyW","ArrowUp")-K("KeyS","ArrowDown")-(mouse.down?(mouse.y-H/2)
 if(roll||mouse.down)level=false;inpObj.level=level;inpObj.bank=bankTgt/mb;
 inpObj.throttleDelta=(K("ShiftLeft","ShiftRight")-K("KeyZ","KeyZ"))*.6;
 inpObj.boost=!!keys.Space;
+inpObj.flapStep=pend.flap||0;inpObj.gearToggle=!!pend.gear;pend={};
+inpObj.trimDelta=K("Period","Period")-K("Comma","Comma");
+inpObj.deice=!!keys.KeyI;
+inpObj.apHdg=roll||mouse.down?null:apH;
+inpObj.apAlt=M.abs(inpObj.pitch)>.04?null:apA;
+if(apH!==null&&!roll&&!mouse.down)bankTgt=st.bank;
 return inpObj
 }
 function warn(msg,secs){st.warning=msg;warnUntil=st.time+(secs||2.5)}function step(dt){
 if(!st)return;
 var leg=st.leg||currentLeg();
-Object.assign(envObj,{leg,wind:leg.wind,weather:leg.weather,world,terrainHeight:world.heightAt});
+Object.assign(envObj,{leg,wind:leg.wind,weather:leg.weather,world,terrainHeight:world.heightAt,sys:1,icing:leg.weatherDetail?leg.weatherDetail.icing:0,cellSev:st.cellSev||0});
 flight.step(st,input(dt),dt,envObj);
 if(st.rec)sys.recordSample(st.rec,st.time,{x:st.pos.x,y:st.pos.y,z:st.pos.z,
 heading:st.headingDeg,pitch:st.pitch*57.3,roll:st.bank*57.3,speed:st.speed,
@@ -257,6 +263,7 @@ rel=M.atan2(M.sin(rel),M.cos(rel));
 st.windReadout=sys.windReadout(leg.wind,st.heading*57.3);
 if(st.stalled)st.warning="STALL — NOSE DOWN";
 else if(st.fuel<=0)st.warning="FUEL EMPTY — GLIDE";
+else if(st.ice>.35)st.warning="ICING — HOLD I DE-ICE";
 else if(st.fuel<st.aircraft.fuelCapacity*.15)st.warning="LOW FUEL";
 else if(st._hot)st.warning="BOOST CUT — COOLING";
 else if(st.heat>.72)st.warning="ENGINE HOT — EASE BOOST";
@@ -312,7 +319,7 @@ a2="23,040 RIVAL TIMES · 4,096 TRAFFIC SIM · 768 FORECAST WEIGHTS · 43 ACHIEV
 var as=M.min(render.fitSize(ctx,a1,21,W*.68),render.fitSize(ctx,a2,21,W*.68));
 mt(a1,400,as,"#b8ffe0");mt(a2,428,as,"#b8ffe0");
 mt("ENTER launch · W/S pitch · A/D bank · Space boost · Shift/Z throttle · X level · C cockpit · M map · B almanac · U mute",H-118,20,"#d7f5e8");
-mt("Hands off holds bank · boost burns 3.2x fuel + heats engine — pulse it",H-88,20,"#d7f5e8");
+mt("F flaps · G gear · ,/. trim · I de-ice · H/J autopilot HDG/ALT · X level+AP off",H-88,20,"#d7f5e8");
 var leg=currentLeg(),lk=leg?legLock():null;
 if(leg){var mf=missionFor(leg.route),lt2="Leg "+(((legIndex%2880)+2880)%2880+1)+": "+leg.fromName+" → "+leg.toName+" · "+aircraft().name+
 (mf?" · MISSION "+mf.title+" ("+mf.cargo+", "+mf.weather+") "+
@@ -353,7 +360,11 @@ if(/^(Space|Arrow|Page)/.test(C))e.preventDefault();
 if(C==="Enter"&&(sc==="menu"||sc==="results"))launch();
 else if(C==="KeyC"&&inF)sc=sc==="cockpit"?"fly":"cockpit";
 else if(C==="KeyP"&&inF)paused=!paused,keys={},mouse.down=false;
-else if(C==="KeyX"&&inF)bankTgt=0,level=true;
+else if(C==="KeyX"&&inF)bankTgt=0,level=true,apH=null,apA=null,st.trim=0;
+else if(C==="KeyF"&&inF)pend.flap=e.shiftKey?-1:1;
+else if(C==="KeyG"&&inF)pend.gear=1;
+else if(C==="KeyH"&&inF)apH=apH===null&&st?st.heading:null;
+else if(C==="KeyJ"&&inF)apA=apA===null&&st?st.pos.y:null;
 else if(C==="KeyU")audio.toggleMute();
 else if(C==="KeyM"||C==="KeyB"){var tg=C==="KeyM"?"map":"almanac";
 if(sc===tg)sc=prev.pop()||"menu";

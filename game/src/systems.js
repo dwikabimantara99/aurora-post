@@ -37,21 +37,16 @@ K(dailyPaid).forEach(k=>delete dailyPaid[k]);
 if(d&&TY(d,'object')&&!A(d))K(d).forEach(k=>{if(d[k]===1&&(k===td||k.indexOf('daily-'+td+'-')===0))dailyPaid[td]=1})}catch(e){}};loadDaily();
 var contractVerdict=(c,r)=>{loadDaily();
 var day=S(c.id).slice(6,16),fails=[],ld=r.legsDone||0,rp=r.ringPct||0,done=ld>=c.legs,repeat=done&&!!dailyPaid[day];if(!done)fails.push('legs '+ld+'/'+c.legs);if(rp<c.minRingPct)fails.push('rings '+rp+'%<'+c.minRingPct+'%');if((r.damage||0)>c.maxDamage)fails.push('damage '+r.damage+'>'+c.maxDamage);if(r.parSec&&r.timeSec>r.parSec*c.parFactor)fails.push('over par');if(repeat)fails.push('daily done');if(done&&!repeat){dailyPaid[day]=1;_dlRaw=J(dailyPaid);try{localStorage.setItem('ap-daily',_dlRaw)}catch(e){}}return{passed:!fails.length,fails,repeat,payout:!done||repeat?0:fails.length?rd(c.rewardCredits*.15):c.rewardCredits}}
-var MC=[['route-postmark',288,10],['route-perfect',288,25],['weather-region',93,15],['weather-aircraft',96,15],['tilt-region',68,20],['aircraft-region',144,12],['airfield-stamps',144,8]]
-.map(c=>({id:c[0],count:c[1],pointsEach:c[2],points:c[1]*c[2]})),
+var MC=root.AP_DATA.medals.map(c=>({id:c.id,count:c.count,pointsEach:c.pointsEach,points:c.points})),
 MT=MC.reduce((s,c)=>s+c.count,0),
-MEDAL_TIERS=[['bronze','Bronze',.1],['silver','Silver',.3],['gold','Gold',.55],['aurora','Aurora',.8],['postmaster','Postmaster',1]]
-.map(t=>({id:t[0],name:t[1],medals:ceil(t[2]*MT)})),
 createMedalLedger=()=>({earned:{},count:0,points:0}),
 inCategory=(l,id)=>K(l.earned||{}).filter(k=>k.startsWith(id+':')).length,
 awardMedal=(ledger,categoryId,key)=>{var cat=find(MC,categoryId);
 if(!cat||!ledger||!ledger.earned||!TY(key,'string')||!/^[a-z0-9-]+(:[a-z0-9-]+)?$/.test(key))return{awarded:false,reason:'unknown'};var id=categoryId+':'+key;if(ledger.earned[id])return{awarded:false,reason:'earned',id};if(inCategory(ledger,categoryId)>=cat.count)return{awarded:false,reason:'full'};ledger.earned[id]=1;ledger.count++;ledger.points+=cat.pointsEach;return{awarded:true,id,points:cat.pointsEach,total:ledger.count}},
-medalProgress=ledger=>{var num=TY(ledger,'number'),n=num?ledger:(ledger.count||0),tier=null,next=null;
-MEDAL_TIERS.forEach(t=>{if(n>=t.medals)tier=t;else if(!next)next=t});
+medalProgress=ledger=>{var num=TY(ledger,'number'),n=num?ledger:(ledger.count||0);
 return{earned:n,total:MT,pct:r1(n/MT*100),
 byCategory:MC.map(c=>{var got=num?0:inCategory(ledger,c.id);
-return{id:c.id,earned:got,of:c.count,pct:r1(got/c.count*100)}}),
-tier:tier?tier.name:'Unranked',nextTier:next?next.name:null,toNext:next?next.medals-n:0}},
+return{id:c.id,earned:got,of:c.count,pct:r1(got/c.count*100)}})}},
 nextMedal=l=>{var e=(l&&l.earned)||{},b=null,bp=medalProgress(l||0).byCategory;
 [0,6,2,5,3,4,1].forEach(i=>{var c=bp[i];if(c.earned<c.of&&(!b||c.pct>b.pct))b=c});
 if(!b)return{complete:1,left:0};
@@ -60,11 +55,8 @@ if(!e[b.id+':'+routeId(a,d)]){t=routeId(a,d);break}
 return{category:b.id,earned:b.earned,of:b.of,left:b.of-b.earned,target:t}},
 RANKS=[['Cadet',0,0],['Post Runner',10,800],['Courier',30,2500],['Navigator',70,6000],['Storm Rider',120,12000],['Aurora Pilot',200,22000],['Route Captain',300,38000],['Circuit Master',440,60000],['Night Postmaster',600,90000],['Grand Courier',790,130000],['Aurora Legend',960,180000],['Postmaster General',1121,250000]]
 .map((r,i)=>({id:slug(r[0]),name:r[0],medals:r[1],xp:r[2],index:i})),
-rankFor=(medals,xp)=>{var cur=RANKS[0],next=null;
-RANKS.forEach(r=>{if(medals>=r.medals&&xp>=r.xp)cur=r;
-else if(!next&&r.index>cur.index)next=r});
-return{rank:cur,next,medalsToNext:next?max(0,next.medals-medals):0,
-xpToNext:next?max(0,next.xp-xp):0}},
+rankFor=(medals,xp)=>{var cur=RANKS[0];
+RANKS.forEach(r=>{if(medals>=r.medals&&xp>=r.xp)cur=r});return{rank:cur}},
 xpForFlight=f=>{var xp=(f.legs||0)*40+(f.ringsOpened||0)*6;
 if(f.ringsTotal&&f.ringsOpened>=f.ringsTotal)xp+=150;
 if(f.perfect)xp+=200;if(f.storm)xp=rd(xp*1.5);return max(0,xp-(f.damage||0)*3)},
@@ -132,9 +124,10 @@ evaluateAchievements=(stats,unlocked)=>{unlocked=unlocked||{};var fresh=[];
 AC.forEach(a=>{if(!unlocked[a.id]&&(stats[a.metric]||0)>=a.at){
 unlocked[a.id]=1;fresh.push(a)}});
 return{unlocked,newly:fresh,count:K(unlocked).length,of:AC.length}};
-var CHATTER={takeoff:['{callsign}, wind {wind}kt, runway yours.','{callsign} airborne, {region}.'],ring:['Ring open, {callsign}. {rings} clear.'],storm:['{callsign}, storm, wind {wind}. Mind sink.','Tower: Godspeed, {callsign}.'],landing:['{callsign} down, {field}. {cargo} in.'],contract:['Contract: {cargo} to {region}, pays {credits}.'],aurora:['Aurora leaning {tilt}°, {callsign}. Match it.'],idle:['{callsign}, traffic: one goose.']},
-chatter=(seed,context,vars)=>{vars=vars||{};return subRng(seed,'chatter:'+context).pick(Object.hasOwn(CHATTER,context)?CHATTER[context]:CHATTER.idle).replace(/\{(\w+)\}/g,(_,k)=>S(vars[k]??{callsign:'Post One',region:'here',wind:12,rings:0,field:'home',cargo:'letters',credits:500,tilt:10}[k]??k))},
-stormSchedule=(seed,dayKey)=>{var out=[],mo=+S(dayKey).slice(5,7)||1,cold=mo%12<3?1:mo>5&&mo<9?-1:0;REGIONS.forEach((reg,ri)=>{var rng=subRng(seed,'storm:'+dayKey+':'+ri);if(!rng.chance(.38+cold*.12))return;var startHour=rng.int(0,20),endHour=min(24,startHour+rng.int(1,5)),severity=clamp(rng.int(1,5)+cold,1,5),sev=severity;out.push({region:slug(reg[0]),startHour,endHour,severity,windKt:18+sev*rng.int(5,9),gustKt:28+sev*rng.int(7,12),turbulence:r1(.4+sev*.35),visKm:r1(max(.4,6-sev*1.1)),payoutMultiplier:r1(1+sev*.25),ringFactor:r1(max(.45,1-sev*.11))})});return out},
+var CHATTER={ring:['Ring open, {callsign}. {rings} clear.'],storm:['{callsign}, storm, wind {wind}. Mind sink.','Tower: Godspeed, {callsign}.'],aurora:['Aurora leaning {tilt}°, {callsign}. Match it.'],idle:['{callsign}, traffic: one goose.']},
+chatter=(seed,context,vars)=>{vars=vars||{};return subRng(seed,'chatter:'+context).pick(Object.hasOwn(CHATTER,context)?CHATTER[context]:CHATTER.idle).replace(/\{(\w+)\}/g,(_,k)=>S(vars[k]??{callsign:'Post One',wind:12,rings:0,tilt:10}[k]??k))},
+tierOf=(leg,ac,sev)=>{if(!leg||!leg.rings)return{tier:1,score:0,parts:[0,0,0,0,0]};var n=leg.rings.length,mt=0,tt=0,mr=99;leg.rings.forEach((r,i)=>{mt+=abs(r.tilt||0);mr=min(mr,r.r||56);if(i)tt+=abs((r.tilt||0)-(leg.rings[i-1].tilt||0))});var wx={clear:0,fair:.12,aurora:.3,overcast:.35,fog:.55,snow:.65,rain:.7,storm:1}[leg.weather]||0,cw=abs((leg.wind&&leg.wind.crosswind)||0),fit=0;if(ac){var mb=(ac.bankLimitDeg||60);fit=8*clamp((50-mb)/25,0,1)+5*clamp((8-(ac.handling||7))/4,0,1)+5*clamp(((leg.wind&&leg.wind.gustKt)||0)/((ac.stallKmh||70)*.62)-.4,0,1)+3*clamp(1-(ac.cruiseKmh||200)/300,0,1)+6*clamp(((ac.stallKmh||70)-60)/60,0,1)}var live=sev?20*(1-wx)+1.5*max(0,sev-3):0,parts=[25*clamp(mt/n/28,0,1)+15*clamp(tt/max(1,n-1)/14,0,1),20*clamp(cw/24,0,1),20*wx,10*clamp((n-5)/8,0,1)+10*clamp((64-mr)/16,0,1),fit+live],score=parts.reduce((s,x)=>s+x,0);return{tier:score<34?1:score<48?2:score<62?3:score<76?4:5,score:rd(score),parts:parts.map(x=>rd(x))}},
+stormSchedule=(seed,dayKey)=>{var out=[],mo=+S(dayKey).slice(5,7)||1,cold=mo%12<3?1:mo>5&&mo<9?-1:0;REGIONS.forEach((reg,ri)=>{var rng=subRng(seed,'storm:'+dayKey+':'+ri);if(!rng.chance(.38+cold*.12))return;var startHour=rng.int(0,20),endHour=min(24,startHour+rng.int(1,5)),severity=clamp(rng.int(1,5)+cold,1,5),sev=severity;out.push({region:slug(reg[0]),startHour,endHour,severity,windKt:18+sev*rng.int(5,9),gustKt:28+sev*rng.int(7,12),payoutMultiplier:r1(1+sev*.25)})});return out},
 stormAt=(seed,dayKey,regionIdx,hour)=>{var id=slug(REGIONS[clamp(regionIdx|0,0,11)][0]);return stormSchedule(seed,dayKey).find(x=>x.region===id&&hour>=x.startHour&&hour<x.endHour)||null},
 windReadout=(w,hd)=>{w=w||{};var kt=w.kt||0,head,cross;if(hd!=null){var r=((w.dir||0)-hd)*.01745;head=kt*cos(r);cross=-kt*sin(r)}else{head=(w.headwind||0)/.514;cross=(w.crosswind||0)/.514}var a=abs(cross),side=cross>0?'RIGHT':'LEFT';return{headKt:rd(head),crossKt:rd(cross),level:a>=14?'strong':a>=8?'drift':'calm',label:'WIND '+(w.dir||0)+'°/'+rd(kt)+'KT G'+rd(w.gustKt||kt)+(a>=4?' DRIFT '+(cross>0?'R':'L')+rd(a):'')+(abs(head)>=4?' '+(head>0?'HEAD ':'TAIL ')+rd(abs(head)):'')+'KT',warning:a>=14?'DRIFT '+side+' '+rd(a)+'KT — CRAB '+(side==='RIGHT'?'LEFT':'RIGHT'):null}},
 UG=[['Engine','cruiseKmh',.04],['Propeller','climbMs',.06],['Fuel Tank','fuelL',.12],['Hull','hull',.1],['Flaps','stallKmh',-.05],['Radio','stability',-.05],['Cargo','cargoKg',.15],['De-ice','drag',-.04]].map((u,i)=>({id:slug(u[0]),name:u[0],stat:u[1],perTier:u[2],maxTier:5,costs:[0,1,2,3,4].map(t=>rd((300+i*90)*pow(1.9,t)))})),
@@ -151,8 +144,7 @@ stormMult=clamp(f.stormMult||(f.stormSev?1+f.stormSev*.25:1),0,3),
 mult=(1+ringPct*.6+(f.perfect?.5:0))*stormMult,
 gross=rd(((f.legs||0)*55+(f.distanceKm||0)*.9+min(f.cargoKg||0,900)*.12+sqrt(max(0,(f.cargoKg||0)-900))*2)*mult),
 repairs=rd((f.damage||0)*14);
-return{gross,repairs,net:max(0,gross-repairs),stormMult,
-ringPct:rd(ringPct*100),multiplier:r1(mult*100)/100}},
+return{gross,repairs,net:max(0,gross-repairs),stormMult}},
 buyUpgrade=(w,id)=>{var up=find(UG,id);if(!up)return{ok:false,reason:'unknown upgrade'};
 var tier=w.upgrades[id]||0,cost=up.costs[tier];if(tier>=up.maxTier)return{ok:false,reason:'max tier',tier};
 var paid=spend(w,cost);if(!paid.ok)return paid;
@@ -250,6 +242,6 @@ strongLegs=wr.filter(x=>x.warning).length,wT=windReadout({dir:270,kt:20},0);
 var checks=[['campaign',camp.totals.routes===288&&camp.totals.legs===2880&&
 camp.chapters.every(ch=>ch.missions.every(m=>m.rewardCredits>0&&m.rewardXp>0))],['routes',!dup&&K(seen).length===288],['medals',MT===1121],['determ',J(dailyContracts('2026-12-19'))===J(dailyContracts('2026-12-19'))],['weather=flown',J(WEATHER)===J(W.weatherKinds)],['ghost',g.samples.length===21&&ghostAt(g,1).x===800],['ranks/upg',RANKS[11].medals===1121&&UG.length===8],['seasons',cal.length===48&&cal.slice(0,12).every((x,j)=>x.auroraPct>cal[j+24].auroraPct)&&jan>jul],['records',rc.ghosts===23040&&K(rc.champions).length===12],['wind',wT.crossKt===20&&/CRAB LEFT/.test(wT.warning)&&windReadout({dir:90,kt:20},0).crossKt===-20&&windReadout({dir:0,kt:20},0).headKt===20&&driftLegs>strongLegs&&strongLegs>0]].map(c=>({name:c[0],ok:!!c[1]}));
 return{ok:checks.every(c=>c.ok),checks,counts:{regions:12,routes:288,legs:2880,medals:MT,chapters:12,missions:72,achievements:AC.length,ranks:12,seasonalForecasts:cal.length*16,winterStorms:jan,summerStorms:jul,ghostTimes:rc.ghosts,driftLegs,strongDriftLegs:strongLegs}}}
-root.AP_SYSTEMS={REGIONS,WEATHER,hashSeed,makeRng,routeId,legId,campaign,campaignProgress,
-dailyContracts,contractVerdict,dailyPaid,loadDaily,MEDAL_CATEGORIES:MC,MEDAL_TOTAL:MT,MEDAL_TIERS,createMedalLedger,awardMedal,medalProgress,nextMedal,RANKS,rankFor,xpForFlight,createRecorder,recordSample,finishGhost,encodeGhost,decodeGhost,ghostAt,createBoard,seededRivals,submitScore,ACHIEVEMENTS:AC,evaluateAchievements,CHATTER,chatter,stormSchedule,stormAt,windReadout,UPGRADES:UG,createWallet,earn,spend,flightPayout,buyUpgrade,applyUpgrades,createProfile,serializeProfile,deserializeProfile,records,validate}
+root.AP_SYSTEMS={REGIONS,WEATHER,campaign,campaignProgress,
+dailyContracts,contractVerdict,dailyPaid,loadDaily,MEDAL_CATEGORIES:MC,MEDAL_TOTAL:MT,createMedalLedger,awardMedal,medalProgress,nextMedal,RANKS,rankFor,xpForFlight,createRecorder,recordSample,finishGhost,encodeGhost,decodeGhost,ghostAt,createBoard,seededRivals,submitScore,evaluateAchievements,chatter,tierOf,stormSchedule,stormAt,windReadout,UPGRADES:UG,createWallet,earn,spend,flightPayout,buyUpgrade,applyUpgrades,createProfile,serializeProfile,deserializeProfile,records,validate}
 })();

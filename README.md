@@ -135,6 +135,13 @@ Open `game/index.html` in a desktop browser. No network, no build.
   throttle up/down (holds when released; no Ctrl, so browser
   shortcuts stay yours) · hold mouse to steer
   (bank/pitch follow the cursor)
+- `F`/`Shift+F` flaps (stall −22% full, drag +, Vfe overspeed) ·
+  `G` gear (drag, Vle, belly landing hurts) · `,`/`.` trim ·
+  hold `I` de-ice (icing builds in snow/storm/fog: stall/drag up,
+  authority down) · `H`/`J` autopilot heading/altitude capture
+  (manual input overrides; no autothrottle) · storm cells drift
+  across storm legs and push the plane (downdraft + swirl);
+  every leg shows a measured TIER 1–5 difficulty score.
 - `Space` boost (full throttle plus extra thrust) · `X` level the
   wings (bank target back to 0). Hands off holds your last bank —
   nothing auto-matches the ring tilt for you (a heading assist

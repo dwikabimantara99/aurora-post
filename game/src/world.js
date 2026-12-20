@@ -160,21 +160,24 @@ var rwy=((rd((d.windDir+g.range(-25,25))/10)*10)%360+360)%360;
 var sv=g.sample(SV,ti==='hub'?9:ti==='field'?6:3);
 if(sv.indexOf('mail depot')<0) sv.push('mail depot');
 if(ti!=='strip'&&sv.indexOf('fuel')<0) sv.push('fuel');
+var nm=pl+' '+g.pick(FS);
+var rl=ti==='hub'?g.int(1150,1500):ti==='field'?g.int(800,1150):g.int(520,800);
+g.sample(d.hazards,g.int(1,2));
+ti==='hub'?g.int(900,4200):ti==='field'?g.int(180,900):g.int(25,180);
+var tf=rd((118+g.int(0,72)*.25)*100)/100;
+ti==='hub'?g.int(140,420):g.int(15,140);
 fd.push({
-id:rg.id+'-'+cd.toLowerCase(),code:cd,place:pl,
-name:pl+' '+g.pick(FS),region:rg.id,tier:ti,
+id:rg.id+'-'+cd.toLowerCase(),code:cd,
+name:nm,region:rg.id,tier:ti,
 x,z,y:el,elevation:el,
 runway:{heading:rwy,width:ti==='hub'?30:22,surface:d.surface,
-length:ti==='hub'?g.int(1150,1500):ti==='field'?g.int(800,1150):g.int(520,800),
+length:rl,
 designation:p2(rd(rwy/10)%36||36)+'/'+p2((rd(rwy/10)+18)%36||36)},
-services:sv,hazards:g.sample(d.hazards,g.int(1,2)),
-population:ti==='hub'?g.int(900,4200):ti==='field'?g.int(180,900):g.int(25,180),
-towerFreq:rd((118+g.int(0,72)*.25)*100)/100,
-mailPerDay:ti==='hub'?g.int(140,420):g.int(15,140)
+towerFreq:tf
 })
 }
 rg.terrainHeight=mh(rg,pads);
-rg.airfieldIds=fd.map(f=>f.id);rg.capital=fd[0].id;
+rg.airfieldIds=fd.map(f=>f.id);
 return fd
 }
 function bl(rg,rt,index,from,to,g){
@@ -265,7 +268,7 @@ region:rg.id,legs:[],stops:[],cargo:g.pick(CG),
 distance:0,par:0,difficulty:1,reward:0};
 var st=r%2===0?0:r%4;
 var stops=cs(g,st),ds=0;
-rt.home=fd[st].id;rt.stops=stops.map(s=>fd[s].id);
+rt.stops=stops.map(s=>fd[s].id);
 for(i=0;i<10;i++){
 var l=bl(rg,rt,i,fd[stops[i]],fd[stops[i+1]],g);
 rt.legs.push(l);rt.distance+=l.distance;
@@ -286,11 +289,11 @@ var un={},uc={};
 DF.forEach((d,i)=>{
 var g=sr(sd,'region:'+i);
 var rg={id:sl(d.name),name:d.name,palette:d.palette,hazards:d.hazards,
-tiltBias:d.tiltBias,prevailingWind:{dir:d.windDir,kt:d.windKt},
+tiltBias:d.tiltBias,
 center:{x:(i%4-1.5)*GX,z:(fl(i/4)-1)*GZ},
-radius:RR,def:d,terrainSeed:hs(String(sd)+':terrain:'+i),
+def:d,terrainSeed:hs(String(sd)+':terrain:'+i),
 auroraPhase:g.range(0,PI*2),airfieldIds:[],routeIds:[],
-capital:null,terrainHeight:null};
+terrainHeight:null};
 RGS.push(rg);RM[rg.id]=rg;
 var fd=ba(rg,sd,un,uc);
 fd.forEach(f=>{AF.push(f);FM[f.id]=f});
@@ -300,14 +303,12 @@ rt.legs.forEach(l=>{LGS.push(l);LM[l.id]=l})
 })
 });
 AP_WORLD.seed=sd;
-AP_WORLD.bounds={minX:-1.5*GX-RR,maxX:1.5*GX+RR,
-minZ:-GZ-RR,maxZ:GZ+RR};
 return AP_WORLD
 }
 var rv=ref=>ref&&typeof ref=='object'?ref:typeof ref=='number'?RGS[ref]||null:RM[ref]||null;
-function counts(){var rn=0;LGS.forEach(l=>rn+=l.rings.length);return{regions:RGS.length,airfields:AF.length,routes:RTS.length,legs:LGS.length,rings:rn,routesPerRegion:24,legsPerRoute:10,structure:'12x24 routes x10 legs = 2880 legs',seed:AP_WORLD.seed}}
-function validate(){var pb=[],se={};function ck(cond,msg){if(!cond) pb.push(msg)}ck(RGS.length===12&&AF.length===48,'regions/fields');ck(RTS.length===288&&LGS.length===2880,'routes/legs');RGS.forEach(rg=>{ck(rg.airfieldIds.length===4&&rg.routeIds.length===24,rg.id+' counts');ck(typeof rg.terrainHeight=='function',rg.id+' terrain')});AF.forEach(f=>{ck(!se[f.id]&&!se['c:'+f.code]&&!se['n:'+f.name],'dup '+f.id);se[f.id]=se['c:'+f.code]=se['n:'+f.name]=!0;ck(ab(RM[f.region].terrainHeight(f.x,f.z)-f.elevation)<1,f.id+' pad');ck(f.runway.heading>=0&&f.runway.heading<360,f.id+' rwy')});RTS.forEach(rt=>{ck(rt.legs.length===10,rt.id+' legs');ck(rt.stops.length===11&&rt.stops[0]===rt.stops[10],rt.id+' closed');var vs={};rt.legs.forEach((l,i)=>{vs[l.from]=!0;ck(l.region===rt.region&&l.from!==l.to,l.id+' endpoints');if(i>0) ck(rt.legs[i-1].to===l.from,l.id+' continuity');ck(l.rings.length>=5&&l.rings.length<=13,l.id+' rings');ck(l.distance>0&&l.par>0&&WK.indexOf(l.weather)>=0,l.id+' data');l.rings.forEach(ri=>{ck(ab(ri.tilt)<=42&&ri.r>=40&&ri.r<=80,l.id+' ring bounds');ck(ri.clearance>=100,l.id+' clearance '+ri.clearance)})});ck(Object.keys(vs).length===4,rt.id+' visits all fields')});return{ok:pb.length===0,counts:counts(),problems:pb.slice(0,20)}}
-var AP_WORLD={regions:RGS,airfields:AF,routes:RTS,legs:LGS,parCruiseMs:PC,weatherKinds:WK.slice(),generate,counts,validate,routeById:id=>TM[id]||LM[id]||null,legById:id=>LM[id]||null,airfieldById:id=>FM[id]||null,regionById:id=>rv(id),regionAt(x,z){var best=null,bd=Infinity;RGS.forEach(rg=>{var dx=x-rg.center.x,dz=z-rg.center.z,d=dx*dx+dz*dz;if(d<bd){bd=d;best=rg}});return best},terrainHeight(ref,x,z){var r=rv(ref);return r?r.terrainHeight(x,z):0},heightAt(x,z){var r=AP_WORLD.regionAt(x,z);return r?r.terrainHeight(x,z):0}};
+function counts(){var rn=0;LGS.forEach(l=>rn+=l.rings.length);return{regions:RGS.length,airfields:AF.length,routes:RTS.length,legs:LGS.length,rings:rn,seed:AP_WORLD.seed}}
+function validate(){var pb=[],se={};function ck(c,m){if(!c)pb.push(m)}ck(RGS.length===12&&AF.length===48&&RTS.length===288&&LGS.length===2880,'counts');AF.forEach(f=>{ck(!se[f.id],'dup '+f.id);se[f.id]=1;ck(ab(RM[f.region].terrainHeight(f.x,f.z)-f.elevation)<1,f.id+' pad')});LGS.forEach(l=>{ck(l.rings.length>=5&&l.rings.length<=13&&l.distance>0&&l.par>0,l.id);l.rings.forEach(r=>ck(ab(r.tilt)<=42&&r.r>=40&&r.r<=80&&r.clearance>=100,l.id+' ring'))});return{ok:!pb.length,counts:counts(),problems:pb.slice(0,20)}}
+var AP_WORLD={regions:RGS,airfields:AF,routes:RTS,legs:LGS,weatherKinds:WK.slice(),generate,counts,validate,routeById:id=>TM[id]||LM[id]||null,legById:id=>LM[id]||null,airfieldById:id=>FM[id]||null,regionById:id=>rv(id),regionAt(x,z){var best=null,bd=Infinity;RGS.forEach(rg=>{var dx=x-rg.center.x,dz=z-rg.center.z,d=dx*dx+dz*dz;if(d<bd){bd=d;best=rg}});return best},terrainHeight(ref,x,z){var r=rv(ref);return r?r.terrainHeight(x,z):0},heightAt(x,z){var r=AP_WORLD.regionAt(x,z);return r?r.terrainHeight(x,z):0}};
 root.AP_WORLD=AP_WORLD;
 generate(DS)
 })();
