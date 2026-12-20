@@ -232,8 +232,8 @@ inpObj.boost=!!keys.Space;
 inpObj.flapStep=pend.flap||0;inpObj.gearToggle=!!pend.gear;pend={};
 inpObj.trimDelta=K("Period")-K("Comma");
 inpObj.deice=!!keys.KeyI;
-inpObj.apHdg=roll||mouse.down?null:apH;
-inpObj.apAlt=M.abs(inpObj.pitch)>.04?null:apA;
+st.apHdg=inpObj.apHdg=roll||mouse.down?null:apH;
+st.apAlt=inpObj.apAlt=M.abs(inpObj.pitch)>.04?null:apA;
 if(apH!==null&&!roll&&!mouse.down)bankTgt=st.bank;
 return inpObj
 }

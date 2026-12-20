@@ -55,7 +55,7 @@ ringScale:st.ringScale?min(st.ringScale,.24):void 0,
 ghostNow:st.ghostNow||null,pos,
 stallKt:ac.stallSpeed?ac.stallSpeed*1.944:45,
 gLoad:st.loadFactor||1,stalled:!!st.stalled,
-sys:'FLAP '+num(st.flap,0).toFixed(1)+' GEAR '+(st.gear>.8?'DOWN':st.gear>.05?'MOVING':'UP')+' TRIM '+(st.trim>0?'+':'')+R(num(st.trim,0)*100)+'% ICE '+R(num(st.ice,0)*100)+'%'+(st.tier?' TIER '+st.tier.tier+'·'+st.tier.score:'')+(st.cell?' CELL S'+st.cell.sev+' '+(st.cell.d/1000).toFixed(1)+'KM':'')}}
+sys:'FLAP '+num(st.flap,0).toFixed(1)+' GEAR '+(st.gear>.8?'DOWN':st.gear>.05?'MOVING':'UP')+' TRIM '+(st.trim>0?'+':'')+R(num(st.trim,0)*100)+'% ICE '+R(num(st.ice,0)*100)+'%'+(st.tier?' TIER '+st.tier.tier+'·'+st.tier.score:'')+(st.cell?' CELL S'+st.cell.sev+' '+(st.cell.d/1000).toFixed(1)+'KM':'')+(st.apHdg!=null?' AP HDG '+pad((st.apHdg*57.3+360)%360,3)+'°':'')+(st.apAlt!=null?' AP ALT '+fmt(st.apAlt*3.281)+'FT':'')}}
 function alignedOf(s){return s.aligned!==void 0?!!s.aligned:
 abs(s.bank-s.tilt)<=(s.ringIndex<2?17.7:11.8)}
 function ringOff(s,W){if(!s.nav)return 0
@@ -284,7 +284,7 @@ pn(c,px,by,bw,H*.185,14);
 .forEach((row,i)=>{var ry=by+H*(.024+i*.042);
 txt(c,row[0],px+14,ry,H*.03,mu,LF);
 txt(c,pc(row[1]),px+bw-14,ry,H*.036,cr,RT);
-bar(c,px+14,ry+H*.02,bw-28,H*.012,row[1],row[2])});sysStrip(c,W,H,s,H*.748);var rx=W-px-bw;pn(c,rx,by,bw,H*.185,14);
+bar(c,px+14,ry+H*.031,bw-28,H*.012,row[1],row[2])});sysStrip(c,W,H,s,H*.748);var rx=W-px-bw;pn(c,rx,by,bw,H*.185,14);
 txt(c,'SCORE',rx+14,by+H*.034,H*.024,mu,LF);
 txt(c,fmt(s.score),rx+bw-14,by+H*.042,H*.052,gold,RT);
 txt(c,'RINGS',rx+14,by+H*.1,H*.024,mu,LF);
@@ -576,10 +576,10 @@ cy=H*(.75+floor(i/6)*.033),cw=mw/6-14,
 nm='CH'+(i+1);
 tf(c,nm,cx+8,cy,H*.027,cw-58,ch.unlocked?cr:mu,LF);
 txt(c,ch.done+'/6',cx+cw,cy,H*.024,ch.done>=6?green:gold,RT);
-for(var q=0;q<6;q++){var sx=cx+14+q*23;disc(c,sx,cy+H*.016,7.5,
+for(var q=0;q<6;q++){var sx=cx+54+q*18;disc(c,sx,cy,7.5,
 q<ch.done?gold:aw(.14));LW(c,1.8);
 ss(c,ch.unlocked?g8:A('159,216,210',.4));
-AR(c,sx,cy+H*.016,7.5);SK(c)}});
+AR(c,sx,cy,7.5);SK(c)}});
 pn(c,mx,H*.835,mw,H*.15,14,a4(.9));
 var selTxt=UC('LEG '+(selI+1)+' '+selLeg.fromName.split(' ')[0]+'→'+
 selLeg.toName.split(' ')[0]+' · PAR '+fTime(selLeg.par)+' · '+
@@ -735,9 +735,9 @@ legObj.rings[legObj.rings.length-1].tiltRad*57.2958:0;
 ring(c,W*.47,H*.405,H*.165,lastTilt,passed&&!shutHits,3.1);
 if(r.rival){SV(c);GA(c,.55);plane(c,W*.585,H*.315,W*.11,H*.14,
 {bank:lastTilt,pitch:0},3.1,1);RS(c)}
-plane(c,W*.47,H*.42,W*.34,H*.38,{bank:lastTilt,pitch:0,
+plane(c,W*.47,H*.42,W*.38,H*.38,{bank:lastTilt,pitch:0,
 acCol:rac.color,acEng:rac.engines,acSpan:rac.wingspanM},3.1,0);
-if(passed)medalD(c,W*.365,H*.43,H*.066,medal,
+if(passed)medalD(c,W*.365,H*.43,H*.075,medal,
 UC(medalName.split(' ')[0])+' · GRADE '+grade,'');
 else{txt(c,'✕',W*.325,H*.43,H*.13,red);
 txt(c,'NO MEDAL · GRADE —',W*.325,H*.53,H*.03,cr)}
